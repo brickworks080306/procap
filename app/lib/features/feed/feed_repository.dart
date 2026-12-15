@@ -36,8 +36,7 @@ class FeedRepository {
   /// The next [feedPageSize] posts after [after] (or the first page, without it): the ranked Home feed, or with a
   /// [tag], that hashtag's posts newest first.
   Future<List<Post>> fetchPage({Post? after, String? tag}) async {
-    final photoUrl = _client.storage.from('post-photos').getPublicUrl;
-    if (tag == null) return _markFollowed(await _rankedPage(after, photoUrl));
+    if (tag == null) return _markFollowed(await _rankedPage(after));
     // Read from the tag's index (newest first) rather than scanning every post for the tag.
     final query = _client.from('post_hashtags').select('post:posts!inner(${Post.columns})').eq('tag', tag);
     final rows = await query.pageByTime(
@@ -47,8 +46,15 @@ class FeedRepository {
       timeColumn: 'post_created_at',
       idColumn: 'post_id',
     );
-    return [for (final row in rows) Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl)];
+    return [for (final row in rows) _post(row['post'] as Map<String, dynamic>)];
   }
+
+  /// A post read with [Post.columns], with links to its photos and its company's logo.
+  Post _post(Map<String, dynamic> row) => Post.fromRow(
+        row,
+        photoUrl: _client.storage.from('post-photos').getPublicUrl,
+        logoUrl: _client.storage.from('company-logos').getPublicUrl,
+      );
 
   /// [posts] with the "Following" chip on those whose author the reader follows: one query for the page's authors.
   Future<List<Post>> _markFollowed(List<Post> posts) async {
@@ -65,7 +71,7 @@ class FeedRepository {
 
   /// The Home feed as ranked by the server (ranked_feed(): network, city, freshness, popularity; plain newest first
   /// for people who turned personalisation off), then those posts' details.
-  Future<List<Post>> _rankedPage(Post? after, String Function(String path) photoUrl) async {
+  Future<List<Post>> _rankedPage(Post? after) async {
     final cursor = after?.feedCursor;
     final ranked = await _client.rpc<List<dynamic>>('ranked_feed', params: {
       if (cursor != null) 'as_of': cursor.scoredAsOf.toUtc().toIso8601String(),
@@ -78,7 +84,7 @@ class FeedRepository {
         row['post_id'] as String: (score: (row['score'] as num).toDouble(), scoredAsOf: DateTime.parse(row['scored_as_of'] as String)),
     };
     final rows = await _client.from('posts').select(Post.columns).inFilter('id', cursors.keys.toList());
-    final posts = {for (final row in rows) row['id'] as String: Post.fromRow(row, photoUrl: photoUrl)};
+    final posts = {for (final row in rows) row['id'] as String: _post(row)};
     return [
       for (final MapEntry(key: id, value: cursor) in cursors.entries)
         if (posts[id] case final post?) post.inRankedFeed(cursor),
@@ -89,30 +95,46 @@ class FeedRepository {
   /// profile's Posts tab) or text only (a profile's Thoughts tab), from everyone or one author. Its own query, so a
   /// feed of mostly text never makes the grid page through everything looking for photos.
   Future<List<Post>> fetchGridPage(PostGrid grid, {Post? after}) async {
-    final photoUrl = _client.storage.from('post-photos').getPublicUrl;
     var query = _client.from('posts').select(Post.columns);
     query = grid.photos ? query.neq('photos', '[]') : query.eq('photos', '[]');
-    if (grid.authorId case final authorId?) query = query.eq('author_id', authorId);
+    // A person's profile shows their own posts, not the ones they wrote for their company.
+    if (grid.authorId case final authorId?) query = query.eq('author_id', authorId).isFilter('company_id', null);
     final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: feedPageSize);
-    return [for (final row in rows) Post.fromRow(row, photoUrl: photoUrl)];
+    return [for (final row in rows) _post(row)];
   }
+
+  /// The boosted post for the next Home feed page, if the server has one for the reader (sponsored_post(): approved,
+  /// running, within budget, aimed at them, not shown to them today). The server counts it as a view.
+  Future<Post?> fetchSponsoredPost() async {
+    final picked = await _client.rpc<List<dynamic>>('sponsored_post');
+    if (picked.isEmpty) return null;
+    final row = picked.first as Map<String, dynamic>;
+    final post = await fetchPost(row['post_id'] as String);
+    return post?.asSponsored(row['boost_id'] as String);
+  }
+
+  /// The reader tapped the boosted post's company; the company's results count it once.
+  Future<void> recordBoostClick(String boostId) => _client.rpc<void>('record_boost_click', params: {'boost': boostId});
+
+  /// "I'm interested" in a boosted post, or taken back (Undo): the company sees the reader's name and city.
+  Future<void> setBoostInterest(String boostId, {required bool interested}) =>
+      _client.rpc<void>('set_boost_interest', params: {'boost': boostId, 'interested': interested});
 
   /// One post, for a post shared in a chat; null when the reader cannot see it (removed, or its author's account gone).
   Future<Post?> fetchPost(String postId) async {
     final row = await _client.from('posts').select(Post.columns).eq('id', postId).maybeSingle();
-    return row == null ? null : Post.fromRow(row, photoUrl: _client.storage.from('post-photos').getPublicUrl);
+    return row == null ? null : _post(row);
   }
 
   /// The reader's saved posts, most recently saved first. People can read only their own saves.
   Future<List<Post>> fetchSavedPage({Post? after}) async {
-    final photoUrl = _client.storage.from('post-photos').getPublicUrl;
     final rows = await _client
         .from('saved_posts')
         .select('created_at, post:posts!inner(${Post.columns})')
         .pageByTime(afterTime: after?.savedAt, afterId: after?.id, limit: feedPageSize, idColumn: 'post_id');
     return [
       for (final row in rows)
-        Post.fromRow(row['post'] as Map<String, dynamic>, photoUrl: photoUrl).inSavedList(DateTime.parse(row['created_at'] as String)),
+        _post(row['post'] as Map<String, dynamic>).inSavedList(DateTime.parse(row['created_at'] as String)),
     ];
   }
 

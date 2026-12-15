@@ -122,8 +122,10 @@ class BytesRepository {
     final rows = await query.order('created_at', ascending: false).limit(myBytesPageSize);
     if (rows.isEmpty) return const [];
     // Authors may always fetch their own photos; ten minutes is enough to look through them.
-    final links = await _client.storage.from('bytes').createSignedUrls([for (final row in rows) row['media_path'] as String], 600);
-    final urlByPath = {for (final link in links) link.path: link.signedUrl};
+    final links = await _client.storage
+        .from('bytes')
+        .createSignedUrlsResult([for (final row in rows) row['media_path'] as String], 600);
+    final urlByPath = {for (final link in links.whereType<SignedUrlSuccess>()) link.path: link.signedUrl};
     return [
       for (final row in rows)
         MyByte(

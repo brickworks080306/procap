@@ -35,6 +35,7 @@ export default async function VerificationsPage() {
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.verifications}</Heading>
+      <Text color="secondary">{m.verificationsHint}</Text>
       {requests.length === 0 ? <Text>{m.verificationsEmpty}</Text> : null}
       <List hasDividers>
         {requests.map((request, index) => {

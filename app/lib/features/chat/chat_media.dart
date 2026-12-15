@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -25,6 +26,9 @@ final chatMediaUrlProvider = FutureProvider.autoDispose.family<String, String>((
   return url;
 });
 
+const _maxPhotoWidth = 240.0;
+const _maxPhotoHeight = 320.0;
+
 /// A photo in a chat bubble, at its own shape; tap to see it full screen. The reader's own photo shows from the phone
 /// while it uploads.
 class ChatPhoto extends ConsumerWidget {
@@ -36,6 +40,10 @@ class ChatPhoto extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final width = (message.mediaWidth ?? 1).toDouble();
     final height = (message.mediaHeight ?? 1).toDouble();
+    final boxRatio = (width / height).clamp(0.6, 1.8);
+    final boxWidth = boxRatio * _maxPhotoHeight < _maxPhotoWidth ? boxRatio * _maxPhotoHeight : _maxPhotoWidth;
+    // Covering the box, a photo wider than the box is drawn wider than it.
+    final drawnWidth = width / height > boxRatio ? boxWidth / boxRatio * width / height : boxWidth;
     final local = message.localMedia;
     final path = message.mediaPath;
     final url = local == null && path != null ? ref.watch(chatMediaUrlProvider(path)).value : null;
@@ -56,14 +64,19 @@ class ChatPhoto extends ConsumerWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(Radii.container),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 240, maxHeight: 320),
+            constraints: const BoxConstraints(maxWidth: _maxPhotoWidth, maxHeight: _maxPhotoHeight),
             child: AspectRatio(
-              aspectRatio: (width / height).clamp(0.6, 1.8),
+              aspectRatio: boxRatio,
               child: local != null
                   ? Image.memory(local, fit: BoxFit.cover)
                   : url == null
                       ? placeholder
-                      : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, error, stack) => placeholder),
+                      : Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          cacheWidth: decodeWidth(context, drawnWidth),
+                          errorBuilder: (context, error, stack) => placeholder,
+                        ),
             ),
           ),
         ),

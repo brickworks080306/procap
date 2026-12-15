@@ -73,14 +73,52 @@ class FakeConnectionsRepository implements ConnectionsRepository {
     return list.skip(start).take(connectionsPageSize).toList();
   }
 
-  @override
-  Future<bool> isFollowing(String personId, String myId) async => following.contains(personId);
+  /// People whose accounts are private: following them sends a request.
+  final Set<String> privateAccounts = {};
+  final Set<String> requested = {};
+
+  /// People asking to follow the signed-in person, newest first.
+  final List<NetworkPerson> followRequestList = [];
 
   @override
-  Future<void> follow(String personId) async => following.add(personId);
+  Future<FollowStatus> followStatus(String personId) async => following.contains(personId)
+      ? FollowStatus.following
+      : requested.contains(personId)
+          ? FollowStatus.requested
+          : FollowStatus.none;
+
+  @override
+  Future<FollowStatus> follow(String personId) async {
+    if (!following.contains(personId)) (privateAccounts.contains(personId) ? requested : following).add(personId);
+    return followStatus(personId);
+  }
+
+  /// Who the signed-in person may see: anyone not private, or followed or connected.
+  @override
+  Future<bool> canSeeContent(String personId) async =>
+      !privateAccounts.contains(personId) || following.contains(personId) || statuses[personId] == ConnectionStatus.connected;
 
   @override
   Future<void> unfollow(String personId) async => following.remove(personId);
+
+  @override
+  Future<void> cancelFollowRequest(String personId) async => requested.remove(personId);
+
+  @override
+  Future<List<NetworkPerson>> followRequests({NetworkPerson? after}) async {
+    final start = after == null ? 0 : followRequestList.indexOf(after) + 1;
+    return followRequestList.skip(start).take(connectionsPageSize).toList();
+  }
+
+  @override
+  Future<void> approveFollowRequest(String personId) async {
+    final person = followRequestList.firstWhere((person) => person.id == personId);
+    followRequestList.remove(person);
+    followerList.insert(0, person);
+  }
+
+  @override
+  Future<void> declineFollowRequest(String personId) async => followRequestList.removeWhere((person) => person.id == personId);
 }
 
 NetworkPerson samplePerson(String id, String name, {String? company}) =>

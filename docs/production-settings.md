@@ -23,8 +23,11 @@
 | `avatars` bucket | Created by migration `onboarding` | Private, 2 MB, JPEG/PNG/WebP |
 | `pg_cron` job `create-event-partitions` | Created by migration `shared_tables`; check it ran on the 1st of each month | A failed run lets events pile into the default partition |
 | `pg_cron` jobs `purge-deleted-accounts` and `remove-stored-files` | Created by migrations `account_deletion_and_export` and `stored_file_removal` | Accounts deleted over 30 days ago are removed nightly, then their files |
-| Vault secrets `project_url` and `service_role_key` | Add both in the dashboard (Project Settings → Vault): the project's API URL and service role key | Without them `remove-stored-files` never runs and removed people's photos stay in storage (DPDP) |
+| Vault secrets `project_url` and `service_role_key` | Add both in the dashboard (Project Settings → Vault): the project's API URL and the service role key in its JWT form (`eyJ…`, under API Keys → Legacy; the functions read the role from it, so an `sb_secret_…` key is refused) | Without them `remove-stored-files`, `archive-events` and `embed-content` never run: removed people's photos stay in storage (DPDP), events are never archived and new posts get no vectors |
 | Edge Function `remove-stored-files` | `supabase functions deploy remove-stored-files` | Deletes queued files through the storage API |
+| Edge Function `archive-events` | `supabase functions deploy archive-events` | Moves months of events over 90 days old to the private `event-archive` bucket, then drops them (needs the two vault secrets above) |
+| Edge Function `embed-content` | `supabase functions deploy embed-content` | Turns new posts' and tours' text into vectors for the similar-content ranking, up to 500 texts a minute (needs the two vault secrets above and `OPENAI_API_KEY`) |
+| Function secret `OPENAI_API_KEY` | `supabase secrets set OPENAI_API_KEY=…` with a key from a paid OpenAI account (Settings → API keys); never in the app or the web | Without it no post gets a vector and the similar-content experiment's vectors arm ranks like the control. Name OpenAI as a processor in the privacy notice (ADR 0008) |
 | Database tests on the live project | `supabase test db --linked` after each `db push` | Access rules proven on the real database too |
 
 ## Web (Vercel)

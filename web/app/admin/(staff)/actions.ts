@@ -65,6 +65,24 @@ export async function reviewVerification(
   return done;
 }
 
+export async function reviewBoost(boostId: string, _previous: StaffActionState, form: FormData): Promise<StaffActionState> {
+  const decision = form.get("decision");
+  const note = String(form.get("note") ?? "").trim();
+  if (!uuidPattern.test(boostId) || (decision !== "approve" && decision !== "reject")) return { error: m.failed };
+  if (decision === "reject" && (note === "" || note.length > 500)) return { error: m.rejectReasonNeeded };
+  const supabase = await createStaffClient();
+  const { error } = await supabase.rpc("review_boost", {
+    boost: boostId,
+    approve: decision === "approve",
+    note: decision === "reject" ? note : null,
+  });
+  if (error?.message === "boost_not_found") return { error: m.alreadyDecided };
+  if (error?.message === "own_company") return { error: m.ownBoost };
+  if (error) return failure(error);
+  refresh();
+  return done;
+}
+
 export async function addStaff(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
   const role = String(form.get("role") ?? "");
   if (!Object.hasOwn(m.roles, role)) return { error: m.failed };

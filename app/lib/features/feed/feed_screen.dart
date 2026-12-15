@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/view_tracker.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/procap_top_bar.dart';
 import 'feed_controller.dart';
@@ -27,9 +28,9 @@ class TagScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('#$tag')),
-        body: FeedList(tag: tag),
-      );
+    appBar: AppBar(title: Text('#$tag')),
+    body: FeedList(tag: tag),
+  );
 }
 
 /// Posts newest first, [feedPageSize] at a time: pull down to refresh, more load while scrolling.
@@ -65,13 +66,16 @@ class FeedList extends ConsumerWidget {
         AsyncValue(:final value?) => _posts(context, ref, value),
         // Also while Riverpod retries the failed load on its own, which counts as loading.
         AsyncValue(:final error?) => ListView(
-            padding: const EdgeInsets.all(Spacing.x6),
-            children: [
-              Text(friendlyErrorMessage(error, l10n), style: Theme.of(context).textTheme.bodyLarge),
-              TextButton(onPressed: () => ref.invalidate(provider), child: Text(l10n.tryAgain)),
-            ],
-          ),
-        _ => ListView(children: [...header, const PostCardSkeleton(), const PostCardSkeleton(), const PostCardSkeleton()]),
+          padding: const EdgeInsets.all(Spacing.x6),
+          children: [
+            Text(friendlyErrorMessage(error, l10n), style: Theme.of(context).textTheme.bodyLarge),
+            TextButton(onPressed: () => ref.invalidate(provider), child: Text(l10n.tryAgain)),
+          ],
+        ),
+        _ => ListView(
+          padding: const EdgeInsets.only(bottom: 120),
+          children: [...header, const PostCardSkeleton(), const PostCardSkeleton(), const PostCardSkeleton()],
+        ),
       },
     );
   }
@@ -91,14 +95,21 @@ class FeedList extends ConsumerWidget {
         final postIndex = index - header.length;
         if (postIndex < posts.length) {
           final post = posts[postIndex];
-          return PostViewTracker(post: post, feedTag: tag, child: PostCard(post: post, feedTag: tag));
+          return ViewTracker(
+            subjectType: 'post',
+            subjectId: post.id,
+            scope: tag,
+            child: PostCard(post: post, feedTag: tag),
+          );
         }
         if (posts.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(Spacing.x6),
             child: Text(
               tag == null ? l10n.feedEmpty : l10n.tagEmpty,
-              style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+              style: theme.textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
           );
         }
         final loadMoreError = state.loadMoreError;
@@ -107,7 +118,11 @@ class FeedList extends ConsumerWidget {
             padding: const EdgeInsets.all(Spacing.x4),
             child: Column(
               children: [
-                Text(friendlyErrorMessage(loadMoreError, l10n), style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                Text(
+                  friendlyErrorMessage(loadMoreError, l10n),
+                  style: theme.textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
                 TextButton(onPressed: notifier.loadMore, child: Text(l10n.tryAgain)),
               ],
             ),

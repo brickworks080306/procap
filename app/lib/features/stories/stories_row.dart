@@ -2,13 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../levels/level_path.dart';
+import '../levels/person_level.dart';
 import '../profile/profile_photo.dart';
-import '../levels/level_lock.dart';
 import '../profile/profile_providers.dart';
 import 'stories_repository.dart';
 import 'story_editor_screen.dart';
@@ -25,6 +27,9 @@ final storiesRowProvider = FutureProvider.autoDispose<List<StoryAuthor>>((ref) {
 const _shapeWidth = 64.0;
 const _shapeHeight = 76.0;
 
+/// How strongly a story already watched shows: its photo, tile and name.
+const _seenAlpha = 0.6;
+
 /// The top of Home, as the design: your story as a map pin with a + (add a story, or watch yours), then a house per
 /// person you follow with a live story. Unseen stories have a bright outline; seen ones fade, like Instagram.
 class StoriesRow extends ConsumerWidget {
@@ -35,20 +40,25 @@ class StoriesRow extends ConsumerWidget {
     final myId = ref.watch(authServiceProvider).currentUserId;
     final authors = ref.watch(storiesRowProvider).value ?? const [];
     final mine = authors.where((author) => author.authorId == myId).firstOrNull;
-    final others = [for (final author in authors) if (author.authorId != myId) author];
+    final others = [
+      for (final author in authors)
+        if (author.authorId != myId) author,
+    ];
 
     Future<void> watch(StoryAuthor author) async {
       final repository = ref.read(storiesRepositoryProvider);
-      await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => StoryViewerScreen(
-          authors: [?mine, ...others],
-          start: author,
-          myId: myId,
-          // Best effort: a view that fails to save only means the outline stays bright.
-          onSeen: (story) => repository.markSeen(story.id).ignore(),
+      await Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => StoryViewerScreen(
+            authors: [?mine, ...others],
+            start: author,
+            myId: myId,
+            // Best effort: a view that fails to save only means the outline stays bright.
+            onSeen: (story) => repository.markSeen(story.id).ignore(),
+          ),
         ),
-      ));
+      );
       ref.invalidate(storiesRowProvider);
     }
 
@@ -77,13 +87,14 @@ class StoriesRow extends ConsumerWidget {
 Future<void> addToStory(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  if (!await checkLevel(context, ref) || !context.mounted) return;
   try {
     final photo = await pickPhoto(context, maxDimension: 1600);
     if (photo == null || !context.mounted) return;
     // Marker and text go on in the editor; closing it adds nothing.
-    final edited = await Navigator.of(context, rootNavigator: true)
-        .push<Uint8List>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => StoryEditorScreen(photo: photo)));
+    final edited = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push<Uint8List>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => StoryEditorScreen(photo: photo)));
     if (edited == null) return;
     await ref.read(storiesRepositoryProvider).post(userId: ref.read(authServiceProvider).currentUserId!, photo: edited);
     messenger.showSnackBar(SnackBar(content: Text(l10n.storyPosted)));
@@ -125,6 +136,9 @@ class _ShapedStory extends StatelessWidget {
   final String name;
   final String semanticLabel;
   final VoidCallback onTap;
+
+  /// Everything already seen: the caller dims the photo and outline, this dims the name. Drawn directly rather than
+  /// through an Opacity layer, which would cost an offscreen pass per story on every frame the row is on screen.
   final bool faded;
   final bool hollow;
 
@@ -133,89 +147,125 @@ class _ShapedStory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: semanticLabel,
-        excludeSemantics: true,
-        child: InkResponse(
-          onTap: onTap,
-          radius: _shapeWidth * 0.7,
-          child: SizedBox(
-            width: _shapeWidth + 14,
-            child: Opacity(
-              opacity: faded ? 0.6 : 1,
-              child: Column(
-                children: [
-                  if (hollow)
-                    CustomPaint(
-                      painter: ShapeOutline(hollowPinPath, colour: outline, bottomColour: outlineBottom, fill: true, shadow: true),
-                      child: SizedBox(
-                        width: _shapeWidth,
-                        height: _shapeHeight,
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: (_shapeWidth - _holePhoto) / 2),
-                            child: ClipOval(child: SizedBox.square(dimension: _holePhoto, child: photo)),
-                          ),
-                        ),
-                      ),
-                    )
-                  else
-                    CustomPaint(
-                      foregroundPainter: ShapeOutline(shape, colour: outline, width: 2.5),
-                      child: ClipPath(
-                        clipper: ShapeClipper(shape),
-                        child: SizedBox(width: _shapeWidth, height: _shapeHeight, child: photo),
+    button: true,
+    label: semanticLabel,
+    excludeSemantics: true,
+    child: InkResponse(
+      onTap: onTap,
+      radius: _shapeWidth * 0.7,
+      child: SizedBox(
+        width: _shapeWidth + 14,
+        child: Column(
+          children: [
+            if (hollow)
+              CustomPaint(
+                painter: ShapeOutline(
+                  hollowPinPath,
+                  colour: outline,
+                  bottomColour: outlineBottom,
+                  fill: true,
+                  shadow: true,
+                ),
+                child: SizedBox(
+                  width: _shapeWidth,
+                  height: _shapeHeight,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: (_shapeWidth - _holePhoto) / 2),
+                      child: ClipOval(
+                        child: SizedBox.square(dimension: _holePhoto, child: photo),
                       ),
                     ),
-                  const SizedBox(height: 5),
-                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500)),
-                ],
+                  ),
+                ),
+              )
+            else
+              CustomPaint(
+                foregroundPainter: ShapeOutline(shape, colour: outline, width: 2.5),
+                child: ClipPath(
+                  clipper: ShapeClipper(shape),
+                  child: SizedBox(width: _shapeWidth, height: _shapeHeight, child: photo),
+                ),
+              ),
+            const SizedBox(height: 5),
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: faded ? Theme.of(context).colorScheme.onSurface.withValues(alpha: _seenAlpha) : null,
               ),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// A person's profile photo filling its shape, or their initials when they have none.
 class _Face extends ConsumerWidget {
-  const _Face({required this.name, required this.photoPath});
+  const _Face({required this.name, required this.photoPath, this.faded = false});
 
   final String name;
   final String? photoPath;
+
+  /// Dimmed, for a person whose stories are all seen.
+  final bool faded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ProcapColors.of(context);
     final path = photoPath;
     final url = path == null ? null : ref.watch(photoUrlProvider(path)).value;
-    if (url != null) return Image.network(url, fit: BoxFit.cover, alignment: const Alignment(0, -0.4), errorBuilder: (_, _, _) => const SizedBox.shrink());
+    if (url != null) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        alignment: const Alignment(0, -0.4),
+        cacheWidth: decodeWidth(context, _shapeHeight), // cover in a tall shape: a square photo is drawn this wide
+        gaplessPlayback: true,
+        opacity: faded ? const AlwaysStoppedAnimation(_seenAlpha) : null,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    }
     final letters = initials(name);
+    final onTile = faded ? colors.onTile.withValues(alpha: _seenAlpha) : colors.onTile;
     return ColoredBox(
-      color: colors.tile,
+      color: faded ? colors.tile.withValues(alpha: _seenAlpha) : colors.tile,
       child: Center(
         child: letters.isEmpty
-            ? Icon(Icons.person, size: 26, color: colors.onTile)
-            : Text(letters, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20, color: colors.onTile)),
+            ? Icon(Icons.person, size: 26, color: onTile)
+            : Text(
+                letters,
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20, color: onTile),
+              ),
       ),
     );
   }
 }
 
-class _StoryHouse extends StatelessWidget {
+class _StoryHouse extends ConsumerWidget {
   const _StoryHouse({required this.author, required this.onTap});
 
   final StoryAuthor author;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = ProcapColors.of(context);
+    final level = ref.watch(personLevelProvider(author.authorId)).value;
     return _ShapedStory(
       shape: housePath,
-      photo: Padding(padding: const EdgeInsets.only(top: 6), child: _Face(name: author.name, photoPath: author.photoPath)),
-      outline: author.allSeen ? colors.onTileMuted.withValues(alpha: 0.5) : procapIce,
+      photo: Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: _Face(name: author.name, photoPath: author.photoPath, faded: author.allSeen),
+      ),
+      // An unwatched story is outlined in the person's level colour; a watched one fades, as on Instagram.
+      outline: author.allSeen ? colors.onTileMuted.withValues(alpha: 0.5) : (level == null ? procapIce : levelColors[level - 1]),
       faded: author.allSeen,
       name: author.name.split(' ').first,
       semanticLabel: AppLocalizations.of(context).storyOf(author.name),

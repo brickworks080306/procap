@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/city.dart';
-import '../../core/ignore_duplicate.dart';
 
 final connectionsRepositoryProvider = Provider<ConnectionsRepository>((ref) => ConnectionsRepository(Supabase.instance.client));
 
@@ -60,6 +59,9 @@ class NetworkPerson {
         followedByMe: row['followed_by_me'] as bool?,
       );
 }
+
+/// Whether I follow someone; requested while their private account has not said yes.
+enum FollowStatus { none, requested, following }
 
 /// Connections (request, accept, remove), follows and suggestions. Every change goes through a server function.
 class ConnectionsRepository {
@@ -120,13 +122,37 @@ class ConnectionsRepository {
     return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>, sinceColumn: 'followed_at')];
   }
 
-  Future<bool> isFollowing(String personId, String myId) async =>
-      (await _client.from('follows').select('followee_id').eq('follower_id', myId).eq('followee_id', personId).maybeSingle()) != null;
+  /// Following them, asked to (their account is private), or neither.
+  Future<FollowStatus> followStatus(String personId) async =>
+      FollowStatus.values.byName(await _client.rpc<String>('follow_status', params: {'person': personId}));
 
-  /// Follows the person. Following twice (a retry) is not an error.
-  Future<void> follow(String personId) async {
-    await ignoreDuplicate(_client.from('follows').insert({'followee_id': personId}));
+  /// Follows the person, or asks to if their account is private. Returns the new status; a retry is not an error.
+  Future<FollowStatus> follow(String personId) async =>
+      FollowStatus.values.byName(await _client.rpc<String>('follow_person', params: {'person': personId}));
+
+  /// Whether I see their posts, portfolio, tours and follower lists; false only for a private account I may not.
+  Future<bool> canSeeContent(String personId) => _client.rpc<bool>('can_see_content', params: {'person': personId});
+
+  // Each delete names both sides, so it is one primary-key lookup.
+  String get _me => _client.auth.currentUser!.id;
+
+  Future<void> unfollow(String personId) => _client.from('follows').delete().eq('follower_id', _me).eq('followee_id', personId);
+
+  /// Takes back a follow request they have not answered.
+  Future<void> cancelFollowRequest(String personId) =>
+      _client.from('follow_requests').delete().eq('requester_id', _me).eq('target_id', personId);
+
+  /// People asking to follow my private account, newest first, [connectionsPageSize] at a time, after [after].
+  Future<List<NetworkPerson>> followRequests({NetworkPerson? after}) async {
+    final rows = await _client.rpc<List<dynamic>>('my_follow_requests', params: {
+      if (after?.since case final since?) 'before_at': since.toUtc().toIso8601String(),
+      if (after != null) 'before_id': after.id,
+    });
+    return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>, sinceColumn: 'requested_at')];
   }
 
-  Future<void> unfollow(String personId) => _client.from('follows').delete().eq('followee_id', personId);
+  Future<void> approveFollowRequest(String personId) => _client.rpc<void>('approve_follow_request', params: {'requester': personId});
+
+  Future<void> declineFollowRequest(String personId) =>
+      _client.from('follow_requests').delete().eq('requester_id', personId).eq('target_id', _me);
 }

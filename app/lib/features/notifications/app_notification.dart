@@ -9,7 +9,12 @@ enum NotificationKind {
   postCommented('post_commented', Icons.mode_comment_outlined),
   commentReplied('comment_replied', Icons.reply),
   connectionRequested('connection_requested', Icons.person_add_alt_1),
-  connectionAccepted('connection_accepted', Icons.people_alt_outlined);
+  connectionAccepted('connection_accepted', Icons.people_alt_outlined),
+  newFollower('new_follower', Icons.person_add_alt),
+  followRequested('follow_requested', Icons.lock_outline),
+  followAccepted('follow_accepted', Icons.how_to_reg_outlined),
+  teamInvite('team_invite', Icons.group_add_outlined),
+  teamJoined('team_joined', Icons.groups_outlined);
 
   const NotificationKind(this.code, this.icon);
 
@@ -25,6 +30,11 @@ enum NotificationKind {
         NotificationKind.commentReplied => l10n.notifySettingReplies,
         NotificationKind.connectionRequested => l10n.notifySettingRequests,
         NotificationKind.connectionAccepted => l10n.notifySettingAccepted,
+        NotificationKind.newFollower => l10n.notifySettingNewFollowers,
+        NotificationKind.followRequested => l10n.followRequests,
+        NotificationKind.followAccepted => l10n.notifySettingFollowAccepted,
+        NotificationKind.teamInvite => l10n.notifySettingTeamInvites,
+        NotificationKind.teamJoined => l10n.notifySettingTeamJoined,
       };
 }
 
@@ -78,6 +88,11 @@ class AppNotification {
       NotificationKind.commentReplied => l10n.notifyCommentReplied(name),
       NotificationKind.connectionRequested => l10n.notifyConnectionRequested(name),
       NotificationKind.connectionAccepted => l10n.notifyConnectionAccepted(name),
+      NotificationKind.newFollower => l10n.notifyNewFollower(name),
+      NotificationKind.followRequested => l10n.notifyFollowRequested(name),
+      NotificationKind.followAccepted => l10n.notifyFollowAccepted(name),
+      NotificationKind.teamInvite => l10n.notifyTeamInvite(name),
+      NotificationKind.teamJoined => l10n.notifyTeamJoined(name),
       // Notices from the ProCap team, which cannot be turned off.
       null => switch (kindCode) {
           'content_removed' => l10n.notifyContentRemoved,
@@ -95,7 +110,13 @@ class AppNotification {
         NotificationKind.postLiked || NotificationKind.postCommented || NotificationKind.commentReplied =>
           subjectId == null ? null : '/home/posts/$subjectId/comments',
         NotificationKind.connectionRequested => '/profile/network',
-        NotificationKind.connectionAccepted => actorId == null ? null : '/home/people/$actorId',
+        NotificationKind.connectionAccepted ||
+        NotificationKind.newFollower ||
+        NotificationKind.followAccepted ||
+        NotificationKind.teamJoined =>
+          actorId == null ? null : '/home/people/$actorId',
+        NotificationKind.followRequested => '/home/notifications/follow-requests',
+        NotificationKind.teamInvite => '/profile?tab=team',
         null => switch (kindCode) {
             'verification_rejected' => '/profile/verify',
             'contact_request' => '/chats/company-requests',

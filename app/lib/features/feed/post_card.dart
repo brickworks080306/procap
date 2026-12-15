@@ -1,25 +1,28 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../core/event_logger.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/undo_snack_bar.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../companies/company_screen.dart';
+import '../insights/insights_repository.dart';
+import '../levels/person_level.dart';
 import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
-import '../profile/profile_photo.dart';
 import '../profile/profile_providers.dart';
 import '../sharing/share_link.dart';
 import '../verification/verified_name.dart';
+import 'boost_post_sheet.dart';
 import 'edit_post_sheet.dart';
 import 'feed_controller.dart';
+import 'feed_repository.dart';
 import 'photo_feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
@@ -41,67 +44,33 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = ProcapColors.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final thought = post.photos.isEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.x4, 0, Spacing.x4, Spacing.x3),
       child: Material(
         color: colors.tile,
         borderRadius: BorderRadius.circular(22),
-        clipBehavior: Clip.antiAlias,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x4, Spacing.x2, Spacing.x3),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkWell(
-                borderRadius: BorderRadius.circular(Radii.element),
-                onTap: () => context.push('/home/people/${post.authorId}'),
-                child: Row(
-                  children: [
-                    PersonSquare(name: post.authorName, photoPath: post.authorPhotoPath, size: 42),
-                    const SizedBox(width: Spacing.x3 - 2),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Wrap(
-                            spacing: Spacing.x2,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              VerifiedName(
-                                post.authorName,
-                                verified: post.authorVerified,
-                                style: TextStyle(fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w600, color: colors.onTile),
-                              ),
-                              if (post.followedByMe) _FollowingChip(label: l10n.followingLabel),
-                            ],
-                          ),
-                          Text(
-                            [
-                              if (post.authorHeadline case final headline? when headline.trim().isNotEmpty) headline.trim(),
-                              postTimeLabel(post.createdAt, DateTime.now(), l10n, locale),
-                              if (post.editedAt != null) l10n.editedLabel,
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontFamily: procapMono, fontSize: 11.5, color: colors.onTileMuted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    _PostMoreButton(post: post, feedTag: feedTag, list: list),
-                  ],
-                ),
-              ),
+              _PostHeader(post: post, feedTag: feedTag, list: list),
               if (post.body case final body?) ...[
                 if (thought)
                   ExcludeSemantics(
                     child: Padding(
                       padding: const EdgeInsets.only(top: Spacing.x3),
-                      child: Text('“', style: TextStyle(fontSize: 46, height: 0.8, fontWeight: FontWeight.w800, color: colors.highlight)),
+                      child: Text(
+                        '“',
+                        style: TextStyle(
+                          fontSize: 46,
+                          height: 0.8,
+                          fontWeight: FontWeight.w800,
+                          color: colors.highlight,
+                        ),
+                      ),
                     ),
                   )
                 else
@@ -115,14 +84,133 @@ class PostCard extends StatelessWidget {
                 const SizedBox(height: Spacing.x3),
                 Padding(
                   padding: const EdgeInsets.only(right: Spacing.x2),
-                  child: ClipRRect(borderRadius: BorderRadius.circular(14), child: PostPhotoGrid(photos: post.photos)),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: PostPhotoGrid(photos: post.photos),
+                  ),
                 ),
               ],
               _PostActions(post: post, feedTag: feedTag, list: list),
+              if (post.boostId != null && post.companyId != null) _InterestButton(post: post),
+              OwnPostButtons(post: post),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A post's top row: the author's photo and name (tap to open their profile), or for a company post the company's
+/// logo and name (tap to open its page) with "Sponsored" on a boosted post, as on Facebook; then the "⋯" button.
+class _PostHeader extends ConsumerWidget {
+  const _PostHeader({required this.post, required this.feedTag, required this.list});
+
+  final Post post;
+  final String? feedTag;
+  final PostListController Function(WidgetRef ref)? list;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = ProcapColors.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final nameStyle = TextStyle(fontSize: 15.5, height: 1.25, fontWeight: FontWeight.w600, color: colors.onTile);
+    final companyId = post.companyId;
+    final when = [
+      postTimeLabel(post.createdAt, DateTime.now(), l10n, locale),
+      if (post.editedAt != null) l10n.editedLabel,
+    ];
+    final subtitle = switch ((companyId, post.boostId)) {
+      (_, _?) => [l10n.sponsoredLabel],
+      (_?, null) => when,
+      _ => [
+          if (post.authorHeadline case final headline? when headline.trim().isNotEmpty) headline.trim(),
+          ...when,
+        ],
+    };
+    void open() {
+      if (companyId == null) {
+        context.push('/home/people/${post.authorId}');
+        return;
+      }
+      // Counting the tap must never stand in the way of opening the page.
+      if (post.boostId case final boostId?) ref.read(feedRepositoryProvider).recordBoostClick(boostId).ignore();
+      context.push('/home/companies/$companyId');
+    }
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(Radii.element),
+      onTap: open,
+      child: Row(
+        children: [
+          if (companyId != null)
+            CompanyLogo(logoUrl: post.companyLogoUrl, radius: 21)
+          else
+            LevelPhoto(personId: post.authorId, name: post.authorName, photoPath: post.authorPhotoPath, size: 42),
+          const SizedBox(width: Spacing.x3 - 2),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (companyId != null)
+                  Text(post.companyName ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: nameStyle)
+                else
+                  Wrap(
+                    spacing: Spacing.x2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      VerifiedName(post.authorName, verified: post.authorVerified, style: nameStyle),
+                      if (post.followedByMe) _FollowingChip(label: l10n.followingLabel),
+                    ],
+                  ),
+                Text(
+                  subtitle.join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: procapMono, fontSize: 11.5, color: colors.onTileMuted),
+                ),
+              ],
+            ),
+          ),
+          _PostMoreButton(post: post, feedTag: feedTag, list: list),
+        ],
+      ),
+    );
+  }
+}
+
+/// A boosted post's one action: "I'm interested" lets the company see the reader's name and city and contact them.
+/// Undo takes it back.
+class _InterestButton extends ConsumerWidget {
+  const _InterestButton({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(feedProvider(null).notifier);
+    Future<void> answer({required bool interested}) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final sent = undoSnackBar(context, l10n.boostInterestSentTo(post.companyName ?? ''), () => answer(interested: false));
+      try {
+        await controller.setInterest(post.id, interested: interested);
+        if (interested) messenger..hideCurrentSnackBar()..showSnackBar(sent);
+      } catch (error) {
+        messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Spacing.x2, right: Spacing.x2),
+      child: post.interested
+          ? OutlinedButton.icon(onPressed: null, icon: const Icon(Icons.check), label: Text(l10n.boostInterestSent))
+          : FilledButton.tonalIcon(
+              onPressed: () => answer(interested: true),
+              icon: const Icon(Icons.waving_hand_outlined),
+              label: Text(l10n.boostInterested),
+            ),
     );
   }
 }
@@ -138,8 +226,13 @@ class _FollowingChip extends StatelessWidget {
     final colors = ProcapColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-      decoration: ShapeDecoration(shape: StadiumBorder(side: BorderSide(color: colors.onTileMuted.withValues(alpha: 0.5)))),
-      child: Text(label, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: colors.onTileMuted)),
+      decoration: ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: colors.onTileMuted.withValues(alpha: 0.5))),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: colors.onTileMuted),
+      ),
     );
   }
 }
@@ -160,6 +253,19 @@ class _PostMoreButton extends ConsumerWidget {
     list == null ? ref.read(feedProvider(feedTag).notifier).postEdited(saved) : list(ref).postEdited(saved);
   }
 
+  /// Takes the post off the feed at once, with Undo; the ranking hears of it only once the Undo bar has gone.
+  void _notInterested(BuildContext context, WidgetRef ref) {
+    final undo = ref.read(feedProvider(feedTag).notifier).hidePost(post.id);
+    final events = ref.read(eventLoggerProvider);
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger
+        .showSnackBar(undoSnackBar(context, AppLocalizations.of(context).postHiddenFewerLikeThis, undo))
+        .closed
+        .then((reason) {
+          if (reason != SnackBarClosedReason.action) events.log('hide', subjectType: 'post', subjectId: post.id);
+        });
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -168,8 +274,39 @@ class _PostMoreButton extends ConsumerWidget {
       tooltip: l10n.moreOptions,
       icon: const Icon(Icons.more_horiz),
       onPressed: () {
-        if (!mine) {
+        // Off a feed (a profile's posts, Saved), "Not interested" has nothing to take away: straight to Report.
+        if (!mine && list != null) {
           showReportSheet(context, ref, ReportSubject.post, post.id);
+          return;
+        }
+        if (!mine) {
+          showModalBottomSheet<void>(
+            context: context,
+            showDragHandle: true,
+            builder: (sheetContext) => SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.visibility_off_outlined),
+                    title: Text(l10n.notInterested),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _notInterested(context, ref);
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.flag_outlined),
+                    title: Text(l10n.reportPost),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      showReportSheet(context, ref, ReportSubject.post, post.id);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
           return;
         }
         showModalBottomSheet<void>(
@@ -189,62 +326,6 @@ class _PostMoreButton extends ConsumerWidget {
       },
     );
   }
-}
-
-/// How long a post must stay on screen to count as viewed rather than skipped.
-const viewDwell = Duration(seconds: 1);
-
-/// Logs a "view" when at least half of the post stayed on screen for [viewDwell] or longer, and a "skip" when it
-/// was scrolled past sooner. Feed ranking (Task 3.4) learns from both.
-class PostViewTracker extends ConsumerStatefulWidget {
-  const PostViewTracker({super.key, required this.post, required this.feedTag, required this.child});
-
-  final Post post;
-  final String? feedTag;
-  final Widget child;
-
-  @override
-  ConsumerState<PostViewTracker> createState() => _PostViewTrackerState();
-}
-
-class _PostViewTrackerState extends ConsumerState<PostViewTracker> {
-  // Read up front: visibility is also reported after the card leaves the screen, when ref can no longer be used.
-  late final EventLogger _events;
-
-  /// When at least half of the post came on screen, on the frame clock (real time on a phone, the test clock in tests).
-  Duration? _visibleSince;
-
-  @override
-  void initState() {
-    super.initState();
-    _events = ref.read(eventLoggerProvider);
-  }
-
-  void _visibilityChanged(VisibilityInfo info) {
-    final visible = info.visibleFraction >= 0.5;
-    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
-    final since = _visibleSince;
-    if (visible) {
-      _visibleSince ??= now;
-      return;
-    }
-    if (since == null) return;
-    _visibleSince = null;
-    final dwell = now - since;
-    _events.log(
-      dwell >= viewDwell ? 'view' : 'skip',
-      subjectType: 'post',
-      subjectId: widget.post.id,
-      properties: {'dwell_ms': dwell.inMilliseconds},
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => VisibilityDetector(
-        key: ValueKey('post-view-${widget.feedTag}-${widget.post.id}'),
-        onVisibilityChanged: _visibilityChanged,
-        child: widget.child,
-      );
 }
 
 /// The post's text, with its hashtags tappable, like Facebook and Instagram.
@@ -360,6 +441,7 @@ class _PostActions extends ConsumerWidget {
       final tag = feedTag;
       context.push(tag == null ? path : '$path?tag=${Uri.encodeQueryComponent(tag)}');
     }
+
     Future<void> run(Future<void> Function() change) async {
       final messenger = ScaffoldMessenger.of(context);
       try {
@@ -368,25 +450,35 @@ class _PostActions extends ConsumerWidget {
         messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
       }
     }
+
     final list = this.list;
-    Future<void> toggleLike() =>
-        run(() => list == null ? ref.read(feedProvider(feedTag).notifier).toggleLike(post.id) : list(ref).toggleLike(post));
+    Future<void> toggleLike() => run(
+      () => list == null ? ref.read(feedProvider(feedTag).notifier).toggleLike(post.id) : list(ref).toggleLike(post),
+    );
 
     final counts = [
       if (post.likeCount > 0) l10n.likeCount(post.likeCount),
       if (post.commentCount > 0) l10n.commentCount(post.commentCount),
     ];
     final colors = ProcapColors.of(context);
-    Future<void> toggleSave() =>
-        run(() => list == null ? ref.read(feedProvider(feedTag).notifier).toggleSave(post.id) : list(ref).toggleSave(post));
+    Future<void> toggleSave() => run(
+      () => list == null ? ref.read(feedProvider(feedTag).notifier).toggleSave(post.id) : list(ref).toggleSave(post),
+    );
     // Instagram's share sheet: send it to people in Messages or people you follow, or share to other apps.
     Future<void> share() {
-      final link = switch (ref.read(myProfileProvider).value?.shareCode) { final code? => profileLink(code), null => publicWebUrl };
+      ref.read(eventLoggerProvider).log('share', subjectType: 'post', subjectId: post.id);
+      // The owner's share count takes everyone's shares; the event (feed ranking) only those who allow it.
+      ref.read(insightsRepositoryProvider).countPostShare(post.id).ignore();
+      final link = switch (ref.read(myProfileProvider).value?.shareCode) {
+        final code? => profileLink(code),
+        null => publicWebUrl,
+      };
       return showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (_) => SharePostSheet(postId: post.id, text: l10n.sharePostText(post.body ?? '', post.authorName, link)),
+        builder: (_) =>
+            SharePostSheet(postId: post.id, text: l10n.sharePostText(post.body ?? '', post.authorName, link)),
       );
     }
 
@@ -404,8 +496,18 @@ class _PostActions extends ConsumerWidget {
               selectedIcon: const Icon(Icons.favorite, color: Color(0xFFFF5A5A)),
               onPressed: toggleLike,
             ),
-            IconButton(tooltip: l10n.comment, color: colors.onTile, icon: const Icon(Icons.chat_bubble_outline), onPressed: openComments),
-            IconButton(tooltip: l10n.sharePost, color: colors.onTile, icon: const Icon(Icons.send_outlined), onPressed: share),
+            IconButton(
+              tooltip: l10n.comment,
+              color: colors.onTile,
+              icon: const Icon(Icons.chat_bubble_outline),
+              onPressed: openComments,
+            ),
+            IconButton(
+              tooltip: l10n.sharePost,
+              color: colors.onTile,
+              icon: const Icon(Icons.send_outlined),
+              onPressed: share,
+            ),
             const Spacer(),
             IconButton(
               tooltip: post.savedByMe ? l10n.unsavePost : l10n.savePost,
@@ -420,7 +522,10 @@ class _PostActions extends ConsumerWidget {
         if (counts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: Spacing.x3),
-            child: Text(counts.join(' · '), style: TextStyle(fontFamily: procapMono, fontSize: 11.5, color: colors.onTileMuted)),
+            child: Text(
+              counts.join(' · '),
+              style: TextStyle(fontFamily: procapMono, fontSize: 11.5, color: colors.onTileMuted),
+            ),
           ),
       ],
     );
@@ -431,28 +536,47 @@ class _PostActions extends ConsumerWidget {
 class PostCardSkeleton extends StatelessWidget {
   const PostCardSkeleton({super.key});
 
+  // Same card, padding and photo shape as [PostCard] (most posts have one photo), so nothing jumps when posts arrive.
   @override
-  Widget build(BuildContext context) => const Skeleton(
-        child: Padding(
-          padding: EdgeInsets.all(Spacing.x4),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Spacing.x4, 0, Spacing.x4, Spacing.x3),
+    child: Material(
+      color: ProcapColors.of(context).tile,
+      borderRadius: BorderRadius.circular(22),
+      child: const Padding(
+        padding: EdgeInsets.fromLTRB(Spacing.x4, Spacing.x4, Spacing.x4, Spacing.x3),
+        child: Skeleton(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  SkeletonBox(height: 40, circle: true),
-                  SizedBox(width: Spacing.x3),
-                  SkeletonBox(width: 140, height: 16),
+                  SkeletonBox(width: 42, height: 42),
+                  SizedBox(width: Spacing.x3 - 2),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SkeletonBox(width: 140, height: 16),
+                      SizedBox(height: Spacing.x1),
+                      SkeletonBox(width: 180, height: 12),
+                    ],
+                  ),
                 ],
               ),
               SizedBox(height: Spacing.x3),
               SkeletonBox(height: 16),
-              SizedBox(height: Spacing.x2),
-              SkeletonBox(width: 220, height: 16),
+              SizedBox(height: Spacing.x3),
+              AspectRatio(
+                aspectRatio: 4 / 3,
+                child: SkeletonBox(height: double.infinity),
+              ),
+              SizedBox(height: 48),
             ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// When a post was made, the way Facebook shows it: "Just now", "5 min ago", "3 hours ago", "2 days ago",

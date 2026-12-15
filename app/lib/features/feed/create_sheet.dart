@@ -10,7 +10,8 @@ import 'feed_repository.dart';
 
 /// What the + in the menu offers, gallery first, like Instagram's create menu: a post from gallery photos or the
 /// camera, a text post, or a byte.
-Future<void> showCreateSheet(BuildContext context, WidgetRef ref) async {
+/// [composerPath] is the composer route under the screen it opens from, so Back returns there.
+Future<void> showCreateSheet(BuildContext context, WidgetRef ref, {String composerPath = '/home/new-post'}) async {
   final l10n = AppLocalizations.of(context);
   final choice = await showModalBottomSheet<_Create>(
     context: context,
@@ -33,7 +34,7 @@ Future<void> showCreateSheet(BuildContext context, WidgetRef ref) async {
   if (choice == null || !context.mounted) return;
   switch (choice) {
     case _Create.text:
-      await context.push('/home/new-post');
+      await context.push(composerPath);
     case _Create.byte:
       await dropByte(context, ref);
     case _Create.gallery || _Create.camera:
@@ -41,7 +42,7 @@ Future<void> showCreateSheet(BuildContext context, WidgetRef ref) async {
       try {
         final source = choice == _Create.gallery ? ImageSource.gallery : ImageSource.camera;
         final photos = await pickPhotos(context, maxDimension: fullPhotoSize, limit: maxPhotosPerPost, source: source);
-        if (photos.isNotEmpty && context.mounted) await context.push('/home/new-post', extra: photos);
+        if (photos.isNotEmpty && context.mounted) await context.push(composerPath, extra: photos);
       } on UnsupportedPhotoException {
         messenger.showSnackBar(SnackBar(content: Text(l10n.photoNotSupported)));
       }

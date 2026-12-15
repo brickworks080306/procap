@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/language.dart';
 import 'core/preferences.dart';
 import 'core/router.dart';
+import 'core/tap_recorder.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode.dart';
 import 'features/auth/secure_session_storage.dart';
@@ -53,8 +54,8 @@ class ProCapApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
-      // New badges are celebrated on top of every screen.
-      builder: (context, child) => BadgeCelebrations(child: child!),
+      // New badges are celebrated on top of every screen; taps on every screen can feed the tap heatmaps.
+      builder: (context, child) => TapRecorder(child: BadgeCelebrations(child: child!)),
     );
   }
 }

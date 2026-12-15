@@ -32,16 +32,11 @@ class GroupsRepository {
     return [for (final row in rows) _group(row['group'] as Map<String, dynamic>)];
   }
 
-  /// The biggest groups in [city] (not sub-groups), [groupsPageSize] at a time, after [after].
+  /// The groups in [city] (not sub-groups), biggest first with staff visibility levels applied, [groupsPageSize] at a
+  /// time, after [after]. The server keeps the order because the levels are private.
   Future<List<CommunityGroup>> cityGroups(String city, {CommunityGroup? after}) async {
-    var query = _client.from('community_groups').select(CommunityGroup.columns).eq('city', city).isFilter('parent_id', null);
-    if (after != null) {
-      query = query.lte('member_count', after.memberCount).or(
-            'member_count.lt.${after.memberCount},and(member_count.eq.${after.memberCount},id.gt.${after.id})',
-          );
-    }
-    final rows = await query.order('member_count', ascending: false).order('id', ascending: true).limit(groupsPageSize);
-    return rows.map(_group).toList();
+    final rows = await _client.rpc<List<dynamic>>('city_groups', params: {'city': city, 'after_group': after?.id});
+    return rows.cast<Map<String, dynamic>>().map(_group).toList();
   }
 
   Future<CommunityGroup> group(String groupId) async =>

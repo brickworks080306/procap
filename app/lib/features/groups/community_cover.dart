@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/theme/app_theme.dart';
 
 /// A community's cover: its photo when it has one, otherwise indigo survey contours drawn from its id, so each
@@ -36,8 +37,16 @@ class CommunityCover extends StatelessWidget {
           child: CustomPaint(
             painter: _Contours(seed: seed, light: colors.first.computeLuminance() > 0.4),
             child: switch (photoUrl) {
-              final url? => Image.network(url, fit: BoxFit.cover, width: double.infinity, height: double.infinity,
-                  errorBuilder: (_, _, _) => const SizedBox.expand()),
+              final url? => LayoutBuilder(
+                  builder: (context, box) => Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
+                    cacheWidth: coverDecodeWidth(context, box.biggest),
+                    errorBuilder: (_, _, _) => const SizedBox.expand(),
+                  ),
+                ),
               null => const SizedBox.expand(),
             },
           ),

@@ -17,6 +17,10 @@ class FakeConsentRepository implements ConsentRepository {
   @override
   Future<Map<ConsentKind, bool>> currentChoices() async => {...current};
 
+  /// Notice versions are not modelled: every choice counts as given under the current notice.
+  @override
+  Future<bool> allowsSince(ConsentKind kind, String noticeVersion) async => current[kind] ?? false;
+
   @override
   Future<void> record(Map<ConsentKind, bool> choices) async {
     final error = recordError;

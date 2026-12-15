@@ -30,9 +30,9 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       // Raised by join_community_group().
       case 'removed_from_group':
         return l10n.errorRemovedFromGroup;
-      // Raised when posting a story or joining or creating a community group below Bronze (require_level_2).
-      case 'level_too_low':
-        return l10n.errorLevelTooLow;
+      // Raised by accept_team_invite() when joining would put someone under their own team.
+      case 'team_loop':
+        return l10n.errorTeamLoop;
     }
   }
   return l10n.errorGeneric;

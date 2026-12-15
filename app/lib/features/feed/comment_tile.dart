@@ -11,10 +11,6 @@ import '../profile/profile_photo.dart';
 import 'comment.dart';
 import 'post_card.dart';
 
-/// Small text buttons that sit inside a comment (Reply, View replies): as wide as their words, not the screen,
-/// and still a 48 dp touch target.
-final inlineTextButtonStyle = TextButton.styleFrom(minimumSize: const Size(48, 48));
-
 /// One comment as a speech bubble with the author's photo, like Facebook, and a Reply button under it.
 /// Long-pressing someone else's comment reports it.
 class CommentTile extends ConsumerWidget {

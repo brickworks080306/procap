@@ -49,6 +49,10 @@ Confirmed by Utkarsh on 13 Nov 2026. Where this file and `docs/spec/` disagree, 
 | Content | AI drafts courses, quiz questions, game levels and scripts; someone at BrickBytes with real estate knowledge reviews them |
 | Git | Both partners push straight to main. Migrations are shared (rules in `CLAUDE.md`) |
 | Claude sessions | Each partner runs their own Claude session for their own areas. Both follow the repo's `CLAUDE.md` |
+| Keeping data (2026-12-11) | Nothing is deleted on a timer: events, taps, content vectors, expired stories, unposted photos and limit logs are all kept. Staff will get a way to export data; anything to remove is removed by hand later. Deletions a person asks for still happen (a post, a withdrawn consent, their account after 30 days) |
+| Levels (2026-12-11) | Every feature is open to every user from level 1; this replaces the PRD's rank unlocks. Levels still count points and rank people, and the ring around a person's photo (profile, feed, chats, stories, search) takes their level's colour. The one unlock left is selling your own courses, at Platinum (level 5) |
+| Profile insights (2026-12-15) | Everyone from level 1 sees their own insights: profile visits, people reached, likes, comments and shares, followers, best posts, viewers' cities and levels, and per-post numbers. Views count everyone, whatever their personalised-feed choice, as totals. Who visited a profile is shown by name only between people who both turned on "Show my name when I visit profiles"; off hides your name and the names of your visitors. Plan: `docs/plans/profile-insights-plan.md` |
+| Visibility control (2026-12-15) | Admins and moderators set a person's, company's, team's or community group's organic reach from level 1 to 5 (default 3) in the admin panel's Visibility page; each level is a day of freshness in the Home feed and Tours, and doubles or halves a group's weight on the Groups page. Users never see their level. Plan: `docs/plans/visibility-control-plan.md` |
 
 ## Known risks
 

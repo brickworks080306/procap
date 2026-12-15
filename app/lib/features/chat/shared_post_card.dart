@@ -24,7 +24,26 @@ class SharedPostCard extends ConsumerWidget {
     final shared = ref.watch(sharedPostProvider(postId));
     final post = shared.value?.items.firstOrNull;
     if (shared.isLoading && post == null) {
-      return const SizedBox(width: _width, child: Skeleton(child: SkeletonBox(height: 140)));
+      // The card's own shape (most shared posts have a photo), so the chat does not jump when the post arrives.
+      return const Padding(
+        padding: EdgeInsets.only(bottom: Spacing.x1),
+        child: SizedBox(
+          width: _width,
+          child: Skeleton(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(Spacing.x2),
+                  child: Row(children: [SkeletonBox(height: 28, circle: true), SizedBox(width: Spacing.x2), SkeletonBox(width: 120, height: 14)]),
+                ),
+                SkeletonBox(width: _width, height: _width),
+                Padding(padding: EdgeInsets.all(Spacing.x2), child: SkeletonBox(width: 180, height: 14)),
+              ],
+            ),
+          ),
+        ),
+      );
     }
     if (post == null) {
       return Padding(

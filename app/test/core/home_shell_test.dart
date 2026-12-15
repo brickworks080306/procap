@@ -32,7 +32,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Tours'));
     await tester.pumpAndSettle();
-    expect(find.text('Video tours of properties are coming soon.'), findsOneWidget);
+    expect(find.text('No property tours yet.'), findsOneWidget, reason: 'Tours, with no tours to show');
 
     await tester.tap(find.byTooltip('Games'));
     await tester.pumpAndSettle();

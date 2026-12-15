@@ -11,6 +11,7 @@ import '../../core/widgets/undo_snack_bar.dart';
 /// Refreshes everything that shows connections after one changes.
 void refreshNetwork(WidgetRef ref, String personId) {
   ref.invalidate(connectionStatusProvider(personId));
+  ref.invalidate(canSeeContentProvider(personId));
   ref.invalidate(connectionRequestsProvider);
   ref.invalidate(connectionSuggestionsProvider);
   ref.invalidate(myConnectionsProvider);
@@ -113,7 +114,8 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
   }
 }
 
-/// Follow or Following: see someone's posts without connecting.
+/// Follow, Requested (a private account has not said yes; tap to take it back, with Undo) or Following (tap to
+/// stop), like Instagram's.
 class FollowButton extends ConsumerStatefulWidget {
   const FollowButton({super.key, required this.personId, this.following});
 
@@ -130,19 +132,27 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   bool _busy = false;
 
   /// What the last tap changed it to.
-  bool? _following;
+  FollowStatus? _status;
 
-  Future<void> _toggle(bool following) async {
+  Future<void> _change(FollowStatus from) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(connectionsRepositoryProvider);
     setState(() => _busy = true);
     try {
-      final repository = ref.read(connectionsRepositoryProvider);
-      await (following ? repository.unfollow(widget.personId) : repository.follow(widget.personId));
+      final to = switch (from) {
+        FollowStatus.none => await repository.follow(widget.personId),
+        FollowStatus.requested => await repository.cancelFollowRequest(widget.personId).then((_) => FollowStatus.none),
+        FollowStatus.following => await repository.unfollow(widget.personId).then((_) => FollowStatus.none),
+      };
       if (!mounted) return;
-      setState(() => _following = !following);
-      ref.invalidate(isFollowingProvider(widget.personId));
+      setState(() => _status = to);
+      ref.invalidate(followStatusProvider(widget.personId));
       ref.invalidate(followCountsProvider(widget.personId));
+      ref.invalidate(canSeeContentProvider(widget.personId));
+      if (from == FollowStatus.requested) {
+        messenger.showSnackBar(undoSnackBar(context, l10n.requestCancelled, () => mounted ? _change(FollowStatus.none) : null));
+      }
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
     } finally {
@@ -153,11 +163,26 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final following = _following ?? widget.following ?? ref.watch(isFollowingProvider(widget.personId)).value;
+    final status = _status ??
+        switch (widget.following) {
+          true => FollowStatus.following,
+          false => FollowStatus.none,
+          null => ref.watch(followStatusProvider(widget.personId)).value,
+        };
     return OutlinedButton.icon(
-      onPressed: following == null || _busy ? null : () => _toggle(following),
-      icon: _busy ? const ButtonSpinner() : Icon(following == true ? Icons.check : Icons.add),
-      label: Text(following == true ? l10n.followingButton : l10n.followButton),
+      onPressed: status == null || _busy ? null : () => _change(status),
+      icon: _busy
+          ? const ButtonSpinner()
+          : Icon(switch (status) {
+              FollowStatus.following => Icons.check,
+              FollowStatus.requested => Icons.schedule,
+              _ => Icons.add,
+            }),
+      label: Text(switch (status) {
+        FollowStatus.following => l10n.followingButton,
+        FollowStatus.requested => l10n.requestedButton,
+        _ => l10n.followButton,
+      }),
     );
   }
 }

@@ -16,6 +16,9 @@ class FeedState {
   final Object? loadMoreError;
 }
 
+/// Where a Home feed page's boosted post goes: after this many of its posts, so at most one post in 10 is sponsored.
+const sponsoredSlot = 5;
+
 /// A list of posts: the Home feed (tag null), or one hashtag's posts.
 final feedProvider = AsyncNotifierProvider.autoDispose.family<FeedController, FeedState, String?>(FeedController.new);
 
@@ -29,6 +32,7 @@ class FeedController extends AsyncNotifier<FeedState> {
   bool _loadingMore = false;
   final Set<String> _likesInFlight = {};
   final Set<String> _savesInFlight = {};
+  final Set<String> _interestInFlight = {};
 
   /// Goes up on every (re)load, so a page or like that finishes after a refresh knows it is out of date.
   int _generation = 0;
@@ -37,8 +41,31 @@ class FeedController extends AsyncNotifier<FeedState> {
   Future<FeedState> build() async {
     _generation++;
     ref.watch(authChangesProvider);
-    final posts = await ref.watch(feedRepositoryProvider).fetchPage(tag: tag);
-    return FeedState(posts: posts, hasMore: posts.length == feedPageSize);
+    final repository = ref.watch(feedRepositoryProvider);
+    // Asked for alongside the page; it never fails, so the page's own error is the one shown.
+    final sponsored = _sponsored(repository);
+    final posts = await repository.fetchPage(tag: tag);
+    return FeedState(posts: _withSponsored(posts, await sponsored, const {}), hasMore: posts.length == feedPageSize);
+  }
+
+  /// The Home feed page's boosted post, asked for alongside the page so it adds no wait. An ad that fails to load
+  /// is left out rather than failing the feed.
+  Future<Post?> _sponsored(FeedRepository repository) async {
+    if (tag != null) return null;
+    try {
+      return await repository.fetchSponsoredPost();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [page] with [sponsored] after its [sponsoredSlot]th post (or at its end, on a last short page), unless the
+  /// post is already in [shown] or the page: a post appears once.
+  static List<Post> _withSponsored(List<Post> page, Post? sponsored, Set<String> shown) {
+    if (sponsored == null || page.isEmpty || shown.contains(sponsored.id) || page.any((post) => post.id == sponsored.id)) {
+      return page;
+    }
+    return [...page]..insert(page.length < sponsoredSlot ? page.length : sponsoredSlot, sponsored);
   }
 
   /// Appends the next page. Does nothing while a page is already loading or when there is no more.
@@ -47,15 +74,21 @@ class FeedController extends AsyncNotifier<FeedState> {
     if (current == null || !current.hasMore || _loadingMore || state.isLoading) return;
     final generation = _generation;
     _loadingMore = true;
-    state = AsyncData(FeedState(posts: current.posts, hasMore: true));
+    if (current.loadMoreError != null) state = AsyncData(FeedState(posts: current.posts, hasMore: true));
     try {
-      final next = await ref.read(feedRepositoryProvider).fetchPage(after: current.posts.last, tag: tag);
+      final repository = ref.read(feedRepositoryProvider);
+      // The cursor is the last ranked post: a sponsored post carries none.
+      final after = current.posts.lastWhere((post) => post.boostId == null, orElse: () => current.posts.last);
+      final sponsoredPost = _sponsored(repository);
+      final next = await repository.fetchPage(after: after, tag: tag);
+      final sponsored = await sponsoredPost;
       final latest = _stillContinues(current, generation);
       if (latest == null) return;
       // Ranked scores move with likes and comments between pages, so a post can come again: show it once.
       final shown = {for (final post in latest.posts) post.id};
+      final fresh = next.where((post) => !shown.contains(post.id)).toList();
       state = AsyncData(FeedState(
-        posts: [...latest.posts, ...next.where((post) => !shown.contains(post.id))],
+        posts: [...latest.posts, ..._withSponsored(fresh, sponsored, shown)],
         hasMore: next.length == feedPageSize,
       ));
     } catch (error) {
@@ -114,11 +147,45 @@ class FeedController extends AsyncNotifier<FeedState> {
     }
   }
 
+  /// "I'm interested" in the boosted post, or taken back (Undo), the same way as [toggleLike].
+  Future<void> setInterest(String postId, {required bool interested}) async {
+    final post = state.value?.posts.where((post) => post.id == postId).firstOrNull;
+    final boostId = post?.boostId;
+    if (post == null || boostId == null || post.interested == interested || !_interestInFlight.add(postId)) return;
+    final generation = _generation;
+    _updatePost(postId, (post) => post.withInterest(interested));
+    try {
+      await ref.read(feedRepositoryProvider).setBoostInterest(boostId, interested: interested);
+    } catch (_) {
+      if (ref.mounted && generation == _generation) _updatePost(postId, (post) => post.withInterest(!interested));
+      rethrow;
+    } finally {
+      _interestInFlight.remove(postId);
+    }
+  }
+
   /// Called after the author edited the post, so the feed shows the new text without reloading.
   void postEdited(Post saved) => _updateEverywhere(saved.id, (post) => post.withTextOf(saved));
 
   /// Called after the reader commented on the post, so its count is right without reloading the feed.
   void commentAdded(String postId) => _updateEverywhere(postId, (post) => post.withCommentAdded());
+
+  /// Takes the post off this feed at once ("Not interested") and returns what puts it back where it was (Undo).
+  void Function() hidePost(String postId) {
+    final current = state.value;
+    final index = current?.posts.indexWhere((post) => post.id == postId) ?? -1;
+    if (current == null || index < 0) return () {};
+    final hidden = current.posts[index];
+    _setPosts(current, [...current.posts]..removeAt(index));
+    return () {
+      final latest = state.value;
+      if (!ref.mounted || latest == null || latest.posts.any((post) => post.id == postId)) return;
+      _setPosts(latest, [...latest.posts]..insert(index.clamp(0, latest.posts.length), hidden));
+    };
+  }
+
+  void _setPosts(FeedState from, List<Post> posts) =>
+      state = AsyncData(FeedState(posts: posts, hasMore: from.hasMore, loadMoreError: from.loadMoreError));
 
   /// Updates the post in this list and, for a tag page, in the Home feed under it, so both show the same counts.
   void _updateEverywhere(String postId, Post Function(Post post) update) {
@@ -131,10 +198,6 @@ class FeedController extends AsyncNotifier<FeedState> {
     if (!ref.mounted) return;
     final current = state.value;
     if (current == null) return;
-    state = AsyncData(FeedState(
-      posts: [for (final post in current.posts) post.id == postId ? update(post) : post],
-      hasMore: current.hasMore,
-      loadMoreError: current.loadMoreError,
-    ));
+    _setPosts(current, [for (final post in current.posts) post.id == postId ? update(post) : post]);
   }
 }

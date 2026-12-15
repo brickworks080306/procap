@@ -7,6 +7,7 @@ import '../../core/paged_list.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/load_more_footer.dart';
 import '../../l10n/app_localizations.dart';
+import '../feed/boost_post_sheet.dart';
 import '../feed/post.dart';
 
 /// How far a card must be pulled down (or up) to show the next older (or newer) thought.
@@ -21,7 +22,8 @@ class ThoughtDeck extends StatefulWidget {
   final VoidCallback onLoadMore;
 
   /// The pencil on the top card: change that thought's text.
-  final ValueChanged<Post> onEdit;
+  /// Null on someone else's profile: no Edit, Boost or Create.
+  final ValueChanged<Post>? onEdit;
 
   @override
   State<ThoughtDeck> createState() => _ThoughtDeckState();
@@ -96,21 +98,23 @@ class _ThoughtDeckState extends State<ThoughtDeck> {
           Text(l10n.thoughtsSummary(_items.length, more, _date(_items.first, l10n)), style: mono),
           const SizedBox(height: Spacing.x3),
           if (_asList) ..._list(l10n, mono) else ..._deck(l10n, mono),
-          const SizedBox(height: Spacing.x4),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 52),
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.x6),
-              backgroundColor: colors.tile,
-              foregroundColor: colors.onTile,
-              side: BorderSide(color: colors.onTileMuted.withValues(alpha: 0.5), width: 3),
-              shape: const StadiumBorder(),
-              textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          if (widget.onEdit != null) ...[
+            const SizedBox(height: Spacing.x4),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.x6),
+                backgroundColor: colors.tile,
+                foregroundColor: colors.onTile,
+                side: BorderSide(color: colors.onTileMuted.withValues(alpha: 0.5), width: 3),
+                shape: const StadiumBorder(),
+                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              onPressed: () => context.push('/profile/new-post'),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.thoughtsCreate),
             ),
-            onPressed: () => context.push('/profile/new-post'),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.thoughtsCreate),
-          ),
+          ],
         ],
       ),
     );
@@ -184,7 +188,7 @@ class _ThoughtDeckState extends State<ThoughtDeck> {
           faded: !top,
           date: _date(post, l10n),
           mono: mono,
-          onEdit: top ? () => widget.onEdit(post) : null,
+          onEdit: top && widget.onEdit != null ? () => widget.onEdit!(post) : null,
         )),
       ),
     );
@@ -325,6 +329,7 @@ class _ThoughtCard extends StatelessWidget {
                 const SizedBox(height: Spacing.x2),
                 Text(rest, style: TextStyle(fontSize: 16.5, height: 1.5, color: colors.onTileMuted)),
               ],
+              if (onEdit != null) OwnPostButtons(post: post),
             ],
           ),
         ),

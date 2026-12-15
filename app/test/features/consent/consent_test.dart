@@ -31,7 +31,7 @@ void main() {
 
     testWidgets('every optional choice starts off, and Continue needs the core agreement', (tester) async {
       // Tall enough that the list builds every switch at once, so they can be counted.
-      tester.view.physicalSize = const Size(1080, 6000);
+      tester.view.physicalSize = const Size(1080, 8000);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await pumpBeforeConsent(tester);
@@ -63,6 +63,7 @@ void main() {
           ConsentKind.chatAnalysis: false,
           ConsentKind.recruiterVisibility: true,
           ConsentKind.publicWebProfile: false,
+          ConsentKind.visitNames: false,
         },
       ]);
       expect(find.text('Tell us about you'), findsOneWidget);

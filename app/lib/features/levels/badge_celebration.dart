@@ -109,7 +109,7 @@ class _Celebration extends ConsumerWidget {
     final level = badge.badge.level;
     final name = level != null ? l10n.levelName('$level') : l10n.badgeName(badge.badge.name);
     final detail = switch (badge) {
-      _ when level != null => [l10n.levelNumber(level), l10n.nowOpen(l10n.levelUnlocks('$level'))].join('\n'),
+      _ when level != null => [l10n.levelNumber(level), l10n.levelUnlocks('$level')].join('\n'),
       EarnedBadge(:final number?) => l10n.foundingMemberNumber(number),
       _ => l10n.badgeHowTo(badge.badge.name),
     };

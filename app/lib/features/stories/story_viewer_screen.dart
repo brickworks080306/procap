@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../profile/profile_photo.dart';
+import '../levels/person_level.dart';
 import 'stories_repository.dart';
 import 'stories_row.dart';
 import 'story_viewers_sheet.dart';
@@ -58,6 +59,12 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _preloadNext();
+  }
+
+  @override
   void dispose() {
     _timer.dispose();
     super.dispose();
@@ -76,6 +83,25 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
     });
     _timer.reset();
     _markSeen();
+    _preloadNext();
+  }
+
+  /// Fetches the story after this one now, so it appears at once instead of after a black pause.
+  void _preloadNext() {
+    final Story? next;
+    if (_story + 1 < _current.stories.length) {
+      next = _current.stories[_story + 1];
+    } else if (_author + 1 < widget.authors.length) {
+      final author = widget.authors[_author + 1];
+      next = author.stories[_firstUnseen(author)];
+    } else {
+      next = null;
+    }
+    // A failed preload is ignored: the story shows its own broken-photo icon when it comes up.
+    if (next == null) return;
+    // The same size as the Image below decodes it at, so the preloaded copy is the one it finds.
+    final photo = ResizeImage(NetworkImage(next.photoUrl), width: decodeWidth(context, MediaQuery.sizeOf(context).width));
+    unawaited(precacheImage(photo, context, onError: (_, _) {}));
   }
 
   void _next() {
@@ -116,6 +142,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
                 story.photoUrl,
                 key: ValueKey(story.id),
                 fit: BoxFit.contain,
+                cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
                 frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                   // The time starts once the photo is on screen, not while it downloads.
                   if (frame != null && !_timer.isAnimating && _timer.value == 0) {
@@ -154,7 +181,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
                       const SizedBox(height: Spacing.x3),
                       Row(
                         children: [
-                          PersonSquare(name: _current.name, photoPath: _current.photoPath, size: 36, round: true),
+                          LevelPhoto(personId: _current.authorId, name: _current.name, photoPath: _current.photoPath, size: 36),
                           const SizedBox(width: Spacing.x3),
                           Expanded(
                             child: Text.rich(

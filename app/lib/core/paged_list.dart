@@ -23,6 +23,10 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
   /// The page after [after], or the first page when it is null.
   Future<List<T>> fetchPage(T? after);
 
+  /// Whether [a] and [b] are the same item: a list whose order can shift between pages (a ranked one) says so,
+  /// and an item a later page brings again is shown once. Lists in a fixed order never repeat, so by default none do.
+  bool isSameItem(T a, T b) => false;
+
   @override
   Future<PagedList<T>> build() async {
     _generation++;
@@ -40,7 +44,8 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
       final next = await fetchPage(current.items.last);
       if (!ref.mounted || generation != _generation) return;
       final latest = state.value ?? current;
-      state = AsyncData(PagedList(items: [...latest.items, ...next], hasMore: next.length == pageSize));
+      final fresh = next.where((item) => !latest.items.any((shown) => isSameItem(shown, item)));
+      state = AsyncData(PagedList(items: [...latest.items, ...fresh], hasMore: next.length == pageSize));
     } catch (error) {
       if (!ref.mounted || generation != _generation) return;
       final latest = state.value ?? current;
@@ -54,11 +59,13 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
   void updateWhere(bool Function(T item) matches, T Function(T item) update) {
     final current = state.value;
     if (!ref.mounted || current == null) return;
-    state = AsyncData(PagedList(
-      items: [for (final item in current.items) matches(item) ? update(item) : item],
-      hasMore: current.hasMore,
-      loadMoreError: current.loadMoreError,
-    ));
+    state = AsyncData(
+      PagedList(
+        items: [for (final item in current.items) matches(item) ? update(item) : item],
+        hasMore: current.hasMore,
+        loadMoreError: current.loadMoreError,
+      ),
+    );
   }
 
   /// Adds [item] at the end (the reader's new reply), unless a page already brought it. Only once every page is
@@ -67,6 +74,8 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
   void append(T item, {required bool Function(T existing) isSame}) {
     final current = state.value;
     if (!ref.mounted || current == null || current.hasMore || current.items.any(isSame)) return;
-    state = AsyncData(PagedList(items: [...current.items, item], hasMore: current.hasMore, loadMoreError: current.loadMoreError));
+    state = AsyncData(
+      PagedList(items: [...current.items, item], hasMore: current.hasMore, loadMoreError: current.loadMoreError),
+    );
   }
 }

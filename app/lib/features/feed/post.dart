@@ -25,20 +25,33 @@ class Post {
     this.city,
     this.locality,
     this.editedAt,
+    this.companyId,
+    this.companyName,
+    this.companyLogoUrl,
+    this.boostId,
+    this.interested = false,
   });
 
   /// The columns to select for a [Post]. `!inner` drops posts whose author the reader cannot see
   /// (a deleted account) inside the query, so a page still holds a full 10 posts. The author link is named because
   /// post_likes is a second path from posts to profiles. `my_like` holds the reader's own like, if any: people can
   /// read only their own likes; `my_save` likewise holds the reader's own save. `tags` are the hashtags the server found in the text.
+  /// `company` is set for a post written for a company; its link is named because boosts are a second path.
   static const columns = 'id, body, photos, created_at, edited_at, like_count, comment_count, city, locality, '
       'author:profiles!posts_author_id_fkey!inner(id, full_name, avatar_path, verified, headline), my_like:post_likes(user_id), '
-      'my_save:saved_posts(user_id), tags:post_hashtags(tag)';
+      'my_save:saved_posts(user_id), tags:post_hashtags(tag), company:companies!posts_company_id_fkey(id, name, logo_path)';
 
-  /// [photoUrl] turns a storage path in the post-photos bucket into a link.
-  factory Post.fromRow(Map<String, dynamic> row, {required String Function(String path) photoUrl}) {
+  /// [photoUrl] turns a storage path in the post-photos bucket into a link; [logoUrl] one in the company-logos bucket
+  /// (without it, a company post shows the building icon).
+  factory Post.fromRow(
+    Map<String, dynamic> row, {
+    required String Function(String path) photoUrl,
+    String Function(String path)? logoUrl,
+  }) {
     final author = row['author'] as Map<String, dynamic>;
     final authorId = author['id'] as String;
+    final company = row['company'] as Map<String, dynamic>?;
+    final logoPath = company?['logo_path'] as String?;
     return Post(
       id: row['id'] as String,
       body: row['body'] as String?,
@@ -65,6 +78,9 @@ class Post {
       city: row['city'] as String?,
       locality: row['locality'] as String?,
       editedAt: switch (row['edited_at']) { final String at => DateTime.parse(at), _ => null },
+      companyId: company?['id'] as String?,
+      companyName: company?['name'] as String?,
+      companyLogoUrl: logoPath == null || logoUrl == null ? null : logoUrl(logoPath),
     );
   }
 
@@ -83,6 +99,12 @@ class Post {
   /// The same post, marked as by someone the reader follows (the "Following" chip).
   Post withFollowedByMe() => _copy(followedByMe: true);
 
+  /// The same post as the boosted post of a Home feed page ("Sponsored").
+  Post asSponsored(String boostId) => _copy(boostId: boostId);
+
+  /// The same boosted post, with the reader's "I'm interested" given or taken back.
+  Post withInterest(bool interested) => _copy(interested: interested);
+
   /// The same post after the reader added a comment.
   Post withCommentAdded() => _copy(commentCount: commentCount + 1);
 
@@ -98,6 +120,8 @@ class Post {
     DateTime? savedAt,
     bool? followedByMe,
     Post? text,
+    String? boostId,
+    bool? interested,
   }) => Post(
         id: id,
         createdAt: createdAt,
@@ -119,6 +143,11 @@ class Post {
         city: city,
         locality: locality,
         editedAt: text == null ? editedAt : text.editedAt,
+        companyId: companyId,
+        companyName: companyName,
+        companyLogoUrl: companyLogoUrl,
+        boostId: boostId ?? this.boostId,
+        interested: interested ?? this.interested,
       );
 
   final String id;
@@ -159,6 +188,17 @@ class Post {
 
   /// When the author last changed the text; null if never. The post then says "Edited".
   final DateTime? editedAt;
+
+  /// Set when a company's staff member wrote it for the company: the post shows the company, not the person.
+  final String? companyId;
+  final String? companyName;
+  final String? companyLogoUrl;
+
+  /// Set when the server picked it as the Home feed page's boosted post: it says "Sponsored".
+  final String? boostId;
+
+  /// The reader said "I'm interested" in the boosted post, so the company may contact them.
+  final bool interested;
 }
 
 /// One photo of a post: a small preview for the feed, the full photo for when it is tapped.

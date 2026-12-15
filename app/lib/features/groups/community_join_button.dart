@@ -5,7 +5,6 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
-import '../levels/level_lock.dart';
 import 'community_group.dart';
 import 'groups_providers.dart';
 import 'groups_repository.dart';
@@ -32,7 +31,6 @@ class _CommunityJoinButtonState extends ConsumerState<CommunityJoinButton> {
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(groupsRepositoryProvider);
     final groupId = widget.group.id;
-    if (join && (!await checkLevel(context, ref) || !mounted)) return;
     setState(() => _busy = true);
     try {
       await (join ? repository.join(groupId) : repository.leave(groupId));
@@ -62,7 +60,6 @@ class _CommunityJoinButtonState extends ConsumerState<CommunityJoinButton> {
     try {
       await repository.join(groupId);
     } catch (error) {
-      // Below Bronze, leaving cannot be undone: the server refuses the join.
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
       return;
     }

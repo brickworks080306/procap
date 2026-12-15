@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
-import { TopNavItem } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../messages/en";
 import { signOut } from "./actions";
 import { pagesFor, staffSession } from "./staff-access";
+import { StaffMenu } from "./staff-menu";
+import { waitingCounts } from "./waiting-counts";
 
 const m = messages.admin;
 
@@ -23,6 +25,7 @@ export default function StaffLayout({ children }: LayoutProps<"/admin">) {
 
 async function StaffShell({ children }: { children: React.ReactNode }) {
   const { role } = await staffSession();
+  const waiting = role ? await waitingCounts() : {};
   const signOutButton = (
     <form action={signOut}>
       <Button type="submit" variant="ghost" label={m.signOut} />
@@ -34,11 +37,16 @@ async function StaffShell({ children }: { children: React.ReactNode }) {
       contentPadding={6}
       topNav={
         <TopNav
-          heading={<Text weight="bold">{m.title}</Text>}
-          startContent={role ? pagesFor[role].map((page) => <TopNavItem key={page} label={m[page]} href={`/admin/${page}`} />) : null}
+          heading={
+            <HStack gap={2} vAlign="center">
+              <Text weight="bold">{m.title}</Text>
+              {role ? <Text color="secondary">· {m.roles[role]}</Text> : null}
+            </HStack>
+          }
           endContent={signOutButton}
         />
       }
+      sideNav={role ? <StaffMenu pages={pagesFor[role]} waiting={waiting} /> : undefined}
     >
       {role ? children : <Banner status="warning" title={m.notStaff} />}
     </AppShell>

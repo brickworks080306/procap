@@ -1,8 +1,8 @@
--- Step 3 of levels: stories and community groups need Bronze, active invitees pay their inviter once, and the city
+-- Step 3 of levels: stories and community groups are open at every level, active invitees pay their inviter once, and the city
 -- leaderboard shows only your city's top people, worked out by the background job.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, phone, aud, role)
 select ('c1000000-0000-0000-0000-00000000000' || n)::uuid, '94300000000' || n, 'authenticated', 'authenticated'
@@ -13,30 +13,37 @@ insert into public.profiles (id, full_name, city, confirmed_adult, created_at) v
   ('c1000000-0000-0000-0000-000000000003', 'Neha', 'testcity', true, now() - interval '2 days'),
   ('c1000000-0000-0000-0000-000000000004', 'Om', 'othertown', true, now() - interval '30 days');
 
--- Unlocks: Ravi has no points, Asha has 250.
+-- Unlocks: since 2026-12-11 everything is open from level 1. Ravi has no points, Asha has 250 (level 2).
 insert into public.point_events (user_id, source, source_key, points)
 values ('c1000000-0000-0000-0000-000000000001', 'streak_week', 'seed', 250);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "c1000000-0000-0000-0000-000000000002", "role": "authenticated"}';
-select throws_ok($$insert into public.stories (id, media_path) values
+select lives_ok($$insert into public.stories (id, media_path) values
   ('d1000000-0000-0000-0000-000000000001', 'c1000000-0000-0000-0000-000000000002/d1000000-0000-0000-0000-000000000001.jpg')$$,
-  '42501', 'level_too_low', 'below Bronze, no story');
-select throws_ok($$select public.create_community_group('Vaishali resale')$$, '42501', 'level_too_low', 'or new community group');
+  'at level 1, stories are open');
+select lives_ok($$select public.create_community_group('Ravi rentals')$$, '... and new community groups');
+select is((select array_agg(level order by person_id) from public.people_levels(
+    array['c1000000-0000-0000-0000-000000000001', 'c1000000-0000-0000-0000-000000000002']::uuid[])),
+  array[2, 1]::smallint[], 'anyone sees people''s levels, for their photo rings; level 1 with no points');
+reset role;
+update public.profiles set deleted_at = now() where id = 'c1000000-0000-0000-0000-000000000004';
+set local role authenticated;
+select is((select count(*)::integer from public.people_levels(array['c1000000-0000-0000-0000-000000000004']::uuid[])), 0,
+  'a closed account shows no level');
+reset role;
+update public.profiles set deleted_at = null where id = 'c1000000-0000-0000-0000-000000000004';
+set local role authenticated;
 
 set local request.jwt.claims = '{"sub": "c1000000-0000-0000-0000-000000000001", "role": "authenticated"}';
-select lives_ok($$insert into public.stories (id, media_path) values
-  ('d1000000-0000-0000-0000-000000000002', 'c1000000-0000-0000-0000-000000000001/d1000000-0000-0000-0000-000000000002.jpg')$$,
-  'at Bronze, stories open');
 create temp table made on commit drop as select public.create_community_group('Vaishali resale') as id;
-select ok((select id from made) is not null, 'and community groups');
+select ok((select id from made) is not null, 'Asha makes a community group');
 
 set local request.jwt.claims = '{"sub": "c1000000-0000-0000-0000-000000000002", "role": "authenticated"}';
-select throws_ok(format('select public.join_community_group(%L)', (select id from made)), '42501', 'level_too_low',
-  'below Bronze, no joining');
+select lives_ok(format('select public.join_community_group(%L)', (select id from made)), 'at level 1, joining one is open');
 reset role;
-select is((select count(*)::integer from public.community_group_members where group_id = (select id from made)), 1,
-  'so the group has only its creator');
+select is((select count(*)::integer from public.community_group_members where group_id = (select id from made)), 2,
+  'so the group has its creator and Ravi');
 
 -- Team points: Ravi (joined 10 days ago) and Neha (2 days ago) were invited by Asha.
 insert into public.invites (invitee_id, inviter_id) values

@@ -8,7 +8,9 @@ import '../../core/widgets/line_icon.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../feed/post_card.dart';
+import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
+import '../profile/profile_providers.dart';
 import 'app_notification.dart';
 import 'notifications_providers.dart';
 import 'notifications_repository.dart';
@@ -50,14 +52,21 @@ class NotificationsScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(notificationsProvider.future).then((_) {}, onError: (_) {}),
         child: switch (ref.watch(notificationsProvider)) {
           AsyncValue(:final value?) when value.items.isEmpty => ListView(
-              padding: const EdgeInsets.all(Spacing.x6),
-              children: [Text(l10n.notificationsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center)],
+              children: [
+                const _FollowRequestsRow(),
+                Padding(
+                  padding: const EdgeInsets.all(Spacing.x6),
+                  child: Text(l10n.notificationsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                ),
+              ],
             ),
           AsyncValue(:final value?) => ListView.builder(
               padding: const EdgeInsets.only(bottom: Spacing.x8),
-              itemCount: value.items.length + 1,
-              itemBuilder: (context, index) => index < value.items.length
-                  ? _NotificationRow(notification: value.items[index])
+              itemCount: value.items.length + 2,
+              itemBuilder: (context, index) => index == 0
+                  ? const _FollowRequestsRow()
+                  : index <= value.items.length
+                  ? _NotificationRow(notification: value.items[index - 1])
                   : LoadMoreFooter(
                       hasMore: value.hasMore,
                       error: value.loadMoreError,
@@ -74,6 +83,28 @@ class NotificationsScreen extends ConsumerWidget {
           _ => const SkeletonList(),
         },
       ),
+    );
+  }
+}
+
+/// Opens Follow requests, shown only while someone is waiting, so the requests are there even with their
+/// notification turned off.
+class _FollowRequestsRow extends ConsumerWidget {
+  const _FollowRequestsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Only a private account has requests waiting (going public approves them), so others skip the fetch.
+    if (ref.watch(myProfileProvider).value?.privateAccount != true) return const SizedBox.shrink();
+    final waiting = ref.watch(followRequestsProvider).value?.items ?? const [];
+    if (waiting.isEmpty) return const SizedBox.shrink();
+    return ListTile(
+      minVerticalPadding: Spacing.x3,
+      leading: ProfileAvatar(photoPath: waiting.first.photoPath, radius: 24),
+      title: Text(AppLocalizations.of(context).followRequests),
+      subtitle: Text(waiting.first.fullName),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push('/home/notifications/follow-requests'),
     );
   }
 }

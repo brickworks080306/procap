@@ -71,7 +71,7 @@ class _ExploreCityScreenState extends ConsumerState<ExploreCityScreen> {
               onRetry: () => ref.invalidate(directoryCompaniesProvider(city)),
               onLoadMore: ref.read(directoryCompaniesProvider(city).notifier).loadMore,
               itemBuilder: (company) => ListTile(
-                leading: CompanyLogo(company: company),
+                leading: CompanyLogo(logoUrl: company.logoUrl),
                 title: Text(company.name),
                 subtitle: Text(l10n.companyFollowers(company.followerCount)),
                 onTap: () => context.push('/profile/companies/${company.id}'),

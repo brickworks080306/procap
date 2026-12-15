@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/insights/insights_repository.dart';
+import 'package:procap/features/profile/demographics_repository.dart';
 import 'package:procap/features/profile/settings_screen.dart';
 import 'package:procap/core/event_logger.dart';
 import 'package:procap/core/file_sharer.dart';
@@ -13,6 +15,7 @@ import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/chat/voice_recorder.dart';
 import 'package:procap/features/consent/consent_kind.dart';
 import 'package:procap/features/consent/consent_repository.dart';
+import 'package:procap/features/feed/boosts_repository.dart';
 import 'package:procap/features/feed/comments_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/games/games_repository.dart';
@@ -27,16 +30,22 @@ import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/nearby/nearby_repository.dart';
 import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/network/team_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/questions/questions_repository.dart';
+import 'package:procap/features/tours/tour_video.dart';
+import 'package:procap/features/tours/tours_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'fake_demographics_repository.dart';
 import 'fake_auth_service.dart';
+import 'fake_boosts_repository.dart';
 import 'fake_bytes_repository.dart';
+import 'fake_insights_repository.dart';
 import 'fake_stories_repository.dart';
 import 'fake_nearby_repository.dart';
 import 'fake_questions_repository.dart';
@@ -45,6 +54,7 @@ import 'fake_chat_repository.dart';
 import 'fake_comments_repository.dart';
 import 'fake_companies_repository.dart';
 import 'fake_connections_repository.dart';
+import 'fake_team_repository.dart';
 import 'fake_friends_map.dart';
 import 'fake_portfolio_repository.dart';
 import 'fake_consent_repository.dart';
@@ -59,6 +69,7 @@ import 'fake_search_repository.dart';
 import 'fake_notifications_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_report_repository.dart';
+import 'fake_tours_repository.dart';
 import 'fake_voice_recorder.dart';
 import 'fake_verification_repository.dart';
 
@@ -122,8 +133,9 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
-/// map (and the Feed's Map pill), [bytes] for the Bytes row, [stories] for the Stories row, [questions] for Q&A, [nearby] for nearby postings, [levels] for points and levels and [search] for the top bar's search.
+/// [comments] to preset comments, [events] to see logged events, [taps] to see recorded taps (none are recorded without it), [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
+/// map (and the Feed's Map pill), [bytes] for the Bytes row, [stories] for the Stories row, [questions] for Q&A, [nearby] for nearby postings, [levels] for points and levels, [search] for the top bar's search, [team] for team trees, [boosts] for boosts of the person's own posts and [tours] for the
+/// Tours tab (each video shows as a box labelled with its link).
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
@@ -135,6 +147,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeFeedRepository? feeds,
   FakeCommentsRepository? comments,
   EventLogger? events,
+  EventLogger? taps,
   FakeReportRepository? reports,
   FakeGamesRepository? games,
   FakeChatRepository? chats,
@@ -154,6 +167,11 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeNearbyRepository? nearby,
   FakeLevelsRepository? levels,
   FakeSearchRepository? search,
+  FakeToursRepository? tours,
+  FakeDemographicsRepository? demographics,
+  FakeTeamRepository? team,
+  FakeBoostsRepository? boosts,
+  FakeInsightsRepository? insights,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -162,6 +180,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   final authService = auth ?? FakeAuthService(isSignedIn: true);
   final consentRepository = consents ?? FakeConsentRepository(current: {ConsentKind.core: true});
   final profileRepository = profiles ?? FakeProfileRepository(profileExists: true);
+  final insightsRepository = insights ?? FakeInsightsRepository();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -174,6 +193,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
         commentsRepositoryProvider.overrideWithValue(comments ?? FakeCommentsRepository()),
         eventLoggerProvider.overrideWithValue(events ?? recordingEventLogger([])),
+        tapLoggerProvider.overrideWithValue(taps),
         reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
         chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
         connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
@@ -193,7 +213,16 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         nearbyRepositoryProvider.overrideWithValue(nearby ?? FakeNearbyRepository()),
         levelsRepositoryProvider.overrideWithValue(levels ?? FakeLevelsRepository()),
         searchRepositoryProvider.overrideWithValue(search ?? FakeSearchRepository()),
+        demographicsRepositoryProvider.overrideWithValue(demographics ?? FakeDemographicsRepository()),
+        toursRepositoryProvider.overrideWithValue(tours ?? FakeToursRepository()),
+        teamRepositoryProvider.overrideWithValue(team ?? FakeTeamRepository()),
+        boostsRepositoryProvider.overrideWithValue(boosts ?? FakeBoostsRepository()),
+        insightsRepositoryProvider.overrideWithValue(insightsRepository),
+        viewCounterProvider.overrideWithValue(
+          EventLogger(batchSize: 1, isAllowed: () async => true, send: (rows) => insightsRepository.countPostViews([for (final row in rows) row['post_id']! as String])),
+        ),
         // Native views cannot run in widget tests.
+        tourVideoProvider.overrideWithValue((url) => Semantics(container: true, label: 'video $url', child: const SizedBox.expand())),
         mapViewProvider.overrideWithValue(({required initialCamera, required onMapCreated, required onStyleLoaded}) => const SizedBox.expand()),
       ],
       child: const ProCapApp(),

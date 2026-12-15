@@ -6,7 +6,7 @@ import '../../core/paged_list.dart';
 import '../../core/widgets/load_more_footer.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
-import '../profile/profile_photo.dart';
+import '../levels/person_level.dart';
 import 'stories_repository.dart';
 import 'stories_row.dart';
 
@@ -67,7 +67,7 @@ class StoryViewersSheet extends ConsumerWidget {
                     }
                     final viewer = value.items[index];
                     return ListTile(
-                      leading: PersonSquare(name: viewer.name, photoPath: viewer.photoPath, size: 40, round: true),
+                      leading: LevelPhoto(personId: viewer.id, name: viewer.name, photoPath: viewer.photoPath, size: 40),
                       title: Text(viewer.name),
                       trailing: Text(storyAge(viewer.viewedAt, DateTime.now(), l10n)),
                     );

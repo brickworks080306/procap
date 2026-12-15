@@ -10,6 +10,10 @@ abstract final class Spacing {
   static const double x8 = 32;
 }
 
+/// Text buttons that sit inside a row or a comment (Reply, Remove): as wide as their words, not the screen as the
+/// theme's text buttons are, and still a 48 dp touch target.
+final inlineTextButtonStyle = TextButton.styleFrom(minimumSize: const Size(48, 48));
+
 /// Corner radii. The design is soft: cards and tiles are rounder than inputs.
 abstract final class Radii {
   static const double inner = 6;
@@ -85,11 +89,12 @@ const procapLockedNight = Color(0xFF475066);
 /// Chat bubbles' larger corner; the corner on the sender's side stays small, like a speech tail.
 const procapBubbleRadius = 19.0;
 
-/// The floating bottom menu: translucent midnight, the same in day and night.
-const procapDock = Color(0x9E0A1A40);
+/// The floating bottom menu: nearly opaque midnight, the same in day and night.
+const procapDock = Color(0xEB0A1A40);
 
-/// Small captions and figures (handles, times, counts) in the design's monospace.
-const procapMono = 'IBMPlexMono';
+/// Small captions and figures (handles, times, counts). Once a monospace font; now Poppins like all other text. The
+/// name stays so the screens using it need no change.
+const procapMono = 'Poppins';
 
 /// The indigo design's colours that Material's scheme has no slot for.
 @immutable
@@ -199,7 +204,7 @@ ThemeData _buildTheme(_Palette palette) {
     colorScheme: colorScheme,
     extensions: [palette.brightness == Brightness.light ? _lightExtras : _darkExtras],
     scaffoldBackgroundColor: palette.body,
-    fontFamily: 'Inter',
+    fontFamily: 'Poppins',
     textTheme: textTheme,
     appBarTheme: AppBarTheme(
       backgroundColor: palette.body,
@@ -274,7 +279,7 @@ ThemeData _buildTheme(_Palette palette) {
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? textTheme.labelMedium!.copyWith(color: palette.accent, fontWeight: FontWeight.w700, fontVariations: _variations(FontWeight.w700))
+            ? textTheme.labelMedium!.copyWith(color: palette.accent, fontWeight: FontWeight.w700)
             : textTheme.labelMedium!.copyWith(color: palette.textSecondary),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
@@ -290,12 +295,11 @@ ThemeData _buildTheme(_Palette palette) {
 /// Body text is 16, not the prototype's 14: easier to read on small phones (see docs/adr/0001).
 TextTheme _textTheme(_Palette palette) {
   TextStyle style(double size, FontWeight weight, Color color) => TextStyle(
-        fontFamily: 'Inter',
+        fontFamily: 'Poppins',
         fontSize: size,
         height: 1.4,
         color: color,
         fontWeight: weight,
-        fontVariations: _variations(weight),
       );
 
   return TextTheme(
@@ -310,5 +314,3 @@ TextTheme _textTheme(_Palette palette) {
   );
 }
 
-/// Inter is a variable font; this sets its weight axis so the requested weight renders exactly.
-List<FontVariation> _variations(FontWeight weight) => [FontVariation.weight(weight.value.toDouble())];

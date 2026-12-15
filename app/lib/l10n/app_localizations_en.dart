@@ -28,9 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
-  String get comingSoon => 'Coming soon';
-
-  @override
   String get appearance => 'Appearance';
 
   @override
@@ -145,6 +142,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmAdult => 'I am 18 years or older';
 
   @override
+  String get demographicsTitle => 'Age and gender (optional)';
+
+  @override
+  String get demographicsReason =>
+      'Helps us show you posts that people like you enjoy, until ProCap learns what you like. Only you can see this.';
+
+  @override
+  String get ageRangeLabel => 'Age';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get genderWoman => 'Female';
+
+  @override
+  String get genderMan => 'Male';
+
+  @override
+  String get genderOther => 'Other';
+
+  @override
   String get photoNotSupported =>
       'This photo type is not supported. Please choose another photo.';
 
@@ -192,7 +211,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get consentPersonalisedFeedDetail =>
-      'Uses what you watch, like and search. If off, you see the newest posts.';
+      'Uses what you watch, like and search, and sometimes where you tap, to improve the app. If off, you see the newest posts.';
 
   @override
   String get consentAdTargetingTitle => 'Show ads that match my interests';
@@ -681,6 +700,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOptions => 'More';
+
+  @override
+  String get notInterested => 'Not interested';
+
+  @override
+  String get postHiddenFewerLikeThis =>
+      'Hidden. You\'ll see fewer posts like this.';
 
   @override
   String get reportPost => 'Report post';
@@ -1344,7 +1370,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gridEmpty => 'No photos yet. Tap + to post the first one.';
 
   @override
-  String get toursSoon => 'Video tours of properties are coming soon.';
+  String get toursEmpty => 'No property tours yet.';
+
+  @override
+  String get tourVideoError =>
+      'This video could not play. Check your internet.';
+
+  @override
+  String get tourPlay => 'Play video';
+
+  @override
+  String get tourPause => 'Pause video';
 
   @override
   String get nearbyListings => 'Listings';
@@ -1493,10 +1529,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilePostsEmpty =>
-      'Your photo posts show here. Tap + to post one.';
+      'Your photo posts show here. Tap Create at the top to post one.';
 
   @override
   String get profileThoughtsEmpty => 'Your posts without photos show here.';
+
+  @override
+  String get personPostsEmpty => 'No photo posts yet.';
+
+  @override
+  String get personThoughtsEmpty => 'No thoughts yet.';
 
   @override
   String get savedEmpty =>
@@ -1875,6 +1917,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointsHistory => 'Your points';
 
   @override
+  String get seeAllPoints => 'See all points';
+
+  @override
   String get noPointsYet =>
       'No points yet. Post or play a game to earn your first.';
 
@@ -1949,37 +1994,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String levelUnlocks(String level) {
     String _temp0 = intl.Intl.selectLogic(level, {
-      '1': 'Feed, chat and games',
-      '2': 'Stories and community groups',
-      '3': 'Create a team, hashtag challenges',
-      '4': 'Boost your posts, group contests',
-      '5': 'Sell your own courses',
-      '6': 'A star on the city leaderboard',
+      '1': 'Everything in ProCap is open',
+      '2': 'Your photo gets a Bronze ring',
+      '3': 'Your photo gets a Silver ring',
+      '4': 'Your photo gets a Gold ring',
+      '5': 'You can sell your own courses',
+      '6': 'A Diamond ring and a star on the city leaderboard',
       'other': '',
     });
     return '$_temp0';
   }
-
-  @override
-  String nowOpen(String features) {
-    return 'Now open: $features';
-  }
-
-  @override
-  String levelLockTitle(String name) {
-    return 'Reach $name to unlock this';
-  }
-
-  @override
-  String get levelLockBody =>
-      'Stories and community groups open at Bronze. Post and play to earn points.';
-
-  @override
-  String get seeHowToEarn => 'How to earn points';
-
-  @override
-  String get errorLevelTooLow =>
-      'Reach Bronze to do this. Post and play to earn points.';
 
   @override
   String get earnByTeam =>
@@ -2011,5 +2035,423 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String leaderboardPlace(int place) {
     return 'Place $place';
+  }
+
+  @override
+  String get privateAccount => 'Private account';
+
+  @override
+  String get privateAccountHint =>
+      'Only your followers and connections see your posts, portfolio and tours.';
+
+  @override
+  String get privateProfileLocked =>
+      'This account is private. Follow to see their posts.';
+
+  @override
+  String get followRequests => 'Follow requests';
+
+  @override
+  String get followRequestsEmpty => 'No follow requests';
+
+  @override
+  String notifyNewFollower(String name) {
+    return '$name started following you';
+  }
+
+  @override
+  String notifyFollowRequested(String name) {
+    return '$name wants to follow you';
+  }
+
+  @override
+  String notifyFollowAccepted(String name) {
+    return '$name accepted your follow request';
+  }
+
+  @override
+  String get notifySettingNewFollowers => 'New followers';
+
+  @override
+  String get notifySettingFollowAccepted => 'Follow requests accepted';
+
+  @override
+  String get profileTeam => 'Team';
+
+  @override
+  String get teamYou => 'You';
+
+  @override
+  String get teamYourLeader => 'Your leader';
+
+  @override
+  String get teamLeave => 'Leave team';
+
+  @override
+  String get teamLeft => 'You left the team';
+
+  @override
+  String get teamRemove => 'Remove from team';
+
+  @override
+  String get teamRemoved => 'Removed from your team';
+
+  @override
+  String get teamEmpty =>
+      'No team yet. Open someone\'s profile and tap Add to team.';
+
+  @override
+  String get teamWhoSees => 'Who sees my team';
+
+  @override
+  String get teamOnlyMe => 'Only me';
+
+  @override
+  String get teamFollowers => 'Followers';
+
+  @override
+  String get teamEveryone => 'Everyone';
+
+  @override
+  String get teamInvitesHeading => 'Team invites';
+
+  @override
+  String teamInviteFrom(String name) {
+    return '$name wants you in their team';
+  }
+
+  @override
+  String get teamInviteDeclined => 'Invite declined';
+
+  @override
+  String get teamAdd => 'Add to team';
+
+  @override
+  String get teamInviteSent => 'Invite sent';
+
+  @override
+  String get teamInviteTakenBack => 'Invite taken back';
+
+  @override
+  String get teamJoin => 'Join their team';
+
+  @override
+  String get teamInYourTeam => 'In your team';
+
+  @override
+  String get errorTeamLoop => 'You can\'t join a team that is under you.';
+
+  @override
+  String notifyTeamInvite(String name) {
+    return '$name wants to add you to their team';
+  }
+
+  @override
+  String notifyTeamJoined(String name) {
+    return '$name joined your team';
+  }
+
+  @override
+  String get notifySettingTeamInvites => 'Team invites';
+
+  @override
+  String get notifySettingTeamJoined => 'New team members';
+
+  @override
+  String get teamMyTeam => 'My team';
+
+  @override
+  String get teamOnlyMeHint => 'Only you see your team';
+
+  @override
+  String get teamFollowersHint => 'People who follow you';
+
+  @override
+  String get teamEveryoneHint => 'Anyone on ProCap';
+
+  @override
+  String get teamShow => 'Show team';
+
+  @override
+  String get teamHide => 'Hide team';
+
+  @override
+  String get sponsoredLabel => 'Sponsored';
+
+  @override
+  String get boostInterested => 'I\'m interested';
+
+  @override
+  String get boostInterestSent => 'Interest sent';
+
+  @override
+  String boostInterestSentTo(String company) {
+    return 'Sent to $company. They may contact you.';
+  }
+
+  @override
+  String get boostPost => 'Boost post';
+
+  @override
+  String get boostWhoSees => 'Who sees it';
+
+  @override
+  String get boostAllCities => 'All cities';
+
+  @override
+  String get boostHowLong => 'How long';
+
+  @override
+  String boostDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get boostBudget => 'Budget';
+
+  @override
+  String get boostReviewNote =>
+      'BrickBytes checks every boost before it runs. No payment needed now.';
+
+  @override
+  String get boostAlreadyRunning =>
+      'This post already has a boost waiting or running. See it in My boosts.';
+
+  @override
+  String get boostSend => 'Send for review';
+
+  @override
+  String get boostSent => 'Sent for review';
+
+  @override
+  String get myBoosts => 'My boosts';
+
+  @override
+  String get myBoostsEmpty =>
+      'No boosts yet. Tap ⋯ on your post, then Boost post.';
+
+  @override
+  String get boostStatusPending => 'Waiting for review';
+
+  @override
+  String get boostStatusRunning => 'Running';
+
+  @override
+  String get boostStatusRejected => 'Not approved';
+
+  @override
+  String get boostStatusStopped => 'Stopped';
+
+  @override
+  String get boostStatusFinished => 'Finished';
+
+  @override
+  String get boostViews => 'Views';
+
+  @override
+  String get boostReach => 'People';
+
+  @override
+  String get boostClicks => 'Taps';
+
+  @override
+  String boostSpentOf(String spent, String budget) {
+    return 'Spent $spent of $budget';
+  }
+
+  @override
+  String get boostStop => 'Stop';
+
+  @override
+  String get boostStopped => 'Boost stopped';
+
+  @override
+  String get boostWhoSeesHint => 'Pick the people who will see your post.';
+
+  @override
+  String get boostMyCityHint => 'People in your city';
+
+  @override
+  String get boostAllCitiesHint => 'Everyone on ProCap';
+
+  @override
+  String get boostHowLongHint =>
+      'It shows a little every day. Same money, more days.';
+
+  @override
+  String boostPerDayShort(String perDay) {
+    return '$perDay a day';
+  }
+
+  @override
+  String get boostBudgetHint => 'More money, more people see it.';
+
+  @override
+  String boostTimes(String views) {
+    return '$views times';
+  }
+
+  @override
+  String get boostYourPost => 'Your post';
+
+  @override
+  String get boostShownAbout => 'Shown about';
+
+  @override
+  String get boostHeroCaption => 'times in people\'s feeds';
+
+  @override
+  String boostPerDay(String perDay, int days) {
+    return 'About $perDay a day for $days days';
+  }
+
+  @override
+  String get consentVisitNamesTitle => 'Show my name when I visit profiles';
+
+  @override
+  String get consentVisitNamesDetail =>
+      'People see you visited their profile, and you see who visited yours. Off: you visit without your name and see only how many visited.';
+
+  @override
+  String get insights => 'Insights';
+
+  @override
+  String insightsDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get insightsProfileVisits => 'Profile visits';
+
+  @override
+  String get insightsReached => 'People reached';
+
+  @override
+  String get insightsEngagement => 'Likes, comments, shares';
+
+  @override
+  String get insightsFollowers => 'New followers';
+
+  @override
+  String insightsUp(int percent, int days) {
+    return '▲ $percent% vs the $days days before';
+  }
+
+  @override
+  String insightsDown(int percent, int days) {
+    return '▼ $percent% vs the $days days before';
+  }
+
+  @override
+  String insightsSame(int days) {
+    return 'Same as the $days days before';
+  }
+
+  @override
+  String get insightsReachSoon => 'Ready within an hour';
+
+  @override
+  String get insightsPerDay => 'Per day';
+
+  @override
+  String insightsBestDay(String count) {
+    return 'Best day: $count';
+  }
+
+  @override
+  String get insightsViewsPerDay => 'Post views per day';
+
+  @override
+  String get insightsTopPosts => 'Your best posts';
+
+  @override
+  String get insightsTopPostsEmpty =>
+      'No posts in this time. Post something to see how it does.';
+
+  @override
+  String insightsTopPostLine(int reached, int likes, int comments, int shares) {
+    return '$reached reached · $likes likes · $comments comments · $shares shares';
+  }
+
+  @override
+  String get insightsPhotoPost => 'Photo post';
+
+  @override
+  String get insightsAudience => 'Who sees your posts';
+
+  @override
+  String get insightsAudienceEmpty =>
+      'Shown once 5 or more people from one city or level see your posts.';
+
+  @override
+  String get insightsCities => 'Cities';
+
+  @override
+  String get insightsLevels => 'Levels';
+
+  @override
+  String insightsPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsVisitors => 'Profile visitors';
+
+  @override
+  String get insightsVisitorsEmpty => 'No visitors in this time.';
+
+  @override
+  String insightsPrivateVisitors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more people visited without showing their name',
+      one: '1 more person visited without showing their name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsVisitorsHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count people visited your profile. Show your name when you visit to see who.',
+      one: '1 person visited your profile. Show your name when you visit to see who.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsShowMyName => 'Show my name';
+
+  @override
+  String get postInsights => 'Post insights';
+
+  @override
+  String get insightsViews => 'Views';
+
+  @override
+  String get insightsLikes => 'Likes';
+
+  @override
+  String get insightsComments => 'Comments';
+
+  @override
+  String get insightsShares => 'Shares';
+
+  @override
+  String get insightsSaves => 'Saves';
+
+  @override
+  String insightsFromBoost(int views, int people) {
+    return 'From your boost: $views views, $people people';
   }
 }

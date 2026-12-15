@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:procap/core/home_shell.dart';
 import 'package:procap/features/feed/post_viewer_screen.dart';
+import 'package:procap/features/levels/level_path.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
 import 'package:procap/features/stories/story_editor_screen.dart';
@@ -50,6 +53,58 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Add to portfolio'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Add to portfolio'), findsOneWidget);
+  });
+
+  testWidgets('the profile covers the + tab, so its own Create opens the same menu and the composer', (tester) async {
+    await openProfile(tester, feeds: myPostsAndRavis());
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Upload from gallery'), findsOneWidget);
+
+    await tester.tap(find.text('Write a post'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Write a post'), findsOneWidget);
+  });
+
+  testWidgets('someone else\'s profile has their Posts and Thoughts, without Edit, Boost or Create', (tester) async {
+    const ravi = 'b0000000-0000-0000-0000-000000000002';
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      feeds: myPostsAndRavis(),
+      profiles: FakeProfileRepository(profileExists: true)..profiles[ravi] = const Profile(id: ravi, fullName: 'Ravi Meena', city: City.jaipur),
+    );
+    GoRouter.of(tester.element(find.byType(ProcapDock))).go('/home/people/$ravi');
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.bySemanticsLabel('Ravi plot photo'), 200, scrollable: find.byType(Scrollable).last);
+    expect(find.bySemanticsLabel('My villa listing'), findsNothing, reason: 'my post, not Ravi\'s');
+
+    await tester.tap(find.text('Thoughts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ravi thought'), findsOneWidget);
+    expect(find.text('Rates are rising in Vaishali'), findsNothing);
+    expect(find.byTooltip('Edit'), findsNothing);
+    expect(find.text('Boost post'), findsNothing);
+    expect(find.text('Create new'), findsNothing);
+  });
+
+  testWidgets('the photo on someone\'s card is outlined in their level\'s colour, and says the level', (tester) async {
+    const ravi = 'b0000000-0000-0000-0000-000000000002';
+    usePhoneScreen(tester);
+    final levels = FakeLevelsRepository()..personLevels[ravi] = 4;
+    await pumpProCapApp(
+      tester,
+      levels: levels,
+      profiles: FakeProfileRepository(profileExists: true)..profiles[ravi] = const Profile(id: ravi, fullName: 'Ravi Meena', city: City.jaipur),
+    );
+    GoRouter.of(tester.element(find.byType(ProcapDock))).go('/home/people/$ravi');
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel(RegExp('^Gold')), findsOneWidget);
+    final rings = tester.widgetList<DecoratedBox>(find.byType(DecoratedBox)).map((box) => box.decoration).whereType<ShapeDecoration>();
+    expect(rings.map((ring) => ring.shape).whereType<CircleBorder>().map((circle) => circle.side.color), contains(levelColors[3]));
   });
 
   testWidgets('the round photo on the card adds to your story, not a byte', (tester) async {

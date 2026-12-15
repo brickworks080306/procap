@@ -28,6 +28,7 @@ export default async function StaffPage() {
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.staff}</Heading>
+      <Text color="secondary">{m.staffHint}</Text>
       <AddStaffForm />
       {data.length === 0 ? <Text>{m.staffEmpty}</Text> : null}
       <List hasDividers>

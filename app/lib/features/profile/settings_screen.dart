@@ -39,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             _Row(icon: Icons.people_alt_outlined, title: l10n.myNetwork, onTap: () => context.push('/profile/network')),
             _Row(icon: Icons.forum_outlined, title: l10n.groups, onTap: () => context.push('/profile/groups')),
+            _Row(icon: Icons.campaign_outlined, title: l10n.myBoosts, onTap: () => context.push('/profile/boosts')),
           ]),
           _Group(title: l10n.appearance, rows: [
             _Row(icon: Icons.dark_mode_outlined, title: l10n.appearance, onTap: () => context.push('/profile/appearance')),

@@ -25,6 +25,7 @@ export default async function CompaniesPage() {
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.companies}</Heading>
+      <Text color="secondary">{m.companiesHint}</Text>
       <AddCompanyForm />
       {data.length === 0 ? <Text>{m.companiesEmpty}</Text> : null}
       <List hasDividers>

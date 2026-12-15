@@ -21,6 +21,17 @@ class ConsentRepository {
     };
   }
 
+  /// Whether the person's current choice for [kind] is yes, given under notice [noticeVersion] or a later one.
+  Future<bool> allowsSince(ConsentKind kind, String noticeVersion) async {
+    final row = await _client
+        .from('my_consents')
+        .select('granted')
+        .eq('kind', kind.code)
+        .gte('notice_version', noticeVersion)
+        .maybeSingle();
+    return row?['granted'] == true;
+  }
+
   /// Records each choice as a new row against the current notice version.
   Future<void> record(Map<ConsentKind, bool> choices) => _client.from('consents').insert([
         for (final MapEntry(key: kind, value: granted) in choices.entries)

@@ -27,7 +27,12 @@ async function signIn(page: Page, phone: string, area: "/admin" | "/company" = "
   return problems;
 }
 
-test("an admin signs in, decides reports, approves a RERA check, adds a moderator and a company, and reads growth", async ({ page }) => {
+/** A page's link in the side menu (the Overview also links some pages from its cards). */
+function menuLink(page: Page, name: string) {
+  return page.getByRole("navigation").getByRole("link", { name: new RegExp(`^${name}`) });
+}
+
+test("an admin signs in, decides reports, approves a RERA check, adds a moderator and a company, and reads growth, experiments and heatmaps", async ({ page }) => {
   const staff = await makePerson("Admin Asha", {}, { phone: staffPhone });
   await insertRows("staff_members", { user_id: staff.id, role: "admin" });
   const author = await makePerson("Spammer Sam");
@@ -69,7 +74,13 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
 
   const problems = await signIn(page, staffPhone);
 
-  // Reports: the admin's first page.
+  // The Overview: each queue's card, then the menu opens each page.
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { name: "Needs you" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Reports" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "RERA checks" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Waiting", { exact: true }).first()).toBeVisible();
+  await menuLink(page, "Reports").click();
   await expect(page).toHaveURL(/\/admin\/reports$/);
   await expect(page.getByText("Nice plots on Ajmer Road")).toBeVisible();
   await expect(page.getByText("1 edit", { exact: true })).toBeVisible();
@@ -89,7 +100,7 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   expect(removed.hidden_reason).toBe("removed");
 
   // RERA checks: the certificate opens through a short-lived link, and approving gives the tick.
-  await page.getByRole("link", { name: "RERA checks" }).click();
+  await menuLink(page, "RERA checks").click();
   await expect(page.getByText("RAJ/A/2019/1234")).toBeVisible();
   await expect(page.getByRole("link", { name: /Open certificate/ })).toHaveAttribute("href", /\/storage\/v1\/object\/sign\/rera-certificates\//);
   await page.getByRole("button", { name: "Reject" }).click();
@@ -102,7 +113,7 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   expect(verified.verified).toBe(true);
 
   // Staff: add by profile code.
-  await page.getByRole("link", { name: "Staff" }).click();
+  await menuLink(page, "Staff").click();
   await page.getByLabel(/Their profile code/).fill("zzzz2222");
   await page.getByRole("button", { name: "Add staff: Moderator" }).click();
   await expect(page.getByText("No person has that code.")).toBeVisible();
@@ -112,7 +123,7 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
 
   // Companies: an admin adds one with its first owner.
   const owner = await makePerson("Owner Omkar");
-  await page.getByRole("link", { name: "Companies" }).click();
+  await menuLink(page, "Companies").click();
   const companyName = `Omkar Homes ${owner.shareCode}`;
   await page.getByLabel("Company name").fill(companyName);
   await page.getByLabel(/Owner's profile code/).fill(owner.shareCode);
@@ -123,14 +134,75 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   // Growth: the hourly roll-up, three weeks back (the job rewrites only the last two).
   const week = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   await insertRows("viral_weekly", { week, city: "ajmer", shares: 5, sharers: 2, invited_joins: 2 });
-  await page.getByRole("link", { name: "Growth" }).click();
+  await menuLink(page, "Growth").click();
   const ajmer = page.getByRole("row").filter({ hasText: "Ajmer" });
   await expect(ajmer).toContainText("0.40");
   await expect(ajmer).toContainText("1.00");
   await fetch(`${supabaseUrl}/rest/v1/viral_weekly?week=eq.${week}&city=eq.ajmer`, { method: "DELETE", headers: admin });
 
+  // Experiments: one night's roll-up for everyone, ten days back, so both "back" rates count it.
+  const day = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await insertRows("feed_metrics_daily", {
+    day, experiment: "all", arm: "all", people: 10, views: 50, engagements: 5, hides: 1, minutes: 20,
+    back_next_day: 4, back_within_7_days: 6,
+  });
+  await menuLink(page, "Experiments").click();
+  const everyone = page.getByRole("row").filter({ hasText: "Everyone" });
+  for (const value of ["5.0", "10.0%", "2.0%", "40.0%", "60.0%"]) await expect(everyone).toContainText(value);
+  await expect(page.getByRole("heading", { name: "explore_rate" })).toBeVisible();
+  await fetch(`${supabaseUrl}/rest/v1/feed_metrics_daily?day=eq.${day}`, { method: "DELETE", headers: admin });
+
+  // Heatmaps: the hourly roll-up's counts for two screens; the most tapped one opens first, the other by its link.
+  const today = new Date().toISOString().slice(0, 10);
+  await insertRows("tap_heatmap", [
+    { screen: "/e2e/home", day: today, cell_x: 10, cell_y: 39, taps: 900 },
+    { screen: "/e2e/chat", day: today, cell_x: 0, cell_y: 0, taps: 800 },
+  ]);
+  await menuLink(page, "Heatmaps").click();
+  await expect(page.getByRole("img", { name: "Where people tap on /e2e/home" })).toBeVisible();
+  await page.getByRole("link", { name: "/e2e/chat" }).click();
+  await expect(page.getByRole("img", { name: "Where people tap on /e2e/chat" })).toBeVisible();
+  await fetch(`${supabaseUrl}/rest/v1/tap_heatmap?screen=like.%2Fe2e%2F*`, { method: "DELETE", headers: admin });
+
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
+  expect(problems).toEqual([]);
+});
+
+test("staff raise two people's visibility, undo it, save again, read the history and reset one", async ({ page }) => {
+  await makePerson("Visible Meera");
+  await makePerson("Visible Mohit");
+  const meeraRow = () => page.getByRole("listitem").filter({ hasText: "Visible Meera" });
+
+  // Admin Asha from the first test.
+  const problems = await signIn(page, staffPhone);
+  await menuLink(page, "Visibility").click();
+  await expect(page).toHaveURL(/\/admin\/visibility$/);
+  await page.getByLabel("Name or profile code").fill("Visible M");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("checkbox", { name: "Visible Meera" }).check();
+  await page.getByRole("checkbox", { name: "Visible Mohit" }).check();
+  await page.getByRole("combobox", { name: "New level" }).click();
+  await page.getByRole("option", { name: "5 · most reach" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Write a short reason (3 to 300 letters).")).toBeVisible();
+  await page.getByLabel("Reason, kept in the log").fill("Top sellers this month");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved for 2.")).toBeVisible();
+  await expect(page.getByText(/^Level 5 · set by Admin Asha/)).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Undone.")).toBeVisible();
+  await expect(page.getByText(/^Level 5 · set by Admin Asha/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved for 2.")).toBeVisible();
+
+  await meeraRow().getByRole("link", { name: "History" }).click();
+  await expect(page.getByText("3 → 5: Top sellers this month")).toHaveCount(2);
+  await expect(page.getByText("5 → 3: Undo")).toBeVisible();
+  await meeraRow().getByRole("button", { name: "Reset to 3" }).click();
+  await expect(meeraRow()).toHaveCount(0);
+  await expect(page.getByText(/^Level 5 · set by Admin Asha/)).toHaveCount(1);
   expect(problems).toEqual([]);
 });
 

@@ -13,11 +13,14 @@ import '../auth/auth_service.dart';
 import '../invites/invite_repository.dart';
 import '../profile/city.dart';
 import '../profile/city_field.dart';
+import '../profile/demographics_fields.dart';
+import '../profile/demographics_repository.dart';
 import '../profile/profile_photo.dart';
 import '../profile/profile_repository.dart';
 import 'setup_status.dart';
 
-/// After first sign-in: name, photo (optional), city, company (optional) and the 18+ confirmation.
+/// After first sign-in: name, photo (optional), city, company (optional), the 18+ confirmation, and age range and
+/// gender (optional).
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -30,6 +33,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _companyController = TextEditingController();
   City? _city;
   bool _confirmedAdult = false;
+  Demographics _answers = const Demographics();
   Uint8List? _photo;
   bool _saving = false;
   String? _error;
@@ -78,6 +82,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           confirmedAdult: _confirmedAdult,
         ),
       );
+      if (!_answers.isEmpty) await ref.read(demographicsRepositoryProvider).save(_answers);
       // Who invited them, from the install link. Best effort: an invite that cannot be read never stops sign-up.
       ref.read(inviteRepositoryProvider).recordFromInstall().catchError((Object _) {});
       await ref.read(setupStatusProvider.notifier).markComplete();
@@ -142,16 +147,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
             ),
-            if (_error case final error?) ...[
-              const SizedBox(height: Spacing.x2),
-              Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
-            ],
-            const SizedBox(height: Spacing.x6),
-            FilledButton(
-              onPressed: _canContinue ? _save : null,
-              child: _saving ? const ButtonSpinner() : Text(l10n.continueButton),
-            ),
+            const SizedBox(height: Spacing.x4),
+            DemographicsFields(answers: _answers, onChanged: (answers) => setState(() => _answers = answers)),
           ],
+        ),
+      ),
+      // Pinned below the form, with any error, so the one main action stays in sight however long the form is.
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          // Above the keyboard while a field is being typed in.
+          padding: EdgeInsets.fromLTRB(
+              Spacing.x6, Spacing.x2, Spacing.x6, Spacing.x4 + MediaQuery.viewInsetsOf(context).bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_error case final error?) ...[
+                Text(error, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                const SizedBox(height: Spacing.x2),
+              ],
+              FilledButton(
+                onPressed: _canContinue ? _save : null,
+                child: _saving ? const ButtonSpinner() : Text(l10n.continueButton),
+              ),
+            ],
+          ),
         ),
       ),
     );

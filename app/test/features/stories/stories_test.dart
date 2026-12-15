@@ -76,8 +76,8 @@ void main() {
     expect(find.byType(StoryViewerScreen), findsNothing, reason: 'closes after the last story');
     expect(stories.seenIds, ['meera-0', 'meera-1', 'rohit-0']);
     final meeraCard = find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.label == "Meera Iyer's story");
-    final meera = tester.widget<Opacity>(find.descendant(of: meeraCard, matching: find.byType(Opacity)).first);
-    expect(meera.opacity, lessThan(1), reason: 'a seen story fades');
+    final meera = tester.widget<Text>(find.descendant(of: meeraCard, matching: find.text('Meera')));
+    expect(meera.style?.color?.a, lessThan(1), reason: 'a seen story fades');
   });
 
   testWidgets('your own stories are never marked as seen by you', (tester) async {

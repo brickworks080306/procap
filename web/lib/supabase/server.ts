@@ -12,6 +12,11 @@ export function supabaseEnv() {
   return { url, anonKey };
 }
 
+/** The link to a file in one of the public buckets (post-photos, company-logos), which anyone with the link may open. */
+export function publicFileUrl(bucket: "post-photos" | "company-logos", path: string) {
+  return `${supabaseEnv().url}/storage/v1/object/public/${bucket}/${path}`;
+}
+
 /** The service key, for the few server-only steps that act as ProCap itself. It never reaches a browser. */
 export function supabaseServiceKey() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

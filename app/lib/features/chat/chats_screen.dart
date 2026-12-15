@@ -13,6 +13,7 @@ import '../bytes/bytes_row.dart';
 import '../companies/companies_providers.dart';
 import '../companies/contact_requests_screen.dart';
 import '../feed/post_card.dart';
+import '../levels/person_level.dart';
 import '../profile/profile_photo.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
@@ -181,7 +182,11 @@ class _ChatRow extends ConsumerWidget {
             padding: const EdgeInsets.all(Spacing.x3 + 1),
             child: Row(
               children: [
-                chat.isGroup ? const GroupAvatar() : PersonSquare(name: chat.name, photoPath: chat.otherPhotoPath, size: 48),
+                switch (chat.otherPersonId) {
+                  final otherId? when !chat.isGroup => LevelPhoto(personId: otherId, name: chat.name, photoPath: chat.otherPhotoPath, size: 48),
+                  _ when chat.isGroup => const GroupAvatar(),
+                  _ => PersonSquare(name: chat.name, photoPath: chat.otherPhotoPath, size: 48),
+                },
                 const SizedBox(width: Spacing.x3 + 1),
                 Expanded(
                   child: Column(

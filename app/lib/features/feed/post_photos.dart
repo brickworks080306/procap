@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'post.dart';
@@ -113,21 +114,36 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
           onPageChanged: (index) => setState(() => _index = index),
           itemBuilder: (context, index) {
             final photo = widget.photos[index];
-            return InteractiveViewer(
-              maxScale: 4,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _NetworkPhoto(url: photo.previewUrl, fit: BoxFit.contain),
-                  Image.network(photo.fullUrl, fit: BoxFit.contain, errorBuilder: (context, error, stack) => const SizedBox.shrink()),
-                ],
-              ),
-            );
+            return InteractiveViewer(maxScale: 4, child: FullScreenPhoto(photo: photo, forZoom: true));
           },
         ),
       ),
     );
   }
+}
+
+/// One photo filling the screen: the preview at once (the feed already loaded it), then the full photo over it.
+class FullScreenPhoto extends StatelessWidget {
+  const FullScreenPhoto({super.key, required this.photo, this.forZoom = false});
+
+  final PostPhoto photo;
+
+  /// Keeps the full photo at its own size so pinch-zoom stays sharp; otherwise it is decoded at screen size.
+  final bool forZoom;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          _NetworkPhoto(url: photo.previewUrl, fit: BoxFit.contain),
+          Image.network(
+            photo.fullUrl,
+            fit: BoxFit.contain,
+            cacheWidth: forZoom ? null : decodeWidth(context, MediaQuery.sizeOf(context).width),
+            errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+          ),
+        ],
+      );
 }
 
 /// A photo from a link: a plain block while it loads, a broken-photo icon if it cannot load.

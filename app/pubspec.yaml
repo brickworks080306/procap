@@ -27,6 +27,7 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
+  video_player: ^2.14.1
   visibility_detector: ^0.4.0+2
 
 dev_dependencies:
@@ -45,8 +46,18 @@ flutter:
     - assets/sounds/realty_rush/
     - assets/sounds/smash_city/
   fonts:
-    # Procap design: Inter for all text (variable font, weights 100-900), Audiowide for the PROCAP wordmark only,
-    # IBM Plex Mono (medium) for small captions and figures. All SIL OFL, licences in assets/fonts/OFL-*.txt.
+    # Procap design: Poppins for all text, English and Hindi (it has Devanagari letters), Audiowide for the PROCAP
+    # wordmark only. Inter and IBM Plex Mono remain for the games' own themes. All SIL OFL, licences in
+    # assets/fonts/OFL-*.txt.
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter.ttf

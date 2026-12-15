@@ -21,6 +21,8 @@ import '../features/chat/group_info_screen.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/games/games_screen.dart';
+import '../features/insights/insights_screen.dart';
+import '../features/tours/tours_screen.dart';
 import '../features/groups/group_forms.dart';
 import '../features/groups/group_members_screen.dart';
 import '../features/groups/group_screen.dart';
@@ -28,7 +30,9 @@ import '../features/groups/groups_screen.dart';
 import '../features/groups/thread_screen.dart';
 import '../features/levels/leaderboard_screen.dart';
 import '../features/levels/levels_screen.dart';
+import '../features/levels/points_history_screen.dart';
 import '../features/network/network_screen.dart';
+import '../features/network/follow_requests_screen.dart';
 import '../features/notifications/notification_settings_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/feed/explore_screen.dart';
@@ -47,12 +51,12 @@ import '../features/profile/person_screen.dart';
 import '../features/profile/profile_providers.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/saved_screen.dart';
+import '../features/feed/my_boosts_screen.dart';
 import '../features/profile/settings_screen.dart';
 import '../features/profile/profile_view.dart';
 import '../features/verification/verification_screen.dart';
 import '../features/onboarding/setup_status.dart';
 import 'app_tab.dart';
-import 'coming_soon_screen.dart';
 import 'home_shell.dart';
 import 'language.dart';
 import 'theme/app_theme.dart';
@@ -116,7 +120,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Chats and your profile open from the top bar and cover the tabs, like WhatsApp's chat list and Instagram's
       // profile. Their paths stay '/chat' and '/profile/...', so links and notifications keep working.
       GoRoute(path: '/chat', builder: (context, state) => const ChatsScreen()),
-      GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen(), routes: _profileRoutes),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => ProfileScreen(openTeam: state.uri.queryParameters['tab'] == 'team'),
+        routes: _profileRoutes,
+      ),
       // Each tab keeps its own navigation stack, like Instagram and WhatsApp.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
@@ -175,7 +183,13 @@ List<RouteBase> _subRoutesFor(AppTab tab) => switch (tab) {
                 CommentsScreen(postId: state.pathParameters['postId']!, feedTag: state.uri.queryParameters['tag']),
           ),
           GoRoute(path: 'people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
-          GoRoute(path: 'notifications', builder: (context, state) => const NotificationsScreen()),
+          // A company post's page opens from the feed.
+          GoRoute(path: 'companies/:companyId', builder: (context, state) => CompanyScreen(companyId: state.pathParameters['companyId']!)),
+          GoRoute(
+            path: 'notifications',
+            builder: (context, state) => const NotificationsScreen(),
+            routes: [GoRoute(path: 'follow-requests', builder: (context, state) => const FollowRequestsScreen())],
+          ),
           GoRoute(path: 'questions/new', builder: (context, state) => const AskQuestionScreen()),
           GoRoute(path: 'questions/:questionId', builder: (context, state) => QuestionScreen(questionId: state.pathParameters['questionId']!)),
         ],
@@ -186,15 +200,23 @@ final List<RouteBase> _profileRoutes = [
       GoRoute(path: 'edit', builder: (context, state) => const _EditOwnProfileRoute()),
       GoRoute(path: 'settings', builder: (context, state) => const SettingsScreen()),
       GoRoute(path: 'saved', builder: (context, state) => const SavedScreen()),
+      GoRoute(path: 'boosts', builder: (context, state) => const MyBoostsScreen()),
       GoRoute(
         path: 'levels',
         builder: (context, state) => const LevelsScreen(),
-        routes: [GoRoute(path: 'leaderboard', builder: (context, state) => const LeaderboardScreen())],
+        routes: [
+          GoRoute(path: 'leaderboard', builder: (context, state) => const LeaderboardScreen()),
+          GoRoute(path: 'points', builder: (context, state) => const PointsHistoryScreen()),
+        ],
       ),
       // Create new under your thoughts writes a post without leaving your profile.
-      GoRoute(path: 'new-post', builder: (context, state) => const NewPostScreen()),
+      GoRoute(
+        path: 'new-post',
+        builder: (context, state) => NewPostScreen(initialPhotos: state.extra is List<Uint8List> ? state.extra as List<Uint8List> : const []),
+      ),
       GoRoute(path: 'appearance', builder: (context, state) => const AppearanceScreen()),
       GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
+      GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
       GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
       GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
       GoRoute(path: 'explore', builder: (context, state) => const ExploreCityScreen()),
@@ -246,6 +268,6 @@ class _EditOwnProfileRoute extends ConsumerWidget {
 Widget _screenFor(AppTab tab) => switch (tab) {
       AppTab.home => const FeedScreen(),
       AppTab.explore => const ExploreScreen(),
-      AppTab.tours => ComingSoonScreen(tab: tab),
+      AppTab.tours => const ToursScreen(),
       AppTab.games => const GamesScreen(),
     };

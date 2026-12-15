@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/load_more_footer.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'badge_grid.dart';
@@ -13,9 +11,13 @@ import 'level_hero.dart';
 import 'level_path.dart';
 import 'level_strip.dart';
 import 'levels_repository.dart';
+import 'points_history_screen.dart';
 
 /// Levels, from your profile: where you stand, the road through the six levels, your badges, how to earn points and
-/// every point you earned.
+/// your latest points, with See all for the rest.
+/// How many of the latest points show here before See all.
+const _shownPoints = 5;
+
 class LevelsScreen extends ConsumerWidget {
   const LevelsScreen({super.key});
 
@@ -76,80 +78,45 @@ class LevelsScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            switch (history) {
-              AsyncValue(:final value?) when value.items.isNotEmpty => SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-                  sliver: DecoratedSliver(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardTheme.color,
-                      borderRadius: BorderRadius.circular(Radii.card),
-                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
+              sliver: SliverToBoxAdapter(
+                child: switch (history) {
+                  // The latest five; See all opens the whole list.
+                  AsyncValue(:final value?) when value.items.isNotEmpty => Column(
+                      spacing: Spacing.x3,
+                      children: [
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: Spacing.x2),
+                            child: Column(
+                              children: [
+                                for (final (index, event) in value.items.take(_shownPoints).indexed) ...[
+                                  if (index > 0) const Divider(height: 1, indent: 72),
+                                  PointsHistoryRow(event: event),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (value.items.length > _shownPoints || value.hasMore)
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                            onPressed: () => context.push('/profile/levels/points'),
+                            icon: const Icon(Icons.history),
+                            label: Text(l10n.seeAllPoints),
+                          ),
+                      ],
                     ),
-                    sliver: SliverPadding(
-                      padding: const EdgeInsets.symmetric(vertical: Spacing.x2),
-                      sliver: SliverList.separated(
-                        itemCount: value.items.length + 1,
-                        separatorBuilder: (context, index) => index < value.items.length - 1 ? const Divider(height: 1, indent: 72) : const SizedBox.shrink(),
-                        itemBuilder: (context, index) => index == value.items.length
-                            ? LoadMoreFooter(hasMore: value.hasMore, error: value.loadMoreError, onLoadMore: ref.read(pointsHistoryProvider.notifier).loadMore)
-                            : _HistoryRow(event: value.items[index]),
-                      ),
-                    ),
-                  ),
-                ),
-              AsyncValue(hasValue: true) => SliverToBoxAdapter(child: _Note(l10n.noPointsYet)),
-              AsyncValue(:final error?) => SliverToBoxAdapter(child: _Retry(error: error, onRetry: () => ref.invalidate(pointsHistoryProvider))),
-              _ => const SliverToBoxAdapter(child: SkeletonList(rows: 3)),
-            },
+                  AsyncValue(hasValue: true) => _Note(l10n.noPointsYet),
+                  AsyncValue(:final error?) => _Retry(error: error, onRetry: () => ref.invalidate(pointsHistoryProvider)),
+                  _ => const SkeletonList(rows: 3),
+                },
+              ),
+            ),
             const SliverPadding(padding: EdgeInsets.only(bottom: Spacing.x8)),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The gained-points pill: deep green with white by day, [procapMint] with near-black by night.
-const _gainDay = Color(0xFF17805F);
-const _onGainNight = Color(0xFF062A1E);
-
-/// The icon and colour each kind of points shows in the history, as in How to earn.
-const _sourceIcons = {
-  PointSource.post: (Icons.edit_note, procapAmber),
-  PointSource.postRemoved: (Icons.remove_circle_outline, procapLockedDay),
-  PointSource.postLiked: (Icons.favorite_border, procapPink),
-  PointSource.gameLevel: (Icons.sports_esports_outlined, procapViolet),
-  PointSource.streakDay: (Icons.local_fire_department_outlined, procapCoral),
-  PointSource.streakWeek: (Icons.whatshot, procapCoral),
-  PointSource.teamMember: (Icons.group_add_outlined, procapMint),
-};
-
-class _HistoryRow extends StatelessWidget {
-  const _HistoryRow({required this.event});
-
-  final PointEvent event;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final colors = Theme.of(context).colorScheme;
-    final gained = event.points > 0;
-    final light = Theme.of(context).brightness == Brightness.light;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-      leading: IconBubble(icon: _sourceIcons[event.source]!.$1, tint: _sourceIcons[event.source]!.$2),
-      title: Text(l10n.pointSource(event.source.name)),
-      subtitle: Text(DateFormat.yMMMd(locale).add_jm().format(event.createdAt.toLocal())),
-      // A pill, green for points gained and the error colour for points taken back.
-      trailing: DecoratedBox(
-        decoration: BoxDecoration(color: gained ? (light ? _gainDay : procapMint) : colors.errorContainer, borderRadius: BorderRadius.circular(99)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x1),
-          child: Text(
-            gained ? '+${event.points}' : '${event.points}',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: gained ? (light ? Colors.white : _onGainNight) : colors.onErrorContainer, fontWeight: FontWeight.w700),
-          ),
         ),
       ),
     );

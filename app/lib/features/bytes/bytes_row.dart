@@ -189,12 +189,15 @@ class _ByteBubble extends ConsumerWidget {
           padding: const EdgeInsets.only(right: Spacing.x3),
           child: Column(
             children: [
-              Opacity(
-                opacity: byte.opened ? 0.5 : 1,
-                child: ByteRing(
-                  shape: byte.shape,
-                  opened: byte.opened,
-                  child: PersonSquare(name: byte.authorName, photoPath: byte.authorPhotoPath, size: byteBubbleSize),
+              // Dimmed directly, not through an Opacity layer (an offscreen pass per byte on every frame).
+              ByteRing(
+                shape: byte.shape,
+                opened: byte.opened,
+                child: PersonSquare(
+                  name: byte.authorName,
+                  photoPath: byte.authorPhotoPath,
+                  size: byteBubbleSize,
+                  opacity: byte.opened ? 0.5 : 1,
                 ),
               ),
               const SizedBox(height: Spacing.x1 + 2),

@@ -54,7 +54,7 @@ class NetworkScreen extends ConsumerWidget {
               AsyncValue(:final value?) => [
                   for (final company in value)
                     ListTile(
-                      leading: CompanyLogo(company: company),
+                      leading: CompanyLogo(logoUrl: company.logoUrl),
                       title: Text(company.name),
                       subtitle: Text(l10n.companyFollowers(company.followerCount)),
                       onTap: () => context.push('/profile/companies/${company.id}'),
@@ -80,7 +80,7 @@ class NetworkScreen extends ConsumerWidget {
             _Heading(l10n.myConnections),
             ...switch (connections) {
               AsyncValue(:final value?) when value.items.isEmpty => [_Note(l10n.noConnections)],
-              AsyncValue(:final value?) => [for (final person in value.items) _PersonRow(person: person)],
+              AsyncValue(:final value?) => [for (final person in value.items) PersonRow(person: person)],
               AsyncValue(:final error?) => [
                   _Note(friendlyErrorMessage(error, l10n)),
                   TextButton(onPressed: () => ref.invalidate(myConnectionsProvider), child: Text(l10n.tryAgain)),
@@ -126,8 +126,8 @@ class _Note extends StatelessWidget {
 }
 
 /// Photo, name and "City · Company"; tap to open the profile.
-class _PersonRow extends StatelessWidget {
-  const _PersonRow({required this.person, this.actions});
+class PersonRow extends StatelessWidget {
+  const PersonRow({super.key, required this.person, this.actions});
 
   final NetworkPerson person;
   final Widget? actions;
@@ -173,7 +173,7 @@ class _RequestRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return _PersonRow(
+    return PersonRow(
       person: person,
       actions: Row(
         children: [
@@ -196,7 +196,7 @@ class _SuggestionRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return _PersonRow(
+    return PersonRow(
       person: person,
       actions: FilledButton.icon(
         onPressed: () async {

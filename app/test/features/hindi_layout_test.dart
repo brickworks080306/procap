@@ -148,9 +148,13 @@ void main() {
     // Profile: the portfolio's add sheet.
     await openTab(tester, 'प्रोफ़ाइल');
     final profileList = find.descendant(of: find.byType(ProfileScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('उपलब्धियाँ'), 200, scrollable: profileList);
     await tester.tap(find.text('उपलब्धियाँ'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('पोर्टफ़ोलियो में जोड़ें'), 200, scrollable: profileList);
+    // Centred, so the bottom tabs do not cover it.
+    await Scrollable.ensureVisible(tester.element(find.text('पोर्टफ़ोलियो में जोड़ें')), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('पोर्टफ़ोलियो में जोड़ें'));
     await tester.pumpAndSettle();
     expect(find.text('उपलब्धि'), findsOneWidget);

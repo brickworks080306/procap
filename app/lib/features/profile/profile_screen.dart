@@ -6,37 +6,34 @@ import '../../core/app_tab.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
-import '../feed/edit_post_sheet.dart';
-import '../feed/feed_repository.dart';
 import '../feed/photo_feed_controller.dart';
-import '../feed/photo_grid.dart';
-import '../feed/post_card.dart';
+import '../feed/create_sheet.dart';
 import '../levels/level_strip.dart';
 import '../levels/levels_repository.dart';
 import '../network/network_providers.dart';
-import '../portfolio/portfolio_section.dart';
+import '../network/team_controls.dart';
 import '../sharing/share_card.dart';
 import '../sharing/share_card_screen.dart';
 import '../stories/stories_row.dart';
 import 'profile.dart';
 import 'profile_providers.dart';
+import 'profile_tabs.dart';
 import 'profile_view.dart';
-import 'thought_deck.dart';
 
 /// Your own profile, opened from the top bar, as the design: the credential card with your counts, Edit profile and
-/// Settings, then folder tabs for your posts with photos, your thoughts (text posts) and your achievements
-/// (portfolio). Share and Saved sit in the bar; the round photo on the card adds to your story.
+/// Settings, then folder tabs for your posts with photos, your thoughts (text posts), your achievements (portfolio)
+/// and your team. Share and Saved sit in the bar; the round photo on the card adds to your story. [openTeam] opens
+/// the Team tab, from a team invite notification.
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.openTeam = false});
+
+  final bool openTeam;
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  /// Posts, Thoughts or Achievements.
-  int _tab = 0;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -55,6 +52,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         // Opened from the top bar, so Back returns there; after a jump straight here, Back goes to the Feed.
         leading: context.canPop() ? null : BackButton(onPressed: () => context.go(AppTab.home.path)),
         actions: [
+          // The profile covers the tab bar and its + button, so it carries its own, as Instagram's profile does.
+          TextButton.icon(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => showCreateSheet(context, ref, composerPath: '/profile/new-post'),
+            icon: const Icon(Icons.add_box_outlined),
+            label: Text(l10n.create),
+          ),
           // The sharing loop starts here: a card for WhatsApp Status with the person's invite link.
           if (profile.value case final me? when shareCode != null)
             IconButton(
@@ -99,6 +103,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ref.invalidate(myProfileFiguresProvider);
         ref.invalidate(myLevelProvider);
         ref.invalidate(followCountsProvider(me.id));
+        refreshTeams(ref);
         return ref.refresh(myProfileProvider.future);
       },
       child: CustomScrollView(
@@ -109,6 +114,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               children: [
                 ProfileView(
                   profile: me,
+                  level: ref.watch(myLevelProvider).value?.level,
                   follows: ref.watch(followCountsProvider(me.id)).value,
                   figures: ref.watch(myProfileFiguresProvider).value,
                   ring: (label: l10n.profileAddStory, onTap: () => addToStory(context, ref)),
@@ -130,136 +136,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: Spacing.x4),
-                _FolderTabs(
-                  labels: [l10n.profilePosts, l10n.profileThoughts, l10n.profileAchievements],
-                  selected: _tab,
-                  onSelect: (index) => setState(() => _tab = index),
+                const SizedBox(height: Spacing.x2),
+                OutlinedButton.icon(
+                  style: outlined,
+                  onPressed: () => context.push('/profile/insights'),
+                  icon: const Icon(Icons.insights_outlined, size: 21),
+                  label: Text(l10n.insights),
                 ),
               ],
             ),
           ),
-          DecoratedSliver(
-            // The card colour, as the cards; its posts and thoughts scroll inside it.
-            decoration: BoxDecoration(
-              color: theme.cardTheme.color,
-              border: Border(top: BorderSide(color: theme.colorScheme.outlineVariant)),
-            ),
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                const SliverToBoxAdapter(child: SizedBox(height: Spacing.x4)),
-                ...switch (_tab) {
-                  0 => photoGridSlivers(context, ref, photos, emptyText: l10n.profilePostsEmpty),
-                  1 => _thoughtSlivers(context, thoughts),
-                  _ => [
-                      SliverPadding(
-                        padding: const EdgeInsets.symmetric(horizontal: Spacing.x4),
-                        sliver: SliverToBoxAdapter(child: PortfolioSection(userId: me.id, isMine: true)),
-                      ),
-                    ],
-                },
-                const SliverToBoxAdapter(child: SizedBox(height: 120)),
-              ],
-            ),
-          ),
+          ProfileTabs(profile: me, isMine: true, openTeam: widget.openTeam),
         ],
       ),
-    );
-  }
-
-  List<Widget> _thoughtSlivers(BuildContext context, PostGrid thoughts) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return switch (ref.watch(photoFeedProvider(thoughts))) {
-      AsyncValue(:final value?) when value.items.isEmpty => [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.x6),
-              child: Text(l10n.profileThoughtsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-            ),
-          ),
-        ],
-      AsyncValue(:final value?) => [
-          SliverToBoxAdapter(
-            child: ThoughtDeck(
-              thoughts: value,
-              onLoadMore: ref.read(photoFeedProvider(thoughts).notifier).loadMore,
-              onEdit: (post) async {
-                final saved = await showEditPostSheet(context, post);
-                if (saved != null && context.mounted) ref.read(photoFeedProvider(thoughts).notifier).postEdited(saved);
-              },
-            ),
-          ),
-        ],
-      AsyncValue(:final error?) => [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.x6),
-              child: Column(
-                children: [
-                  Text(friendlyErrorMessage(error, l10n), textAlign: TextAlign.center),
-                  TextButton(onPressed: () => ref.invalidate(photoFeedProvider(thoughts)), child: Text(l10n.tryAgain)),
-                ],
-              ),
-            ),
-          ),
-        ],
-      _ => [const SliverToBoxAdapter(child: PostCardSkeleton())],
-    };
-  }
-}
-
-/// The design's folder tabs: the chosen one is card-coloured and joins the panel under it.
-class _FolderTabs extends StatelessWidget {
-  const _FolderTabs({required this.labels, required this.selected, required this.onSelect});
-
-  final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: Spacing.x1,
-      children: [
-        for (var index = 0; index < labels.length; index++)
-          Expanded(
-            child: Semantics(
-              selected: index == selected,
-              button: true,
-              child: Transform.translate(
-                offset: Offset(0, index == selected ? 1 : 0),
-                child: Material(
-                  // The open folder takes the card colour, joined to the panel under it; the others are clear.
-                  color: index == selected ? theme.cardTheme.color : Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
-                    side: BorderSide(color: theme.colorScheme.outlineVariant),
-                  ),
-                  child: InkWell(
-                    onTap: () => onSelect(index),
-                    child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: Spacing.x1),
-                      child: Text(
-                        labels[index],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: index == selected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

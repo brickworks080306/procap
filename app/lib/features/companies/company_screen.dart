@@ -34,7 +34,7 @@ class CompanyScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(Spacing.x4),
               children: [
-                CompanyLogo(company: value, radius: 48),
+                CompanyLogo(logoUrl: value.logoUrl, radius: 48),
                 const SizedBox(height: Spacing.x3),
                 Text(value.name, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
                 const SizedBox(height: Spacing.x1),
@@ -91,17 +91,17 @@ class CompanyScreen extends ConsumerWidget {
   }
 }
 
-/// The company's logo, or a building icon until it has one.
+/// A company's logo, or a building icon until it has one.
 class CompanyLogo extends StatelessWidget {
-  const CompanyLogo({super.key, required this.company, this.radius = 24});
+  const CompanyLogo({super.key, required this.logoUrl, this.radius = 24});
 
-  final Company company;
+  final String? logoUrl;
   final double radius;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final logoUrl = company.logoUrl;
+    final logoUrl = this.logoUrl;
     return CircleAvatar(
       radius: radius,
       backgroundColor: colorScheme.surfaceContainerHighest,

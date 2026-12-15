@@ -1,0 +1,55 @@
+ProCap work report
+
+2026-12-09
+- Gave the app a new icon: the "P under a roof" on navy, for Android, iPhone and web.
+- Added much more demo data: 40 people, about 90 posts, more communities, companies, chats and Q&A.
+- Built the Tours tab: property videos you swipe through like reels.
+- Made scrolling smoother: removed the blur behind the bottom bar and made photos load lighter.
+- Put the work on GitHub (Brickbytes1/procap, pull request #1) with all tests passing.
+- Deployed the app to procap-app.vercel.app and updated the Supabase demo database.
+- Fixed the remaining smoothness issues: photos load at screen size, stories preload, loading placeholders match the real cards.
+
+2026-12-10
+- Fixed the black screen in Tours: each tour shows a cover picture at once, and videos are 6 times smaller.
+- Tours shows a loading skeleton instead of a black page.
+- Started the business-first feed algorithm for the Home feed and Tours (listings, verified associates and your localities first).
+2026-12-10: Business-first algorithm live for Home feed and Tours (listings, verified, city, learned interests first).
+2026-12-10: People you may know now scored by mutual friends, company, city, follows and interests (tested, not live yet).
+2026-12-10: Interest-first algorithm live for Home feed and Tours (tags, fading interests, watch time, shares, Not interested, exploration); people you may know live.
+2026-12-10: People like you also liked (step 2) live: similar people lift each other's recent picks in Home feed and Tours.
+2026-12-10: Wrote the list of algorithms, insights, analytics and user data we can build, for the boss.
+2026-12-10: Private accounts (Instagram style) and follow notifications: lock on private profiles, follow requests with Accept/Delete, Private account switch; tested (33 database, 440 app), live on the demo and the web app.
+2026-12-10: Step 3: A/B experiments (first: more exploration, 25% vs 15%) and nightly feed numbers (engagement, Not interested, minutes, next-day and 7-day returns) on a new admin Experiments page; tested (17 database checks, web e2e), live on the demo.
+2026-12-10: Web admin (with the new Experiments page) deployed to https://procap-web.vercel.app/admin.
+2026-12-10: Demo now has made-up feed activity (9 days back, plus each new day) so the admin Experiments page shows numbers.
+- Step 4 done: new-user feed from age range and gender (18+, behind the personalised-feed switch), and raw events older than 90 days archived to private storage with people's ids replaced by a code that is destroyed once the month is saved.
+- Step 5 done: tap heatmaps. In about 1 in 10 sessions of people who allow the personalised feed (under the new notice that mentions taps), the app records where people tap (screen and position only); counted hourly, kept 30 days, shown to admins on the web panel's Heatmaps page.
+- Step 6 done: similar content with vectors. Posts and tours get meaning vectors from Supabase's free built-in model, each person gets a nightly vector from what they engaged with, and half the people (the A/B 'vectors' group) now see posts close to their taste lifted; the Experiments page will show if it helps.
+- Step 7 done: Hindi-aware vectors. Post and tour text (Hindi, English and Hinglish) now gets vectors from OpenAI's small embedding model (about ₹50 a month at launch); it starts working once the OPENAI_API_KEY secret is added.
+- 2026-12-10: Team tree on the profile: who you are under and who is under you, with who sees it (only me, followers, everyone); invites need Silver, joining needs Bronze.
+- 2026-12-11: Security review of the team tree: fixed a way round the 50 invites a day limit (invite, take back, repeat) that could notify everyone; invites are now counted in a private log.
+- 2026-12-11: Fixed the same limit hole in follows, follow requests and connection requests (follow and unfollow, ask and withdraw could notify everyone daily); all four now count a private action log.
+- 2026-12-11: Company follows now use the same undo-proof daily limit (200 a day).
+- 2026-12-11: Team tab redesign: Who sees my team is a chip with a WhatsApp-style choice list, invites are one card, rows show full names with Remove and Leave in a ⋮ menu, and Show team under the name.
+2026-12-11: Ads manager: company posts, boost a post with city/rank/interest targeting, admin approval, one sponsored post per 10 in the feed, results and interested people on the company web page.
+2026-12-11: Gold members can boost their own posts from the post menu (my city or all cities, days, budget), see them in My boosts, and moderators approve them with company boosts.
+2026-12-11: Boost post is now a button right under your own posts (feed, photo viewer, Thoughts) instead of hidden in the ⋯ menu.
+2026-12-11: The app font is now Poppins (English and Hindi). Boost post opens a full screen that explains each choice with a live estimate, and boosts are spread evenly over their days.
+2026-12-11: Ad approvals explains that you cannot review your own boost, instead of a wrong 'role' error.
+2026-12-11: Sign-up on the demo site works for test numbers 00002 and 00003 (demo device rows); age and gender chips have space between rows; gender reads Female, Male, Other.
+2026-12-11: Own profile gets a Create button (the + tab is hidden there); other people's profiles now show Posts, Thoughts, Achievements and Team tabs. Tanya (99999 00002) made a moderator on the demo.
+2026-12-11: One waiting or running boost per post; duplicates stopped, keeping the first one sent.
+2026-12-11: Everything unlocked for every level (stories, groups, teams, boosts); only selling courses stays at Platinum. Profile photo ring takes the level's colour.
+2026-12-11: Level-coloured rings on photos in the feed, the chat list and the chat header; levels fetched one call per screenful.
+2026-12-11: Level rings on stories, story viewers and search; Levels shows the latest 5 points with See all opening the full list.
+2026-12-11: Stopped every timed deletion (events archive, taps, vectors, expired stories, unposted photos, limit logs); user-requested deletions stay.
+2026-12-11: Wrote docs/spec/storage-cost-speed.md (where data lives, costs, storage savings, app speed).
+2026-12-11: Storage and cost doc rechecked against live provider prices; PDF saved to ~/Downloads/ProCap-storage-and-cost.pdf.
+2026-12-15: Visibility control: staff set Level 1-5 for people, companies, teams and groups; feeds, Tours and the Groups page follow.
+2026-12-15: Visibility control deployed live (database, app, admin panel).
+2026-12-15: Admin panel redesign: side menu by kind of work, Overview home with waiting queues, page descriptions.
+2026-12-15: Profile insights built: visits, reach, engagement, followers, best posts, audience, reciprocal visitor names, post insights.
+2026-12-15: Profile insights deployed live (database change and app).
+2026-12-15: Sample insights data for the demo login (supabase/demo/demo_insights.sql), loaded live.
+2026-12-15: Sample boost visitors for the demo login; Insights redesigned with colours, a daily area chart, city ring and coloured bars.
+2026-12-15: Insights redesign deployed live (Vercel, Brick's account).

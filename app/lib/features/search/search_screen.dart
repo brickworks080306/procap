@@ -10,8 +10,8 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../chat/shared_post_card.dart';
 import '../feed/feed_screen.dart';
+import '../levels/person_level.dart';
 import '../profile/city.dart';
-import '../profile/profile_photo.dart';
 import '../questions/question.dart';
 import '../questions/question_screen.dart';
 import 'search_repository.dart';
@@ -206,7 +206,9 @@ class _HitRow extends StatelessWidget {
     };
     return ListTile(
       minTileHeight: 56,
-      leading: hit.kind == SearchKind.person ? ProfileAvatar(photoPath: hit.photoPath, radius: 20) : _Bubble(icon: _icons[hit.kind]!),
+      leading: hit.kind == SearchKind.person
+          ? LevelPhoto(personId: hit.id, name: hit.title, photoPath: hit.photoPath, size: 40)
+          : _Bubble(icon: _icons[hit.kind]!),
       title: Text(hit.kind == SearchKind.hashtag ? '#${hit.title}' : hit.title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: subtitle.isEmpty ? null : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       onTap: () => _open(context),

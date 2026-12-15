@@ -13,14 +13,21 @@ import '../../support/pump_app.dart';
 void main() {
   Finder moreButton() => find.byTooltip('More');
 
+  /// Someone else's post: More, then Report post in its menu (Not interested is the other choice).
+  Future<void> openReport(WidgetTester tester) async {
+    await tester.tap(moreButton());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Report post'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('reporting a post asks why, saves the report and thanks the person', (tester) async {
     usePhoneScreen(tester);
     final reports = FakeReportRepository();
     await pumpProCapApp(tester, reports: reports, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
     await openFeed(tester);
 
-    await tester.tap(moreButton());
-    await tester.pumpAndSettle();
+    await openReport(tester);
     expect(find.text('Report post'), findsOneWidget);
     await tester.tap(find.text('Fake or fraud'));
     await tester.pumpAndSettle();
@@ -35,8 +42,7 @@ void main() {
     await pumpProCapApp(tester, reports: reports, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
     await openFeed(tester);
 
-    await tester.tap(moreButton());
-    await tester.pumpAndSettle();
+    await openReport(tester);
     await tester.tapAt(const Offset(180, 20));
     await tester.pumpAndSettle();
 
@@ -49,8 +55,7 @@ void main() {
     await pumpProCapApp(tester, reports: reports, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
     await openFeed(tester);
 
-    await tester.tap(moreButton());
-    await tester.pumpAndSettle();
+    await openReport(tester);
     await tester.tap(find.text('Spam'));
     await tester.pumpAndSettle();
 
@@ -121,8 +126,7 @@ void main() {
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await tester.tap(moreButton());
-      await tester.pumpAndSettle();
+      await openReport(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(textContrastGuideline));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/levels/levels_repository.dart';
+import 'package:procap/features/levels/points_history_screen.dart';
 
 import '../../support/fake_levels_repository.dart';
 import '../../support/pump_app.dart';
@@ -50,7 +51,7 @@ void main() {
     expect(find.text('Post something: +5, up to 3 a day'), findsOneWidget);
   });
 
-  testWidgets('the history lists awards and reversals, and loads more as it scrolls', (tester) async {
+  testWidgets('Levels shows the latest five points; See all lists every award and reversal, loading more as it scrolls', (tester) async {
     await openProfile(tester, events: [
       event(0, source: PointSource.postRemoved, points: -7),
       event(1, source: PointSource.streakWeek, points: 50),
@@ -58,12 +59,19 @@ void main() {
       event(24, source: PointSource.gameLevel, points: 10),
     ]);
     await openLevels(tester);
-    final list = find.byType(Scrollable).first;
 
-    await tester.scrollUntilVisible(find.text('7-day streak bonus'), 300, scrollable: list);
+    await tester.scrollUntilVisible(find.text('See all points'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('-7'), findsOneWidget);
     expect(find.text('Post removed'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Game level cleared'), 400, scrollable: list);
+    expect(find.text('7-day streak bonus'), findsOneWidget);
+    expect(find.byType(PointsHistoryRow), findsNWidgets(5));
+
+    await Scrollable.ensureVisible(tester.element(find.text('See all points')), alignment: 0.5);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('See all points'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PointsHistoryScreen), findsOneWidget, reason: 'the full list opens on its own screen');
+    await tester.scrollUntilVisible(find.text('Game level cleared'), 400, scrollable: find.byType(Scrollable).last);
     expect(find.text('+10'), findsOneWidget, reason: 'the 25th row is on the second page');
   });
 

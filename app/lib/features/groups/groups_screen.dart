@@ -8,7 +8,6 @@ import '../../core/widgets/load_more_footer.dart';
 import '../../core/widgets/page_title.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
-import '../levels/level_lock.dart';
 import '../profile/profile_providers.dart';
 import 'community_cover.dart';
 import 'community_group.dart';
@@ -107,9 +106,7 @@ class _CreateCommunityButton extends ConsumerWidget {
         painter: _DashedStadium(color: theme.colorScheme.onSurfaceVariant),
         child: TextButton.icon(
           style: TextButton.styleFrom(minimumSize: const Size.fromHeight(52), shape: const StadiumBorder()),
-          onPressed: () async {
-            if (await checkLevel(context, ref) && context.mounted) context.push('/profile/groups/new');
-          },
+          onPressed: () => context.push('/profile/groups/new'),
           icon: const Icon(Icons.add),
           label: Text(AppLocalizations.of(context).createCommunity),
         ),

@@ -50,12 +50,15 @@ void main() {
     expect(feeds.posts.first.tags, ['mansarovar'], reason: 'the hashtags follow the new text');
   });
 
-  testWidgets('someone else\'s post offers Report, not Edit', (tester) async {
+  testWidgets('someone else\'s post offers Not interested and Report, not Edit', (tester) async {
     await openFeed(tester);
     await tester.tap(moreOn('Ravi sells'));
     await tester.pumpAndSettle();
 
     expect(find.text('Edit post'), findsNothing);
+    expect(find.text('Not interested'), findsOneWidget);
+    await tester.tap(find.text('Report post'));
+    await tester.pumpAndSettle();
     expect(find.text('Why are you reporting this?'), findsOneWidget);
   });
 

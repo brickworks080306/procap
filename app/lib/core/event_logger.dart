@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,20 +8,71 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../features/auth/auth_service.dart';
 import '../features/consent/consent_kind.dart';
 import '../features/consent/consent_repository.dart';
+import '../features/insights/insights_repository.dart';
 
 /// Events waiting while offline; older ones are dropped beyond this, so the queue cannot grow without end.
 const maxQueuedEvents = 200;
 
 /// Logs what people do (view, like, share, skip) to `events`, the raw material for feed ranking.
 /// Rebuilt when the signed-in person changes, so one person's events are never sent as another's.
-final eventLoggerProvider = Provider<EventLogger>((ref) {
-  ref.watch(authChangesProvider);
-  final client = Supabase.instance.client;
-  final logger = EventLogger(
-    send: (rows) => client.from('events').insert(rows),
-    // Asked before every batch so turning the switch off stops logging at once. The server checks it too.
+final eventLoggerProvider = Provider<EventLogger>(
+  (ref) => _batchedLogger(
+    ref,
+    send: (rows) => Supabase.instance.client.from('events').insert(rows),
+    batchSize: 20,
     isAllowed: () async =>
         (await ref.read(consentRepositoryProvider).currentChoices())[ConsentKind.personalisedFeed] ?? false,
+  ),
+);
+
+/// The first notice that tells people about taps (ADR 0006); the server refuses taps from anyone who agreed only
+/// to an earlier one.
+const tapsNoticeVersion = '2026-12-10';
+
+/// Whether this session's taps are recorded for the admins' tap heatmaps: about 1 in 10 sessions, decided again at
+/// each sign-in. A provider so tests can choose.
+final tapsSampledProvider = Provider<bool>((ref) {
+  ref.watch(authChangesProvider);
+  return Random().nextInt(10) == 0;
+});
+
+/// Sends where people tap to `screen_taps` for the tap heatmaps (ADR 0006); null in the 9 sessions out of 10 that
+/// are not recorded.
+final tapLoggerProvider = Provider<EventLogger?>((ref) {
+  if (!ref.watch(tapsSampledProvider)) return null;
+  return _batchedLogger(
+    ref,
+    send: (rows) => Supabase.instance.client.from('screen_taps').insert(rows),
+    batchSize: 50,
+    isAllowed: () => ref.read(consentRepositoryProvider).allowsSince(ConsentKind.personalisedFeed, tapsNoticeVersion),
+  );
+});
+
+/// Counts the posts people see, for their owners' insights. Unlike [eventLoggerProvider] it counts everyone, whatever
+/// their personalised-feed choice: owners see only totals, never who (docs/plans/profile-insights-plan.md).
+/// Rows are {'post_id': id}.
+final viewCounterProvider = Provider<EventLogger>(
+  (ref) => _batchedLogger(
+    ref,
+    send: (rows) => ref.read(insightsRepositoryProvider).countPostViews([for (final row in rows) row['post_id']! as String]),
+    batchSize: 20,
+    isAllowed: () async => true,
+  ),
+);
+
+/// A logger for the signed-in person that [send]s every 30 seconds and when the app goes to the background.
+/// [isAllowed] is asked before every batch so turning the switch off stops logging at once; the server checks it too.
+EventLogger _batchedLogger(
+  Ref ref, {
+  required Future<void> Function(List<Map<String, Object?>> rows) send,
+  required int batchSize,
+  required Future<bool> Function() isAllowed,
+}) {
+  ref.watch(authChangesProvider);
+  final logger = EventLogger(
+    send: send,
+    batchSize: batchSize,
+    isAllowed: isAllowed,
   );
   final timer = Timer.periodic(const Duration(seconds: 30), (_) => logger.flush());
   final lifecycle = AppLifecycleListener(onPause: logger.flush);
@@ -30,7 +82,7 @@ final eventLoggerProvider = Provider<EventLogger>((ref) {
     logger.close();
   });
   return logger;
-});
+}
 
 /// Collects events and sends them in batches: when [batchSize] are waiting, and whenever [flush] is called
 /// (every 30 seconds and when the app goes to the background).
@@ -47,9 +99,13 @@ class EventLogger {
   bool _sending = false;
   bool _closed = false;
 
-  void log(String name, {required String subjectType, required String subjectId, Map<String, Object> properties = const {}}) {
+  void log(String name, {required String subjectType, required String subjectId, Map<String, Object> properties = const {}}) =>
+      add({'name': name, 'subject_type': subjectType, 'subject_id': subjectId, 'properties': properties});
+
+  /// Queues one row as the server table takes it.
+  void add(Map<String, Object?> row) {
     if (_closed) return;
-    _queue.add({'name': name, 'subject_type': subjectType, 'subject_id': subjectId, 'properties': properties});
+    _queue.add(row);
     if (_queue.length > maxQueuedEvents) _queue.removeRange(0, _queue.length - maxQueuedEvents);
     if (_queue.length >= batchSize) flush();
   }

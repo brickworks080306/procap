@@ -8,9 +8,9 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../levels/person_level.dart';
 import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
-import '../profile/profile_photo.dart';
 import '../verification/verified_name.dart';
 import 'chat_composer.dart';
 import 'chat_controller.dart';
@@ -73,7 +73,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
-            if (groupTitle != null) const GroupAvatar(radius: 18) else ProfileAvatar(photoPath: other?.photoPath, radius: 18),
+            if (groupTitle != null) const GroupAvatar(radius: 18) else LevelPhoto(personId: other!.id, name: other.name, photoPath: other.photoPath, size: 36),
             const SizedBox(width: Spacing.x3),
             Expanded(
               child: groupTitle != null

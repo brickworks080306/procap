@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../network/connections_repository.dart';
+import '../levels/level_path.dart';
 import '../network/follow_list_screen.dart';
 import 'profile.dart';
 import 'profile_photo.dart';
@@ -26,12 +27,18 @@ class ProfileViewSkeleton extends StatelessWidget {
 /// (your own profile only), Connections opening My network; [ring] is the big round photo on the right, with its
 /// label, and what tapping it does.
 class ProfileView extends StatelessWidget {
-  const ProfileView({super.key, required this.profile, this.follows, this.figures, this.ring});
+  const ProfileView({super.key, required this.profile, this.level, this.follows, this.listsOpen = true, this.figures, this.ring});
 
   final Profile profile;
   final FollowCounts? follows;
+
+  /// False on a private account the reader cannot see: the counts show, as on Instagram, but the lists stay shut.
+  final bool listsOpen;
   final ProfileFigures? figures;
   final ({String label, VoidCallback onTap})? ring;
+
+  /// The person's level, 1 to 6: the outline around their photo takes its colour. Null while it loads.
+  final int? level;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +75,10 @@ class ProfileView extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            PersonSquare(name: profile.fullName, photoPath: profile.photoPath, size: 48),
+                            _LevelOutline(
+                              level: level,
+                              child: PersonSquare(name: profile.fullName, photoPath: profile.photoPath, size: 42),
+                            ),
                             const SizedBox(width: Spacing.x3 - 2),
                             Expanded(
                               child: Column(
@@ -118,7 +128,7 @@ class ProfileView extends StatelessWidget {
                   ),
                   if (ring != null) ...[
                     const SizedBox(width: Spacing.x3),
-                    _BigRing(profile: profile, label: ring.label, onTap: ring.onTap),
+                    _BigRing(profile: profile, level: level, label: ring.label, onTap: ring.onTap),
                   ],
                 ],
               ),
@@ -157,12 +167,12 @@ class ProfileView extends StatelessWidget {
                     _Figure(
                       value: compactCount(follows.followers),
                       label: l10n.followersLabel,
-                      onTap: () => _openList(context, followers: true),
+                      onTap: listsOpen ? () => _openList(context, followers: true) : null,
                     ),
                     _Figure(
                       value: compactCount(follows.following),
                       label: l10n.followingLabel,
-                      onTap: () => _openList(context, followers: false),
+                      onTap: listsOpen ? () => _openList(context, followers: false) : null,
                     ),
                   ],
                   if (profile.experienceYears case final years?) _Figure(value: l10n.yearsShort(years), label: l10n.experienceFigure),
@@ -244,11 +254,36 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// The big round photo in a dashed ring, as on the design's story ring.
+/// The round photo on the card, outlined in the colour of the person's level (green for Naya Saathi up to Diamond);
+/// the level's name is read out, so the colour is never the only sign.
+class _LevelOutline extends StatelessWidget {
+  const _LevelOutline({required this.level, required this.child});
+
+  final int? level;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final level = this.level;
+    return Semantics(
+      label: level == null ? null : AppLocalizations.of(context).levelName('$level'),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          shape: CircleBorder(side: BorderSide(color: level == null ? procapCardLabel.withValues(alpha: 0.4) : levelColors[level - 1], width: 3)),
+        ),
+        // The border is drawn inside the box, so the photo sits within it.
+        child: Padding(padding: const EdgeInsets.all(3), child: ClipOval(child: child)),
+      ),
+    );
+  }
+}
+
+/// The big round photo in a dashed ring in the level's colour, as on the design's story ring.
 class _BigRing extends StatelessWidget {
-  const _BigRing({required this.profile, required this.label, required this.onTap});
+  const _BigRing({required this.profile, required this.level, required this.label, required this.onTap});
 
   final Profile profile;
+  final int? level;
   final String label;
   final VoidCallback onTap;
 
@@ -262,7 +297,7 @@ class _BigRing extends StatelessWidget {
           child: Column(
             children: [
               CustomPaint(
-                painter: const _DashedRing(),
+                painter: _DashedRing(level == null ? procapCardLabel : levelColors[level! - 1]),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: ClipOval(child: PersonSquare(name: profile.fullName, photoPath: profile.photoPath, size: 90)),
@@ -277,12 +312,14 @@ class _BigRing extends StatelessWidget {
 }
 
 class _DashedRing extends CustomPainter {
-  const _DashedRing();
+  const _DashedRing(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = procapCardLabel
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.4;
     final rect = Offset.zero & size;
@@ -293,7 +330,7 @@ class _DashedRing extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedRing oldDelegate) => false;
+  bool shouldRepaint(_DashedRing oldDelegate) => oldDelegate.color != color;
 }
 
 /// Faint survey contour lines over the card.

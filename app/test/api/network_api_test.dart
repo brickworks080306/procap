@@ -33,11 +33,26 @@ void main() {
     expect(await ashaNetwork.status(ravi.id), ConnectionStatus.connected);
     expect((await ProfileRepository(asha.client).figures(asha.id)).connections, 1, reason: 'the card counts the connection');
 
-    await ashaNetwork.follow(ravi.id);
-    await ashaNetwork.follow(ravi.id);
-    expect(await ashaNetwork.isFollowing(ravi.id, asha.id), isTrue);
+    expect(await ashaNetwork.follow(ravi.id), FollowStatus.following);
+    expect(await ashaNetwork.follow(ravi.id), FollowStatus.following, reason: 'a retry is not an error');
     await ashaNetwork.unfollow(ravi.id);
-    expect(await ashaNetwork.isFollowing(ravi.id, asha.id), isFalse);
+    expect(await ashaNetwork.followStatus(ravi.id), FollowStatus.none);
+  });
+
+  test('following a private account asks first; approving makes a follower', () async {
+    final asha = await signUp('AshaPrivate');
+    final ravi = await signUp('RaviPrivate');
+    await ProfileRepository(ravi.client).setPrivateAccount(ravi.id, true);
+    final ashaNetwork = ConnectionsRepository(asha.client);
+    final raviNetwork = ConnectionsRepository(ravi.client);
+
+    expect(await ashaNetwork.follow(ravi.id), FollowStatus.requested);
+    expect(await ashaNetwork.canSeeContent(ravi.id), isFalse, reason: 'the lock shows until Ravi says yes');
+    expect((await raviNetwork.followRequests()).single.fullName, 'AshaPrivate');
+    await raviNetwork.approveFollowRequest(asha.id);
+    expect(await ashaNetwork.followStatus(ravi.id), FollowStatus.following);
+    expect(await raviNetwork.followRequests(), isEmpty);
+    expect(await ashaNetwork.canSeeContent(ravi.id), isTrue);
   });
 
   test('anyone sees the Followers and Following lists and counts of a profile', () async {

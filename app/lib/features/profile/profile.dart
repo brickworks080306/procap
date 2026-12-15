@@ -16,10 +16,11 @@ class Profile {
     this.verified = false,
     this.headline,
     this.bio,
+    this.privateAccount = false,
   });
 
   /// The columns to select for a [Profile]; nothing private.
-  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years, share_code, verified, headline, bio';
+  static const columns = 'id, full_name, city, company_name, avatar_path, skills, education, experience_years, share_code, verified, headline, bio, private_account';
 
   factory Profile.fromRow(Map<String, dynamic> row) => Profile(
         id: row['id'] as String,
@@ -34,6 +35,7 @@ class Profile {
         verified: row['verified'] as bool? ?? false,
         headline: row['headline'] as String?,
         bio: row['bio'] as String?,
+        privateAccount: row['private_account'] as bool? ?? false,
       );
 
   final String id;
@@ -56,4 +58,7 @@ class Profile {
 
   /// A few lines about themselves. At most 300 characters.
   final String? bio;
+
+  /// Only followers and connections see their posts, portfolio, tours and follower lists, like a private Instagram.
+  final bool privateAccount;
 }

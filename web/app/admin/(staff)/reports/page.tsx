@@ -8,7 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Thumbnail } from "@astryxdesign/core/Thumbnail";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { supabaseEnv } from "../../../../lib/supabase/server";
+import { publicFileUrl } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { resolveReports } from "../actions";
@@ -52,6 +52,7 @@ export default async function ReportsPage() {
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.reports}</Heading>
+      <Text color="secondary">{m.reportsHint}</Text>
       {items.length === 0 ? <Text>{m.reportsEmpty}</Text> : null}
       <List hasDividers>
         {items.map((item) => (
@@ -104,12 +105,11 @@ async function reportedMediaUrls(
   supabase: Awaited<ReturnType<typeof staffSession>>["supabase"],
   items: ReportedItem[],
 ): Promise<Map<string, string>> {
-  const { url } = supabaseEnv();
   const urls = new Map<string, string>();
   const chatPaths: string[] = [];
   for (const item of items) {
     for (const path of item.media) {
-      if (item.subject_type === "post") urls.set(path, `${url}/storage/v1/object/public/post-photos/${path}`);
+      if (item.subject_type === "post") urls.set(path, publicFileUrl("post-photos", path));
       else chatPaths.push(path);
     }
   }

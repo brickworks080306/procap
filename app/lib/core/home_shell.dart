@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,36 +67,30 @@ class ProcapDock extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            clipBehavior: Clip.antiAlias,
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: procapDock,
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.12),
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Spacing.x2 + 2,
-                    vertical: Spacing.x1 + 1,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: Spacing.x1 + 1,
-                    children: [
-                      tab(AppTab.home),
-                      tab(AppTab.explore),
-                      _CreateButton(label: l10n.create),
-                      tab(AppTab.tours),
-                      tab(AppTab.games),
-                    ],
-                  ),
-                ),
+          // No blur behind the dock: blurring the scrolling feed on every frame drops frames on low-cost phones.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: procapDock,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.12),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.x2 + 2,
+                vertical: Spacing.x1 + 1,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Spacing.x1 + 1,
+                children: [
+                  tab(AppTab.home),
+                  tab(AppTab.explore),
+                  _CreateButton(label: l10n.create),
+                  tab(AppTab.tours),
+                  tab(AppTab.games),
+                ],
               ),
             ),
           ),

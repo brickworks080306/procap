@@ -36,6 +36,22 @@ class FakeFeedRepository implements FeedRepository {
   @override
   Future<Post?> fetchPost(String postId) async => posts.where((post) => post.id == postId).firstOrNull;
 
+  /// The boosted post the server hands out with each Home feed page (null: none).
+  Post? sponsored;
+
+  /// Boosts the test person said they are interested in.
+  final Set<String> interestedBoostIds = {};
+
+  @override
+  Future<Post?> fetchSponsoredPost() async => sponsored;
+
+  @override
+  Future<void> recordBoostClick(String boostId) async {}
+
+  @override
+  Future<void> setBoostInterest(String boostId, {required bool interested}) async =>
+      interested ? interestedBoostIds.add(boostId) : interestedBoostIds.remove(boostId);
+
   @override
   Future<void> like(String postId) async {
     final error = likeError;

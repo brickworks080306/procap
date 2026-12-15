@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:procap/core/friendly_error_message.dart';
 import 'package:procap/features/groups/community_group.dart';
 import 'package:procap/features/levels/levels_repository.dart';
-import 'package:procap/l10n/app_localizations_en.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_groups_repository.dart';
 import '../../support/fake_levels_repository.dart';
 import '../../support/pump_app.dart';
 
-/// What levels unlock (stories and community groups at Bronze), and the city leaderboard.
+/// What levels give (everything is open from level 1; selling courses at Platinum), and the city leaderboard.
 void main() {
   LeaderboardEntry entry(int place, String id, String name, int points, {int level = 2}) =>
       LeaderboardEntry(place: place, personId: id, fullName: name, points: points, level: level);
@@ -25,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('below Bronze, adding to your story shows what it takes and leads to Levels', (tester) async {
+  testWidgets('at level 1, adding to your story goes straight to the photo, with no lock', (tester) async {
     usePhoneScreen(tester);
     await pumpProCapApp(tester);
     await tester.tap(navButton('Profile'));
@@ -33,14 +30,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('Add a story')).first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Reach Bronze to unlock this'), findsOneWidget);
-    expect(find.text('200 points to Bronze'), findsWidgets);
-    await tester.tap(find.text('How to earn points'));
-    await tester.pumpAndSettle();
-    expect(find.text('Levels'), findsOneWidget);
+    expect(find.textContaining('to unlock'), findsNothing);
+    expect(find.text('Upload from gallery'), findsOneWidget);
   });
 
-  testWidgets('below Bronze, Join on a community does not join', (tester) async {
+  testWidgets('at level 1, Join on a community joins', (tester) async {
     usePhoneScreen(tester);
     final groups = FakeGroupsRepository()..addGroup(const CommunityGroup(id: 'g1', name: 'Jaipur brokers', memberCount: 12));
     await pumpProCapApp(tester, groups: groups);
@@ -50,19 +44,13 @@ void main() {
     await tester.tap(find.text('Join'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Reach Bronze to unlock this'), findsOneWidget);
-    expect(groups.roles['g1']?[FakeAuthService.userId], isNull);
+    expect(groups.roles['g1']?[FakeAuthService.userId], isNotNull);
   });
 
-  test('when the server refuses for the level, the message says what to do', () {
-    expect(friendlyErrorMessage(const PostgrestException(message: 'level_too_low'), AppLocalizationsEn()),
-        'Reach Bronze to do this. Post and play to earn points.');
-  });
-
-  testWidgets('each stop on the road says what it opens', (tester) async {
+  testWidgets('each stop on the road says what it gives: everything is open, selling courses waits for Platinum', (tester) async {
     await openLevels(tester, FakeLevelsRepository());
-    expect(find.text('Stories and community groups'), findsOneWidget);
-    expect(find.text('Sell your own courses'), findsOneWidget);
+    expect(find.text('Everything in ProCap is open'), findsOneWidget);
+    expect(find.text('You can sell your own courses'), findsOneWidget);
   });
 
   testWidgets('the leaderboard puts the top three on a podium, stars Diamond players and finds you', (tester) async {

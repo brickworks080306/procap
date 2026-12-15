@@ -79,6 +79,8 @@ void main() {
     await openFeed(tester);
     await tester.tap(find.text('Ravi Meena'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Achievements'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Top seller, Jaipur'), 200, scrollable: find.byType(Scrollable).last);
 
     expect(find.text('Portfolio'), findsOneWidget);

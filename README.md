@@ -76,7 +76,9 @@ Settings that must be mirrored on the hosted Supabase project before launch are 
 
 **Web demo of the app** (for showing people, not for users): the Flutter app built for the browser, on Vercel, against a
 separate `procap-demo` Supabase project filled with made-up people from `supabase/demo/demo_data.sql` (never load that
-file into production or the local test database); `supabase/demo/demo_activity.sql` then adds a new post, like,
+file into production or the local test database), then `demo_extras.sql` and `demo_more.sql` (40 people in all, with
+posts, communities, companies, chats and Q&A), loaded with `supabase/demo/demo_online.py load`, `extras` and `more`;
+`supabase/demo/demo_activity.sql` then adds a new post, like,
 comment or chat message every 3 minutes so the demo keeps moving. Phones, voice notes and the share sheet are mobile
 features and are limited in the browser.
 
@@ -85,6 +87,9 @@ flutter build web --release --dart-define=DEMO_BUILD=true \
   --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key>
 npx vercel deploy build/web --prod
 ```
+
+**App icon**: every Android, iOS and web icon size is drawn by `app/tool/make_app_icon.swift` (macOS). After changing
+the design, run `swift tool/make_app_icon.swift` from `app/`.
 
 ## Troubleshooting
 

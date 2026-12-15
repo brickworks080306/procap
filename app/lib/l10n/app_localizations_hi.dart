@@ -28,9 +28,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tabProfile => 'प्रोफ़ाइल';
 
   @override
-  String get comingSoon => 'जल्द आ रहा है';
-
-  @override
   String get appearance => 'दिखावट';
 
   @override
@@ -144,6 +141,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String get confirmAdult => 'मेरी उम्र 18 साल या उससे ज़्यादा है';
 
   @override
+  String get demographicsTitle => 'उम्र और लिंग (अपनी मर्ज़ी से)';
+
+  @override
+  String get demographicsReason =>
+      'जब तक ProCap आपकी पसंद नहीं सीख लेता, इससे हम आपको वो पोस्ट दिखाते हैं जो आपके जैसे लोगों को पसंद आती हैं। इसे सिर्फ़ आप देख सकते हैं।';
+
+  @override
+  String get ageRangeLabel => 'उम्र';
+
+  @override
+  String get genderLabel => 'लिंग';
+
+  @override
+  String get genderWoman => 'महिला';
+
+  @override
+  String get genderMan => 'पुरुष';
+
+  @override
+  String get genderOther => 'अन्य';
+
+  @override
   String get photoNotSupported =>
       'यह फ़ोटो नहीं चल सकती। कोई दूसरी फ़ोटो चुनें।';
 
@@ -191,7 +210,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get consentPersonalisedFeedDetail =>
-      'आप क्या देखते, लाइक करते और खोजते हैं, उसका इस्तेमाल होता है। बंद करने पर सबसे नई पोस्ट दिखेंगी।';
+      'आप क्या देखते, लाइक करते और खोजते हैं, और कभी-कभी कहाँ टैप करते हैं, उसका इस्तेमाल ऐप बेहतर बनाने में होता है। बंद करने पर सबसे नई पोस्ट दिखेंगी।';
 
   @override
   String get consentAdTargetingTitle => 'मेरी रुचि के विज्ञापन दिखाएँ';
@@ -679,6 +698,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get moreOptions => 'और';
+
+  @override
+  String get notInterested => 'दिलचस्पी नहीं';
+
+  @override
+  String get postHiddenFewerLikeThis => 'छिपा दिया। ऐसी पोस्ट कम दिखेंगी।';
 
   @override
   String get reportPost => 'पोस्ट की शिकायत करें';
@@ -1343,7 +1368,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी कोई फ़ोटो नहीं। पहली फ़ोटो डालने के लिए + दबाएँ।';
 
   @override
-  String get toursSoon => 'प्रॉपर्टी के वीडियो टूर जल्द आ रहे हैं।';
+  String get toursEmpty => 'अभी कोई प्रॉपर्टी टूर नहीं है।';
+
+  @override
+  String get tourVideoError => 'यह वीडियो नहीं चल पाया। इंटरनेट देखें।';
+
+  @override
+  String get tourPlay => 'वीडियो चलाएँ';
+
+  @override
+  String get tourPause => 'वीडियो रोकें';
 
   @override
   String get nearbyListings => 'लिस्टिंग';
@@ -1486,10 +1520,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get profilePostsEmpty =>
-      'आपकी फ़ोटो वाली पोस्ट यहाँ दिखेंगी। पोस्ट करने के लिए + दबाएँ।';
+      'आपकी फ़ोटो वाली पोस्ट यहाँ दिखेंगी। पोस्ट करने के लिए ऊपर बनाएँ दबाएँ।';
 
   @override
   String get profileThoughtsEmpty => 'बिना फ़ोटो वाली आपकी पोस्ट यहाँ दिखेंगी।';
+
+  @override
+  String get personPostsEmpty => 'अभी कोई फ़ोटो पोस्ट नहीं।';
+
+  @override
+  String get personThoughtsEmpty => 'अभी कोई विचार नहीं।';
 
   @override
   String get savedEmpty =>
@@ -1850,6 +1890,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pointsHistory => 'आपके पॉइंट';
 
   @override
+  String get seeAllPoints => 'सारे पॉइंट देखें';
+
+  @override
   String get noPointsYet =>
       'अभी कोई पॉइंट नहीं। पहले पॉइंट के लिए पोस्ट करें या गेम खेलें।';
 
@@ -1924,37 +1967,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String levelUnlocks(String level) {
     String _temp0 = intl.Intl.selectLogic(level, {
-      '1': 'फ़ीड, चैट और गेम',
-      '2': 'स्टोरी और कम्युनिटी ग्रुप',
-      '3': 'टीम बनाएँ, हैशटैग चैलेंज',
-      '4': 'अपनी पोस्ट बूस्ट करें, ग्रुप मुकाबले',
-      '5': 'अपने कोर्स बेचें',
-      '6': 'शहर की लीडरबोर्ड पर स्टार',
+      '1': 'ProCap में सब कुछ खुला है',
+      '2': 'आपकी फ़ोटो पर ब्रॉन्ज़ घेरा',
+      '3': 'आपकी फ़ोटो पर सिल्वर घेरा',
+      '4': 'आपकी फ़ोटो पर गोल्ड घेरा',
+      '5': 'आप अपने कोर्स बेच सकते हैं',
+      '6': 'डायमंड घेरा और शहर की लीडरबोर्ड पर स्टार',
       'other': '',
     });
     return '$_temp0';
   }
-
-  @override
-  String nowOpen(String features) {
-    return 'अब खुला: $features';
-  }
-
-  @override
-  String levelLockTitle(String name) {
-    return 'इसे खोलने के लिए $name तक पहुँचें';
-  }
-
-  @override
-  String get levelLockBody =>
-      'स्टोरी और कम्युनिटी ग्रुप ब्रॉन्ज़ पर खुलते हैं। पॉइंट कमाने के लिए पोस्ट करें और खेलें।';
-
-  @override
-  String get seeHowToEarn => 'पॉइंट कैसे कमाएँ';
-
-  @override
-  String get errorLevelTooLow =>
-      'यह करने के लिए ब्रॉन्ज़ तक पहुँचें। पॉइंट कमाने के लिए पोस्ट करें और खेलें।';
 
   @override
   String get earnByTeam => 'आपका बुलाया दोस्त एक हफ़्ते बाद भी सक्रिय रहे: +50';
@@ -1985,5 +2007,423 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String leaderboardPlace(int place) {
     return '$placeवाँ स्थान';
+  }
+
+  @override
+  String get privateAccount => 'प्राइवेट अकाउंट';
+
+  @override
+  String get privateAccountHint =>
+      'आपकी पोस्ट, पोर्टफोलियो और टूर सिर्फ़ आपके फ़ॉलोअर्स और कनेक्शन देखेंगे।';
+
+  @override
+  String get privateProfileLocked =>
+      'यह अकाउंट प्राइवेट है। इनकी पोस्ट देखने के लिए फ़ॉलो करें।';
+
+  @override
+  String get followRequests => 'फ़ॉलो रिक्वेस्ट';
+
+  @override
+  String get followRequestsEmpty => 'कोई फ़ॉलो रिक्वेस्ट नहीं';
+
+  @override
+  String notifyNewFollower(String name) {
+    return '$name ने आपको फ़ॉलो किया';
+  }
+
+  @override
+  String notifyFollowRequested(String name) {
+    return '$name आपको फ़ॉलो करना चाहते हैं';
+  }
+
+  @override
+  String notifyFollowAccepted(String name) {
+    return '$name ने आपकी फ़ॉलो रिक्वेस्ट मंज़ूर की';
+  }
+
+  @override
+  String get notifySettingNewFollowers => 'नए फ़ॉलोअर्स';
+
+  @override
+  String get notifySettingFollowAccepted => 'फ़ॉलो रिक्वेस्ट मंज़ूर';
+
+  @override
+  String get profileTeam => 'टीम';
+
+  @override
+  String get teamYou => 'आप';
+
+  @override
+  String get teamYourLeader => 'आपके लीडर';
+
+  @override
+  String get teamLeave => 'टीम छोड़ें';
+
+  @override
+  String get teamLeft => 'आपने टीम छोड़ दी';
+
+  @override
+  String get teamRemove => 'टीम से हटाएँ';
+
+  @override
+  String get teamRemoved => 'आपकी टीम से हटाया';
+
+  @override
+  String get teamEmpty =>
+      'अभी कोई टीम नहीं। किसी की प्रोफ़ाइल खोलें और टीम में जोड़ें दबाएँ।';
+
+  @override
+  String get teamWhoSees => 'मेरी टीम कौन देखे';
+
+  @override
+  String get teamOnlyMe => 'सिर्फ़ मैं';
+
+  @override
+  String get teamFollowers => 'फ़ॉलोअर्स';
+
+  @override
+  String get teamEveryone => 'सभी';
+
+  @override
+  String get teamInvitesHeading => 'टीम के न्योते';
+
+  @override
+  String teamInviteFrom(String name) {
+    return '$name आपको अपनी टीम में चाहते हैं';
+  }
+
+  @override
+  String get teamInviteDeclined => 'न्योता मना किया';
+
+  @override
+  String get teamAdd => 'टीम में जोड़ें';
+
+  @override
+  String get teamInviteSent => 'न्योता भेजा';
+
+  @override
+  String get teamInviteTakenBack => 'न्योता वापस लिया';
+
+  @override
+  String get teamJoin => 'उनकी टीम में जुड़ें';
+
+  @override
+  String get teamInYourTeam => 'आपकी टीम में';
+
+  @override
+  String get errorTeamLoop => 'आप उस टीम में नहीं जुड़ सकते जो आपके नीचे है।';
+
+  @override
+  String notifyTeamInvite(String name) {
+    return '$name आपको अपनी टीम में जोड़ना चाहते हैं';
+  }
+
+  @override
+  String notifyTeamJoined(String name) {
+    return '$name आपकी टीम में जुड़े';
+  }
+
+  @override
+  String get notifySettingTeamInvites => 'टीम के न्योते';
+
+  @override
+  String get notifySettingTeamJoined => 'टीम में नए लोग';
+
+  @override
+  String get teamMyTeam => 'मेरी टीम';
+
+  @override
+  String get teamOnlyMeHint => 'सिर्फ़ आप अपनी टीम देखें';
+
+  @override
+  String get teamFollowersHint => 'जो लोग आपको फ़ॉलो करते हैं';
+
+  @override
+  String get teamEveryoneHint => 'ProCap पर कोई भी';
+
+  @override
+  String get teamShow => 'टीम देखें';
+
+  @override
+  String get teamHide => 'टीम छिपाएँ';
+
+  @override
+  String get sponsoredLabel => 'प्रायोजित';
+
+  @override
+  String get boostInterested => 'मुझे रुचि है';
+
+  @override
+  String get boostInterestSent => 'रुचि भेजी गई';
+
+  @override
+  String boostInterestSentTo(String company) {
+    return '$company को भेजा गया। वे आपसे संपर्क कर सकते हैं।';
+  }
+
+  @override
+  String get boostPost => 'पोस्ट बूस्ट करें';
+
+  @override
+  String get boostWhoSees => 'कौन देखेगा';
+
+  @override
+  String get boostAllCities => 'सभी शहर';
+
+  @override
+  String get boostHowLong => 'कितने दिन';
+
+  @override
+  String boostDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get boostBudget => 'बजट';
+
+  @override
+  String get boostReviewNote =>
+      'हर बूस्ट चलने से पहले BrickBytes जाँचता है। अभी कोई भुगतान नहीं।';
+
+  @override
+  String get boostAlreadyRunning =>
+      'इस पोस्ट का एक बूस्ट पहले से जाँच में है या चल रहा है। उसे मेरे बूस्ट में देखें।';
+
+  @override
+  String get boostSend => 'जाँच के लिए भेजें';
+
+  @override
+  String get boostSent => 'जाँच के लिए भेजा गया';
+
+  @override
+  String get myBoosts => 'मेरे बूस्ट';
+
+  @override
+  String get myBoostsEmpty =>
+      'अभी कोई बूस्ट नहीं। अपनी पोस्ट पर ⋯ दबाएँ, फिर पोस्ट बूस्ट करें।';
+
+  @override
+  String get boostStatusPending => 'जाँच बाकी';
+
+  @override
+  String get boostStatusRunning => 'चल रहा है';
+
+  @override
+  String get boostStatusRejected => 'मंज़ूर नहीं';
+
+  @override
+  String get boostStatusStopped => 'रोका गया';
+
+  @override
+  String get boostStatusFinished => 'पूरा हुआ';
+
+  @override
+  String get boostViews => 'व्यू';
+
+  @override
+  String get boostReach => 'लोग';
+
+  @override
+  String get boostClicks => 'टैप';
+
+  @override
+  String boostSpentOf(String spent, String budget) {
+    return '$budget में से $spent खर्च';
+  }
+
+  @override
+  String get boostStop => 'रोकें';
+
+  @override
+  String get boostStopped => 'बूस्ट रोका गया';
+
+  @override
+  String get boostWhoSeesHint => 'चुनें कि आपकी पोस्ट कौन देखेगा।';
+
+  @override
+  String get boostMyCityHint => 'आपके शहर के लोग';
+
+  @override
+  String get boostAllCitiesHint => 'ProCap पर सभी';
+
+  @override
+  String get boostHowLongHint =>
+      'हर दिन थोड़ा-थोड़ा दिखेगी। पैसे वही, दिन ज़्यादा।';
+
+  @override
+  String boostPerDayShort(String perDay) {
+    return 'रोज़ $perDay';
+  }
+
+  @override
+  String get boostBudgetHint => 'ज़्यादा पैसे, ज़्यादा लोग देखेंगे।';
+
+  @override
+  String boostTimes(String views) {
+    return '$views बार';
+  }
+
+  @override
+  String get boostYourPost => 'आपकी पोस्ट';
+
+  @override
+  String get boostShownAbout => 'लगभग';
+
+  @override
+  String get boostHeroCaption => 'बार लोगों की फ़ीड में दिखेगी';
+
+  @override
+  String boostPerDay(String perDay, int days) {
+    return '$days दिन तक रोज़ लगभग $perDay';
+  }
+
+  @override
+  String get consentVisitNamesTitle => 'प्रोफ़ाइल देखने पर मेरा नाम दिखाएँ';
+
+  @override
+  String get consentVisitNamesDetail =>
+      'लोग देखेंगे कि आपने उनकी प्रोफ़ाइल देखी, और आप देखेंगे कि आपकी प्रोफ़ाइल किसने देखी। बंद: आप बिना नाम के देखते हैं और सिर्फ़ गिनती दिखती है।';
+
+  @override
+  String get insights => 'इनसाइट्स';
+
+  @override
+  String insightsDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get insightsProfileVisits => 'प्रोफ़ाइल विज़िट';
+
+  @override
+  String get insightsReached => 'कितने लोगों तक पहुँचे';
+
+  @override
+  String get insightsEngagement => 'लाइक, कमेंट, शेयर';
+
+  @override
+  String get insightsFollowers => 'नए फ़ॉलोअर';
+
+  @override
+  String insightsUp(int percent, int days) {
+    return '▲ $percent% पिछले $days दिनों से';
+  }
+
+  @override
+  String insightsDown(int percent, int days) {
+    return '▼ $percent% पिछले $days दिनों से';
+  }
+
+  @override
+  String insightsSame(int days) {
+    return 'पिछले $days दिनों जितना';
+  }
+
+  @override
+  String get insightsReachSoon => 'एक घंटे में तैयार';
+
+  @override
+  String get insightsPerDay => 'रोज़ का';
+
+  @override
+  String insightsBestDay(String count) {
+    return 'सबसे अच्छा दिन: $count';
+  }
+
+  @override
+  String get insightsViewsPerDay => 'रोज़ पोस्ट व्यू';
+
+  @override
+  String get insightsTopPosts => 'आपकी सबसे अच्छी पोस्ट';
+
+  @override
+  String get insightsTopPostsEmpty =>
+      'इस समय में कोई पोस्ट नहीं। कुछ पोस्ट करें और देखें कैसा चलता है।';
+
+  @override
+  String insightsTopPostLine(int reached, int likes, int comments, int shares) {
+    return '$reached तक पहुँची · $likes लाइक · $comments कमेंट · $shares शेयर';
+  }
+
+  @override
+  String get insightsPhotoPost => 'फ़ोटो पोस्ट';
+
+  @override
+  String get insightsAudience => 'आपकी पोस्ट कौन देखता है';
+
+  @override
+  String get insightsAudienceEmpty =>
+      'जब एक शहर या लेवल के 5 या ज़्यादा लोग आपकी पोस्ट देखेंगे, तब दिखेगा।';
+
+  @override
+  String get insightsCities => 'शहर';
+
+  @override
+  String get insightsLevels => 'लेवल';
+
+  @override
+  String insightsPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोग',
+      one: '1 व्यक्ति',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsVisitors => 'प्रोफ़ाइल देखने वाले';
+
+  @override
+  String get insightsVisitorsEmpty => 'इस समय में किसी ने नहीं देखा।';
+
+  @override
+  String insightsPrivateVisitors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और लोगों ने बिना नाम दिखाए देखा',
+      one: '1 और व्यक्ति ने बिना नाम दिखाए देखा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insightsVisitorsHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count लोगों ने आपकी प्रोफ़ाइल देखी। कौन, यह देखने के लिए देखते समय अपना नाम दिखाएँ।',
+      one: '1 व्यक्ति ने आपकी प्रोफ़ाइल देखी। कौन, यह देखने के लिए देखते समय अपना नाम दिखाएँ।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsShowMyName => 'मेरा नाम दिखाएँ';
+
+  @override
+  String get postInsights => 'पोस्ट इनसाइट्स';
+
+  @override
+  String get insightsViews => 'व्यू';
+
+  @override
+  String get insightsLikes => 'लाइक';
+
+  @override
+  String get insightsComments => 'कमेंट';
+
+  @override
+  String get insightsShares => 'शेयर';
+
+  @override
+  String get insightsSaves => 'सेव';
+
+  @override
+  String insightsFromBoost(int views, int people) {
+    return 'आपके बूस्ट से: $views व्यू, $people लोग';
   }
 }

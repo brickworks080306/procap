@@ -5,7 +5,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient, supabaseEnv, uuidPattern } from "../../../../lib/supabase/server";
+import { publicFileUrl, signedInClient, uuidPattern } from "../../../../lib/supabase/server";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { removeMember, removeOffer, removeProject } from "../actions";
@@ -60,7 +60,7 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
   if (offerCounts.error) throw offerCounts.error;
   const countsByOffer = new Map((offerCounts.data as OfferCounts[]).map((counts) => [counts.offer_id, counts]));
   const logoUrl = company.data.logo_path
-    ? `${supabaseEnv().url}/storage/v1/object/public/company-logos/${company.data.logo_path}`
+    ? publicFileUrl("company-logos", company.data.logo_path)
     : undefined;
   return (
     <VStack gap={6}>
@@ -76,6 +76,7 @@ export default async function CompanyPage({ params }: PageProps<"/company/[compa
       <HStack gap={2} wrap="wrap">
         <Button href={`/company/${companyId}/recruit`} variant="primary" label={m.recruit} />
         <Button href={`/company/${companyId}/requests`} label={m.requestsSent} />
+        <Button href={`/company/${companyId}/ads`} label={m.ads} />
       </HStack>
 
       <VStack gap={3}>

@@ -56,6 +56,8 @@ class StoryEditorScreen extends StatefulWidget {
 class _StoryEditorScreenState extends State<StoryEditorScreen> {
   final _canvasKey = GlobalKey();
   final _strokes = <_Stroke>[];
+  // Ticks for each point drawn: only the strokes layer repaints, not the whole editor 60 times a second.
+  final _strokeMoved = ValueNotifier(0);
   final _texts = <StoryText>[];
   final _edits = <_Edit>[];
   Size? _photoSize;
@@ -71,6 +73,12 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
   void initState() {
     super.initState();
     _readPhotoSize();
+  }
+
+  @override
+  void dispose() {
+    _strokeMoved.dispose();
+    super.dispose();
   }
 
   Future<void> _readPhotoSize() async {
@@ -201,7 +209,7 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
                         fit: StackFit.expand,
                         children: [
                           Image.memory(widget.photo, fit: BoxFit.cover),
-                          CustomPaint(painter: _StrokesPainter(_strokes)),
+                          RepaintBoundary(child: CustomPaint(painter: _StrokesPainter(_strokes, _strokeMoved))),
                           for (final item in _texts)
                             PlacedStoryItem(
                               key: ObjectKey(item),
@@ -278,7 +286,10 @@ class _StoryEditorScreenState extends State<StoryEditorScreen> {
           _strokes.add(_Stroke(_colour, _markerSize, details.localPosition));
           _edits.add(_StrokeAdded());
         }),
-        onPanUpdate: (details) => setState(() => _strokes.last.points.add(details.localPosition)),
+        onPanUpdate: (details) {
+          _strokes.last.points.add(details.localPosition);
+          _strokeMoved.value++;
+        },
       );
 }
 
@@ -319,7 +330,7 @@ class _ToolButton extends StatelessWidget {
 }
 
 class _StrokesPainter extends CustomPainter {
-  _StrokesPainter(this.strokes);
+  _StrokesPainter(this.strokes, Listenable strokeMoved) : super(repaint: strokeMoved);
 
   final List<_Stroke> strokes;
 
@@ -344,7 +355,7 @@ class _StrokesPainter extends CustomPainter {
     }
   }
 
-  // The strokes list changes in place while drawing, so always repaint.
+  // The strokes list changes in place (a stroke added, one undone), so a rebuild always repaints.
   @override
   bool shouldRepaint(_StrokesPainter old) => true;
 }

@@ -33,6 +33,12 @@ class FakeProfileRepository implements ProfileRepository {
   @override
   Future<ProfileFigures> figures(String userId) async => figuresToReturn;
 
+  /// What the Private account switch last saved.
+  bool? privateAccountSaved;
+
+  @override
+  Future<void> setPrivateAccount(String userId, bool private) async => privateAccountSaved = private;
+
   NewProfile? createdProfile;
   Uint8List? uploadedPhoto;
 

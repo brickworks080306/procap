@@ -161,6 +161,19 @@ class LevelsRepository {
     return MyLevel.fromRow(rows.single as Map<String, dynamic>);
   }
 
+  /// Ranks are public, as on the city leaderboard; the points behind them are not.
+  /// [people]'s levels by id, 100 at a time; closed accounts are missing.
+  Future<Map<String, int>> peopleLevels(List<String> people) async {
+    final levels = <String, int>{};
+    for (var start = 0; start < people.length; start += 100) {
+      final rows = await _client.rpc<List<dynamic>>('people_levels', params: {'people': people.skip(start).take(100).toList()});
+      for (final row in rows.cast<Map<String, dynamic>>()) {
+        levels[row['person_id'] as String] = row['level'] as int;
+      }
+    }
+    return levels;
+  }
+
   /// The signed-in person's badges (the table shows nobody else's).
   Future<List<EarnedBadge>> badges() async {
     final rows = await _client.from('user_badges').select('badge_id, number, earned_at, seen_at').order('earned_at').order('badge_id');

@@ -1,5 +1,5 @@
--- Friends map rules from the security review: turning the consent off deletes the area itself; areas are kept only 7
--- days (and never without consent); suspended, deleted, not-yet-connected and stale people are not shown; a suspended
+-- Friends map rules from the security review: turning the consent off deletes the area itself; areas are kept (the map
+-- shows only the last 7 days) but never without consent; suspended, deleted, not-yet-connected and stale people are not shown; a suspended
 -- caller sees nobody.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -41,12 +41,12 @@ insert into public.consents (kind, granted, notice_version) values ('location', 
 select is((select count(*) from public.my_area()), 0::bigint, 'turning the consent off deletes the stored area');
 select is(public.export_my_data() -> 'location_area', 'null'::jsonb, '... and the export no longer holds it');
 
--- The hourly job forgets areas older than 7 days, and any area left without consent.
+-- The hourly job keeps old areas (nothing is deleted on a timer) and forgets any area left without consent.
 reset role;
 insert into public.location_areas (user_id, lat, lng) values ('a0000000-0000-0000-0000-000000000002', 26.91, 75.79);
 select private.forget_old_areas();
-select is((select count(*) from public.location_areas where user_id = 'a0000000-0000-0000-0000-000000000005'), 0::bigint,
-  'an area older than 7 days is deleted');
+select is((select count(*) from public.location_areas where user_id = 'a0000000-0000-0000-0000-000000000005'), 1::bigint,
+  'an area older than 7 days is kept');
 select is((select count(*) from public.location_areas where user_id = 'a0000000-0000-0000-0000-000000000002'), 0::bigint,
   'an area somehow stored without consent is deleted');
 select is((select count(*) from public.location_areas where user_id = 'a0000000-0000-0000-0000-000000000003'), 1::bigint,

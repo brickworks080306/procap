@@ -28,6 +28,9 @@ insert into public.posts (id, author_id, body, created_at) values
   ('10000000-0000-0000-0000-000000000004', 'd0000000-0000-0000-0000-000000000004', 'Followed post', now() - interval '2 hours'),
   ('10000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000003', 'Popular stranger post', now() - interval '3 hours');
 update public.posts set like_count = 10, comment_count = 2 where id = '10000000-0000-0000-0000-000000000005';
+-- The order checks run without exploration, which would otherwise lift a different few each day.
+create or replace function private.explore_pick(person uuid, item uuid, day date) returns boolean
+language sql immutable set search_path = '' as $$ select false $$;
 
 select is((select city from public.posts where id = '10000000-0000-0000-0000-000000000002'), 'jaipur',
   'a post carries its author''s city, set by the server');

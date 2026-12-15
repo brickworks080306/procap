@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
@@ -255,10 +256,13 @@ class _FramedPhoto extends StatelessWidget {
         clipper: ShapeBorderClipper(shape: byteFrame(byte.shape)),
         child: ColoredBox(
           color: theme.colorScheme.primaryContainer,
-          child: Image.network(
-            byte.photoUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stack) => Icon(Icons.broken_image_outlined, color: theme.colorScheme.onSurfaceVariant),
+          child: LayoutBuilder(
+            builder: (context, box) => Image.network(
+              byte.photoUrl,
+              fit: BoxFit.cover,
+              cacheWidth: coverDecodeWidth(context, box.biggest),
+              errorBuilder: (context, error, stack) => Icon(Icons.broken_image_outlined, color: theme.colorScheme.onSurfaceVariant),
+            ),
           ),
         ),
       ),
@@ -281,6 +285,7 @@ class _MyByteFullScreen extends StatelessWidget {
             child: Image.network(
               byte.photoUrl,
               fit: BoxFit.contain,
+              cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
               errorBuilder: (context, error, stack) => const Icon(Icons.broken_image_outlined, size: 48),
             ),
           ),

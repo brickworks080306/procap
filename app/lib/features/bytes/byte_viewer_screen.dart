@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/decode_width.dart';
 import '../../core/theme/app_theme.dart';
 import 'bytes_repository.dart';
 
@@ -50,6 +51,7 @@ class _ByteViewerScreenState extends State<ByteViewerScreen>
               Image.network(
                 widget.opened.photoUrl,
                 fit: BoxFit.contain,
+                cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
                 frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
                   // The time starts once the photo is on screen, not while it downloads.
                   if (frame != null && !_timer.isAnimating && _timer.value == 0) {
