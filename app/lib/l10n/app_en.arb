@@ -1054,5 +1054,12 @@
   "chooseAnotherVideo": "Choose another video",
   "videoLength": "{seconds} seconds",
   "@videoLength": {"placeholders": {"seconds": {"type": "int"}}},
-  "postingStory": "Adding to your story…"
+  "postingStory": "Adding to your story…",
+  "photoPost": "Photo post",
+  "photoPostHint": "From your gallery",
+  "camera": "Camera",
+  "cameraHint": "Take a photo now",
+  "videoTourHint": "Show a property, 60 sec",
+  "writePostHint": "Share news or a tip",
+  "dropByteCreateHint": "A photo that opens once, gone in 24 hours"
 }

@@ -26,14 +26,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('+ then Upload from gallery opens the composer with the chosen photos, ready to post', (tester) async {
+  testWidgets('+ then Photo post opens the composer with the chosen photos, ready to post', (tester) async {
     final feeds = FakeFeedRepository();
     picker.galleryCount = 3;
     await pumpProCapApp(tester, feeds: feeds);
 
     await tester.tap(find.byTooltip('Create'));
     await tester.pumpAndSettle();
-    await tapInSheet(tester, 'Upload from gallery');
+    await tapInSheet(tester, 'Photo post');
 
     expect(picker.lastSource, ImageSource.gallery, reason: 'straight to the gallery, no second question');
     expect(find.byTooltip('Remove photo'), findsNWidgets(3));
@@ -42,11 +42,11 @@ void main() {
     expect(feeds.createdPhotos.single, hasLength(3));
   });
 
-  testWidgets('+ then Take a photo opens the camera, then the composer', (tester) async {
+  testWidgets('+ then Camera opens the camera, then the composer', (tester) async {
     await pumpProCapApp(tester);
     await tester.tap(find.byTooltip('Create'));
     await tester.pumpAndSettle();
-    await tapInSheet(tester, 'Take a photo');
+    await tapInSheet(tester, 'Camera');
 
     expect(picker.lastSource, ImageSource.camera);
     expect(find.byTooltip('Remove photo'), findsOneWidget);
@@ -114,4 +114,23 @@ void main() {
     expect(bytes.dropped, hasLength(2));
     expect(find.bySemanticsLabel('Your bytes, 2 live'), findsOneWidget);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('the create menu meets touch-target, label and contrast guidelines in ${brightness.name} mode', (
+      tester,
+    ) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      final semantics = tester.ensureSemantics();
+      await pumpProCapApp(tester);
+      await tester.tap(find.byTooltip('Create'));
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Video tour. Show a property, 60 sec'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+  }
 }

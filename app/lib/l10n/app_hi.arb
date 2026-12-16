@@ -686,5 +686,12 @@
   "tourPosted": "टूर पोस्ट हो गया",
   "chooseAnotherVideo": "दूसरा वीडियो चुनें",
   "videoLength": "{seconds} सेकंड",
-  "postingStory": "आपकी स्टोरी में जुड़ रहा है…"
+  "postingStory": "आपकी स्टोरी में जुड़ रहा है…",
+  "photoPost": "फ़ोटो पोस्ट",
+  "photoPostHint": "आपकी गैलरी से",
+  "camera": "कैमरा",
+  "cameraHint": "अभी फ़ोटो खींचें",
+  "videoTourHint": "प्रॉपर्टी दिखाएं, 60 सेकंड",
+  "writePostHint": "कोई खबर या सलाह बताएं",
+  "dropByteCreateHint": "एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब"
 }

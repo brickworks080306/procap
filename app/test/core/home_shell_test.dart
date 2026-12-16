@@ -50,7 +50,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Create'));
     await tester.pumpAndSettle();
-    for (final option in ['Upload from gallery', 'Take a photo', 'Video tour', 'Write a post', 'Drop a byte']) {
+    for (final option in ['Photo post', 'Camera', 'Video tour', 'Write a post', 'Drop a byte']) {
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(option)), findsOneWidget);
     }
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Write a post')));

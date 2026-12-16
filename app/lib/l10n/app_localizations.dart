@@ -4180,6 +4180,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adding to your story…'**
   String get postingStory;
+
+  /// No description provided for @photoPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo post'**
+  String get photoPost;
+
+  /// No description provided for @photoPostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From your gallery'**
+  String get photoPostHint;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @cameraHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo now'**
+  String get cameraHint;
+
+  /// No description provided for @videoTourHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a property, 60 sec'**
+  String get videoTourHint;
+
+  /// No description provided for @writePostHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share news or a tip'**
+  String get writePostHint;
+
+  /// No description provided for @dropByteCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo that opens once, gone in 24 hours'**
+  String get dropByteCreateHint;
 }
 
 class _AppLocalizationsDelegate

@@ -2518,4 +2518,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get postingStory => 'Adding to your story…';
+
+  @override
+  String get photoPost => 'Photo post';
+
+  @override
+  String get photoPostHint => 'From your gallery';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get cameraHint => 'Take a photo now';
+
+  @override
+  String get videoTourHint => 'Show a property, 60 sec';
+
+  @override
+  String get writePostHint => 'Share news or a tip';
+
+  @override
+  String get dropByteCreateHint => 'A photo that opens once, gone in 24 hours';
 }

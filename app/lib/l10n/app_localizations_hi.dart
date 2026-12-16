@@ -2490,4 +2490,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get postingStory => 'आपकी स्टोरी में जुड़ रहा है…';
+
+  @override
+  String get photoPost => 'फ़ोटो पोस्ट';
+
+  @override
+  String get photoPostHint => 'आपकी गैलरी से';
+
+  @override
+  String get camera => 'कैमरा';
+
+  @override
+  String get cameraHint => 'अभी फ़ोटो खींचें';
+
+  @override
+  String get videoTourHint => 'प्रॉपर्टी दिखाएं, 60 सेकंड';
+
+  @override
+  String get writePostHint => 'कोई खबर या सलाह बताएं';
+
+  @override
+  String get dropByteCreateHint => 'एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब';
 }

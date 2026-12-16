@@ -60,7 +60,7 @@ void main() {
 
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
-    expect(find.text('Upload from gallery'), findsOneWidget);
+    expect(find.text('Photo post'), findsOneWidget);
 
     await tester.tap(find.text('Write a post'));
     await tester.pumpAndSettle();
