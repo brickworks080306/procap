@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/stories/story_shapes.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/stories/stories_repository.dart';
 import 'package:procap/features/stories/stories_row.dart';
 import 'package:procap/features/stories/story_editor_screen.dart';
+import 'package:procap/features/stories/story_video.dart';
 import 'package:procap/features/stories/story_viewer_screen.dart';
 import 'package:procap/l10n/app_localizations_en.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_image_picker.dart';
 import '../../support/fake_stories_repository.dart';
+import '../../support/fake_video_picker.dart';
 import '../../support/fake_levels_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -114,6 +117,54 @@ void main() {
     expect(stories.posted, hasLength(1));
     expect(find.text('Added to your story'), findsOneWidget);
     expect(card('Your story'), findsOneWidget, reason: 'your card now plays your story');
+  });
+
+  testWidgets('adding a video from the gallery posts it to your story as it is', (tester) async {
+    usePhoneScreen(tester);
+    final stories = FakeStoriesRepository();
+    final videos = FakeVideoPicker();
+    await pumpProCapApp(tester, stories: stories, videos: videos);
+    await openFeed(tester);
+
+    await tester.tap(card('Add to your story').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Video from gallery'));
+    await tester.pumpAndSettle();
+
+    expect(videos.asked, [ImageSource.gallery]);
+    expect(stories.postedVideos, [same(sampleVideo)]);
+    expect(stories.posted, isEmpty, reason: 'videos skip the photo editor');
+    expect(find.text('Added to your story'), findsOneWidget);
+  });
+
+  testWidgets('a video too long for a story says so and posts nothing', (tester) async {
+    usePhoneScreen(tester);
+    final stories = FakeStoriesRepository();
+    await pumpProCapApp(tester, stories: stories, videos: FakeVideoPicker(error: const VideoTooLongException()));
+    await openFeed(tester);
+
+    await tester.tap(card('Add to your story').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record a video'));
+    await tester.pumpAndSettle();
+
+    expect(stories.postedVideos, isEmpty);
+    expect(find.text('This video is longer than 60 seconds. Choose a shorter one.'), findsOneWidget);
+  });
+
+  testWidgets('a video story plays as a video, not a photo', (tester) async {
+    usePhoneScreen(tester);
+    final author = sampleStoryAuthor('asha', 'Asha');
+    final video = Story(id: 'asha-v', mediaUrl: 'https://example.test/asha.mp4', isVideo: true, createdAt: DateTime.now(), seen: false);
+    final stories = FakeStoriesRepository(row: [StoryAuthor(authorId: author.authorId, name: author.name, stories: [video])]);
+    await pumpProCapApp(tester, stories: stories);
+    await openFeed(tester);
+
+    await tester.tap(card("Asha's story"));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(StoryVideo), findsOneWidget, reason: 'played as a video, not loaded as a photo');
   });
 
   testWidgets('your own story shows who viewed it, latest first', (tester) async {

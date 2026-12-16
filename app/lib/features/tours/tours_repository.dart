@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/ignore_duplicate.dart';
 import '../../core/paged_list.dart';
+import '../../core/upload_once.dart';
+import '../../core/video_picker.dart';
 import '../feed/post.dart';
 
 /// How many tours the Tours tab loads at a time: a few videos ahead, without fetching links nobody swipes to.
@@ -40,8 +43,7 @@ class Tour {
 
 final toursRepositoryProvider = Provider<ToursRepository>((ref) => ToursRepository(Supabase.instance.client));
 
-/// Reads property tours. Who can see which tour, and in what order, is decided by the database; nobody adds one from
-/// the app yet.
+/// Posts and reads property tours. Who can see which tour, and in what order, is decided by the database.
 class ToursRepository {
   ToursRepository(this._client);
 
@@ -94,6 +96,32 @@ class ToursRepository {
           ),
     };
     return [for (final id in cursors.keys) ?tours[id]];
+  }
+
+  /// Uploads [video] (and its cover) into the person's folder, then saves the tour as [id]. Safe to call again with the
+  /// same [id] after a failure: what already went up is kept.
+  Future<void> post({
+    required String id,
+    required String userId,
+    required PickedVideo video,
+    String? caption,
+    String? locality,
+  }) async {
+    final bucket = _client.storage.from('tours');
+    final videoPath = '$userId/$id.mp4';
+    await uploadOnce(bucket, videoPath, video.bytes, 'video/mp4');
+    final poster = video.poster;
+    final posterPath = poster == null ? null : '$userId/$id.jpg';
+    if (poster != null && posterPath != null) await uploadOnce(bucket, posterPath, poster, 'image/jpeg');
+    await ignoreDuplicate(
+      _client.from('tours').insert({
+        'id': id,
+        'video_path': videoPath,
+        'poster_path': posterPath,
+        'caption': caption,
+        'locality': locality,
+      }),
+    );
   }
 }
 

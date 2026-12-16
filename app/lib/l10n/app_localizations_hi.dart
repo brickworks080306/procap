@@ -2436,4 +2436,58 @@ class AppLocalizationsHi extends AppLocalizations {
   String insightsFromBoost(int views, int people) {
     return 'आपके बूस्ट से: $views व्यू, $people लोग';
   }
+
+  @override
+  String get recordVideo => 'वीडियो रिकॉर्ड करें';
+
+  @override
+  String get chooseVideo => 'गैलरी से वीडियो';
+
+  @override
+  String get videoTooLong =>
+      'यह वीडियो 60 सेकंड से लंबा है। छोटा वीडियो चुनें।';
+
+  @override
+  String get videoTooBig => 'यह वीडियो बहुत बड़ा है। छोटा वीडियो रिकॉर्ड करें।';
+
+  @override
+  String get addTour => 'टूर जोड़ें';
+
+  @override
+  String get newTourTitle => 'नया टूर';
+
+  @override
+  String get videoTour => 'वीडियो टूर';
+
+  @override
+  String get tourPreparing => 'आपका वीडियो तैयार हो रहा है…';
+
+  @override
+  String get tourPlaceLabel => 'जगह';
+
+  @override
+  String get tourPlaceHint => 'जैसे, वैशाली नगर';
+
+  @override
+  String get tourCaptionLabel => 'इस प्रॉपर्टी के बारे में';
+
+  @override
+  String get postTour => 'टूर पोस्ट करें';
+
+  @override
+  String get postingTour => 'पोस्ट हो रहा है…';
+
+  @override
+  String get tourPosted => 'टूर पोस्ट हो गया';
+
+  @override
+  String get chooseAnotherVideo => 'दूसरा वीडियो चुनें';
+
+  @override
+  String videoLength(int seconds) {
+    return '$seconds सेकंड';
+  }
+
+  @override
+  String get postingStory => 'आपकी स्टोरी में जुड़ रहा है…';
 }

@@ -12,10 +12,11 @@ import '../../core/view_tracker.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../profile/profile_photo.dart';
+import 'add_tour_screen.dart';
 import 'tour_video.dart';
 import 'tours_repository.dart';
 
-/// The Tours tab: property videos, one per screen, swiped up for the next, like Instagram reels.
+/// The Tours tab: property videos, one per screen, swiped up for the next, like Instagram reels, and Add tour.
 class ToursScreen extends ConsumerWidget {
   const ToursScreen({super.key});
 
@@ -25,15 +26,32 @@ class ToursScreen extends ConsumerWidget {
     final tours = ref.watch(toursProvider);
     return Scaffold(
       appBar: const ProcapTopBar(),
-      body: switch (tours) {
-        AsyncValue(:final value?) when value.items.isEmpty => _Message(text: l10n.toursEmpty),
-        AsyncValue(:final value?) => _TourPages(list: value),
-        AsyncValue(:final error?) => _Message(
-          text: friendlyErrorMessage(error, l10n),
-          onRetry: () => ref.invalidate(toursProvider),
-        ),
-        _ => const ColoredBox(color: Colors.black, child: _TourSkeleton()),
-      },
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: switch (tours) {
+              AsyncValue(:final value?) when value.items.isEmpty => _Message(text: l10n.toursEmpty),
+              AsyncValue(:final value?) => _TourPages(list: value),
+              AsyncValue(:final error?) => _Message(
+                text: friendlyErrorMessage(error, l10n),
+                onRetry: () => ref.invalidate(toursProvider),
+              ),
+              _ => const ColoredBox(color: Colors.black, child: _TourSkeleton()),
+            },
+          ),
+          // Where Instagram puts the camera on Reels: the top right, always in reach.
+          Positioned(
+            top: Spacing.x3,
+            right: Spacing.x3,
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+              onPressed: () => addTour(context, ref),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.addTour),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

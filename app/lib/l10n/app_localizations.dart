@@ -4078,6 +4078,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From your boost: {views} views, {people} people'**
   String insightsFromBoost(int views, int people);
+
+  /// No description provided for @recordVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a video'**
+  String get recordVideo;
+
+  /// No description provided for @chooseVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video from gallery'**
+  String get chooseVideo;
+
+  /// No description provided for @videoTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is longer than 60 seconds. Choose a shorter one.'**
+  String get videoTooLong;
+
+  /// No description provided for @videoTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is too big. Record a shorter one.'**
+  String get videoTooBig;
+
+  /// No description provided for @addTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tour'**
+  String get addTour;
+
+  /// No description provided for @newTourTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New tour'**
+  String get newTourTitle;
+
+  /// No description provided for @videoTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Video tour'**
+  String get videoTour;
+
+  /// No description provided for @tourPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your video ready…'**
+  String get tourPreparing;
+
+  /// No description provided for @tourPlaceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get tourPlaceLabel;
+
+  /// No description provided for @tourPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Vaishali Nagar'**
+  String get tourPlaceHint;
+
+  /// No description provided for @tourCaptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'About this property'**
+  String get tourCaptionLabel;
+
+  /// No description provided for @postTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Post tour'**
+  String get postTour;
+
+  /// No description provided for @postingTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting…'**
+  String get postingTour;
+
+  /// No description provided for @tourPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tour posted'**
+  String get tourPosted;
+
+  /// No description provided for @chooseAnotherVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another video'**
+  String get chooseAnotherVideo;
+
+  /// No description provided for @videoLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String videoLength(int seconds);
+
+  /// No description provided for @postingStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding to your story…'**
+  String get postingStory;
 }
 
 class _AppLocalizationsDelegate

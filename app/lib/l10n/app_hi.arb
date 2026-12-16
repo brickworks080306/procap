@@ -669,5 +669,22 @@
   "insightsComments": "कमेंट",
   "insightsShares": "शेयर",
   "insightsSaves": "सेव",
-  "insightsFromBoost": "आपके बूस्ट से: {views} व्यू, {people} लोग"
+  "insightsFromBoost": "आपके बूस्ट से: {views} व्यू, {people} लोग",
+  "recordVideo": "वीडियो रिकॉर्ड करें",
+  "chooseVideo": "गैलरी से वीडियो",
+  "videoTooLong": "यह वीडियो 60 सेकंड से लंबा है। छोटा वीडियो चुनें।",
+  "videoTooBig": "यह वीडियो बहुत बड़ा है। छोटा वीडियो रिकॉर्ड करें।",
+  "addTour": "टूर जोड़ें",
+  "newTourTitle": "नया टूर",
+  "videoTour": "वीडियो टूर",
+  "tourPreparing": "आपका वीडियो तैयार हो रहा है…",
+  "tourPlaceLabel": "जगह",
+  "tourPlaceHint": "जैसे, वैशाली नगर",
+  "tourCaptionLabel": "इस प्रॉपर्टी के बारे में",
+  "postTour": "टूर पोस्ट करें",
+  "postingTour": "पोस्ट हो रहा है…",
+  "tourPosted": "टूर पोस्ट हो गया",
+  "chooseAnotherVideo": "दूसरा वीडियो चुनें",
+  "videoLength": "{seconds} सेकंड",
+  "postingStory": "आपकी स्टोरी में जुड़ रहा है…"
 }

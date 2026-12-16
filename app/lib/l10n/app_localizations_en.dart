@@ -2464,4 +2464,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String insightsFromBoost(int views, int people) {
     return 'From your boost: $views views, $people people';
   }
+
+  @override
+  String get recordVideo => 'Record a video';
+
+  @override
+  String get chooseVideo => 'Video from gallery';
+
+  @override
+  String get videoTooLong =>
+      'This video is longer than 60 seconds. Choose a shorter one.';
+
+  @override
+  String get videoTooBig => 'This video is too big. Record a shorter one.';
+
+  @override
+  String get addTour => 'Add tour';
+
+  @override
+  String get newTourTitle => 'New tour';
+
+  @override
+  String get videoTour => 'Video tour';
+
+  @override
+  String get tourPreparing => 'Getting your video ready…';
+
+  @override
+  String get tourPlaceLabel => 'Place';
+
+  @override
+  String get tourPlaceHint => 'For example, Vaishali Nagar';
+
+  @override
+  String get tourCaptionLabel => 'About this property';
+
+  @override
+  String get postTour => 'Post tour';
+
+  @override
+  String get postingTour => 'Posting…';
+
+  @override
+  String get tourPosted => 'Tour posted';
+
+  @override
+  String get chooseAnotherVideo => 'Choose another video';
+
+  @override
+  String videoLength(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String get postingStory => 'Adding to your story…';
 }

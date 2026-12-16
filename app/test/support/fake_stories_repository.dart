@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/stories/stories_repository.dart';
 
 /// Stories in memory, for tests. Posting adds a story to the test person's own card, as the server would.
@@ -8,6 +9,7 @@ class FakeStoriesRepository implements StoriesRepository {
 
   final List<StoryAuthor> row;
   final List<Uint8List> posted = [];
+  final List<PickedVideo> postedVideos = [];
   final List<String> seenIds = [];
 
   /// Who viewed each of the test person's stories, by story id, latest first.
@@ -37,7 +39,7 @@ class FakeStoriesRepository implements StoriesRepository {
   @override
   Future<void> post({required String userId, required Uint8List photo}) async {
     posted.add(photo);
-    final story = Story(id: 'mine-${posted.length}', photoUrl: 'https://example.test/story.jpg', createdAt: DateTime.now(), seen: true);
+    final story = Story(id: 'mine-${posted.length}', mediaUrl: 'https://example.test/story.jpg', createdAt: DateTime.now(), seen: true);
     final index = row.indexWhere((author) => author.authorId == userId);
     if (index == -1) {
       row.add(StoryAuthor(authorId: userId, name: 'Me', stories: [story]));
@@ -45,6 +47,9 @@ class FakeStoriesRepository implements StoriesRepository {
       row[index] = StoryAuthor(authorId: userId, name: row[index].name, stories: [...row[index].stories, story]);
     }
   }
+
+  @override
+  Future<void> postVideo({required String userId, required PickedVideo video}) async => postedVideos.add(video);
 
   @override
   Future<void> markSeen(String storyId) async => seenIds.add(storyId);
@@ -59,7 +64,7 @@ StoryAuthor sampleStoryAuthor(String id, String name, {List<int> minutesAgo = co
         for (final (index, minutes) in minutesAgo.indexed)
           Story(
             id: '$id-$index',
-            photoUrl: 'https://example.test/$id-$index.jpg',
+            mediaUrl: 'https://example.test/$id-$index.jpg',
             createdAt: DateTime.now().subtract(Duration(minutes: minutes)),
             seen: seen,
             viewCount: viewCount,

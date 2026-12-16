@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/tours/tours_repository.dart';
 
 /// Property tours in memory, for tests: pages of [toursPageSize], newest first as given; [failing] makes every fetch
@@ -14,6 +15,11 @@ class FakeToursRepository implements ToursRepository {
   final List<String?> pagesAsked = [];
   bool failing = false;
 
+  /// Tours posted, by id; [postFailures] makes that many posts fail first, as on a dropped connection.
+  final Map<String, ({PickedVideo video, String? caption, String? locality})> posted = {};
+  int postFailures = 0;
+  final List<String> postIds = [];
+
   /// While set and not completed, pages wait: the screen shows its loading state.
   Completer<void>? hold;
 
@@ -25,6 +31,22 @@ class FakeToursRepository implements ToursRepository {
     if (pages case final pages?) return pages[pagesAsked.length - 1];
     final start = after == null ? 0 : tours.indexWhere((tour) => tour.id == after.id) + 1;
     return tours.skip(start).take(toursPageSize).toList();
+  }
+
+  @override
+  Future<void> post({
+    required String id,
+    required String userId,
+    required PickedVideo video,
+    String? caption,
+    String? locality,
+  }) async {
+    postIds.add(id);
+    if (postFailures > 0) {
+      postFailures--;
+      throw Exception('offline');
+    }
+    posted[id] = (video: video, caption: caption, locality: locality);
   }
 }
 

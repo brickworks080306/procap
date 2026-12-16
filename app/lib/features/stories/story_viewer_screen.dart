@@ -8,9 +8,10 @@ import '../../l10n/app_localizations.dart';
 import '../levels/person_level.dart';
 import 'stories_repository.dart';
 import 'stories_row.dart';
+import 'story_video.dart';
 import 'story_viewers_sheet.dart';
 
-/// How long each story stays on screen before the next one.
+/// How long each photo story stays on screen before the next one. A video story stays as long as it plays.
 const storyShowTime = Duration(seconds: 5);
 
 /// Stories full screen and dark, like Instagram: a bar per story fills while it shows, then the next story plays and,
@@ -81,7 +82,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
       _author = author;
       _story = story;
     });
-    _timer.reset();
+    _timer
+      ..duration = storyShowTime
+      ..reset();
     _markSeen();
     _preloadNext();
   }
@@ -98,9 +101,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
       next = null;
     }
     // A failed preload is ignored: the story shows its own broken-photo icon when it comes up.
-    if (next == null) return;
+    if (next == null || next.isVideo) return;
     // The same size as the Image below decodes it at, so the preloaded copy is the one it finds.
-    final photo = ResizeImage(NetworkImage(next.photoUrl), width: decodeWidth(context, MediaQuery.sizeOf(context).width));
+    final photo = ResizeImage(NetworkImage(next.mediaUrl), width: decodeWidth(context, MediaQuery.sizeOf(context).width));
     unawaited(precacheImage(photo, context, onError: (_, _) {}));
   }
 
@@ -138,22 +141,33 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(
-                story.photoUrl,
-                key: ValueKey(story.id),
-                fit: BoxFit.contain,
-                cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
-                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                  // The time starts once the photo is on screen, not while it downloads.
-                  if (frame != null && !_timer.isAnimating && _timer.value == 0) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted && !_timer.isAnimating) unawaited(_timer.forward());
-                    });
-                  }
-                  return child;
-                },
-                errorBuilder: (context, error, stack) => const Center(child: Icon(Icons.broken_image_outlined, size: 48)),
-              ),
+              if (story.isVideo)
+                StoryVideo(
+                  key: ValueKey(story.id),
+                  url: story.mediaUrl,
+                  // The bar fills as the video plays; one that cannot play stays the usual time.
+                  onReady: (length) {
+                    if (length != null && length > Duration.zero) _timer.duration = length;
+                    unawaited(_timer.forward());
+                  },
+                )
+              else
+                Image.network(
+                  story.mediaUrl,
+                  key: ValueKey(story.id),
+                  fit: BoxFit.contain,
+                  cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
+                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                    // The time starts once the photo is on screen, not while it downloads.
+                    if (frame != null && !_timer.isAnimating && _timer.value == 0) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted && !_timer.isAnimating) unawaited(_timer.forward());
+                      });
+                    }
+                    return child;
+                  },
+                  errorBuilder: (context, error, stack) => const Center(child: Icon(Icons.broken_image_outlined, size: 48)),
+                ),
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.all(Spacing.x3),

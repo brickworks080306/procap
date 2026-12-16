@@ -2,7 +2,7 @@
 -- it leaves the row after 24 hours and its photo can no longer be fetched.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(19);
 
 -- Asha (1) posts; Ravi (2) follows her; Meena (3) does not.
 insert into auth.users (id, phone, aud, role)
@@ -28,6 +28,9 @@ select throws_ok($$insert into public.stories (id, media_path) values ('c0000000
 select throws_ok($$insert into public.stories (id, media_path, expires_at) values ('c0000000-0000-0000-0000-000000000003',
   'a0000000-0000-0000-0000-000000000001/c0000000-0000-0000-0000-000000000003.jpg', now() + interval '3 days')$$, '42501', null,
   'nobody makes a story last longer than 24 hours');
+select lives_ok($$insert into public.stories (id, media_path) values ('c0000000-0000-0000-0000-000000000004',
+  'a0000000-0000-0000-0000-000000000001/c0000000-0000-0000-0000-000000000004.mp4')$$, 'Asha posts a video story too');
+delete from public.stories where id = 'c0000000-0000-0000-0000-000000000004';
 select results_eq($$select author_name, seen from public.stories_row()$$, $$values ('Asha'::text, true)$$,
   'the author sees her own story, already seen');
 
@@ -63,5 +66,7 @@ select ok(not private.can_fetch_story_file('a0000000-0000-0000-0000-000000000001
   'and its photo can no longer be fetched');
 reset role;
 
+select is((select allowed_mime_types from storage.buckets where id = 'stories'), array['image/jpeg', 'video/mp4'],
+  'the stories bucket takes photos and videos, nothing else');
 select * from finish();
 rollback;

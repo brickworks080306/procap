@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/decode_width.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/video_picker.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../levels/level_path.dart';
@@ -83,27 +85,77 @@ class StoriesRow extends ConsumerWidget {
   }
 }
 
-/// Takes or picks a photo, lets the person draw and write on it, and adds it to their story. Says how it went in a snack bar.
+/// Takes or picks a photo, which the person can draw and write on, or records or picks a video, and adds it to their
+/// story. Says how it went in a snack bar.
 Future<void> addToStory(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
+  final choice = await _chooseStoryMedia(context);
+  if (choice == null || !context.mounted) return;
+  final userId = ref.read(authServiceProvider).currentUserId!;
   try {
-    final photo = await pickPhoto(context, maxDimension: 1600);
-    if (photo == null || !context.mounted) return;
-    // Marker and text go on in the editor; closing it adds nothing.
-    final edited = await Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push<Uint8List>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => StoryEditorScreen(photo: photo)));
-    if (edited == null) return;
-    await ref.read(storiesRepositoryProvider).post(userId: ref.read(authServiceProvider).currentUserId!, photo: edited);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.storyPosted)));
+    if (choice.isVideo) {
+      final video = await ref.read(videoPickerProvider).pick(choice.source);
+      if (video == null) return;
+      messenger.showSnackBar(SnackBar(content: Text(l10n.postingStory)));
+      await ref.read(storiesRepositoryProvider).postVideo(userId: userId, video: video);
+    } else {
+      final photo = await pickPhoto(context, maxDimension: 1600, source: choice.source);
+      if (photo == null || !context.mounted) return;
+      // Marker and text go on in the editor; closing it adds nothing.
+      final edited = await Navigator.of(
+        context,
+        rootNavigator: true,
+      ).push<Uint8List>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => StoryEditorScreen(photo: photo)));
+      if (edited == null) return;
+      await ref.read(storiesRepositoryProvider).post(userId: userId, photo: edited);
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.storyPosted)));
     ref.invalidate(storiesRowProvider);
   } on UnsupportedPhotoException {
     messenger.showSnackBar(SnackBar(content: Text(l10n.photoNotSupported)));
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(videoProblemMessage(error, l10n) ?? friendlyErrorMessage(error, l10n))));
   }
+}
+
+/// What a story can start from, as on Instagram: a photo or a video, from the camera or the gallery.
+enum _StoryMedia {
+  photoCamera(ImageSource.camera, isVideo: false),
+  photoGallery(ImageSource.gallery, isVideo: false),
+  videoCamera(ImageSource.camera, isVideo: true),
+  videoGallery(ImageSource.gallery, isVideo: true);
+
+  const _StoryMedia(this.source, {required this.isVideo});
+
+  final ImageSource source;
+  final bool isVideo;
+}
+
+Future<_StoryMedia?> _chooseStoryMedia(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<_StoryMedia>(
+    context: context,
+    showDragHandle: true,
+    builder: (context) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (choice, icon, label) in [
+            (_StoryMedia.photoCamera, Icons.photo_camera_outlined, l10n.takePhoto),
+            (_StoryMedia.photoGallery, Icons.photo_library_outlined, l10n.choosePhoto),
+            (_StoryMedia.videoCamera, Icons.videocam_outlined, l10n.recordVideo),
+            (_StoryMedia.videoGallery, Icons.video_library_outlined, l10n.chooseVideo),
+          ])
+            ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, choice)),
+        ],
+      ),
+    ),
+  );
 }
 
 /// How long ago a story was posted, short as the design: "45m", "2h".
@@ -265,7 +317,9 @@ class _StoryHouse extends ConsumerWidget {
         child: _Face(name: author.name, photoPath: author.photoPath, faded: author.allSeen),
       ),
       // An unwatched story is outlined in the person's level colour; a watched one fades, as on Instagram.
-      outline: author.allSeen ? colors.onTileMuted.withValues(alpha: 0.5) : (level == null ? procapIce : levelColors[level - 1]),
+      outline: author.allSeen
+          ? colors.onTileMuted.withValues(alpha: 0.5)
+          : (level == null ? procapIce : levelColors[level - 1]),
       faded: author.allSeen,
       name: author.name.split(' ').first,
       semanticLabel: AppLocalizations.of(context).storyOf(author.name),

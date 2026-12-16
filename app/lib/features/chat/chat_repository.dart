@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/photo_compress.dart';
 import '../../core/random_uuid.dart';
+import '../../core/upload_once.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
 import '../../core/time_cursor.dart';
@@ -148,7 +149,7 @@ class ChatRepository {
   /// Sending the same message again (a retry) is safe: the server keeps one copy and returns null for the repeat.
   Future<DateTime?> send(ChatMessage message) async {
     if (message.localMedia case final media? when message.mediaPath != null) {
-      await _upload(message.mediaPath!, media, message.kind == MessageKind.photo ? 'image/jpeg' : 'audio/mp4');
+      await uploadOnce(_client.storage.from('chat-media'), message.mediaPath!, media, message.kind == MessageKind.photo ? 'image/jpeg' : 'audio/mp4');
     }
     final rows = await _client.from('messages').insert({
       'id': message.id,
@@ -162,15 +163,6 @@ class ChatRepository {
       'post_id': message.postId,
     }).select('created_at');
     return rows.isEmpty ? null : DateTime.parse(rows.single['created_at'] as String);
-  }
-
-  /// Uploads a chat file. Uploading it again (a retry after the upload got through) is not an error.
-  Future<void> _upload(String path, Uint8List bytes, String contentType) async {
-    try {
-      await _client.storage.from('chat-media').uploadBinary(path, bytes, fileOptions: FileOptions(contentType: contentType));
-    } on StorageException catch (error) {
-      if (error.statusCode != '409') rethrow; // 409: already there.
-    }
   }
 
   /// A photo message ready to send: compressed like WhatsApp (shorter side 1280), its hidden details removed.

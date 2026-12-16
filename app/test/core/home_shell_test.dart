@@ -45,12 +45,12 @@ void main() {
     expect(find.text('Your story'), findsOneWidget, reason: 'back on the Feed');
   });
 
-  testWidgets('Create offers gallery, camera, a text post and a byte; Write a post opens the composer', (tester) async {
+  testWidgets('Create offers gallery, camera, a video tour, a text post and a byte; Write a post opens the composer', (tester) async {
     await pumpProCapApp(tester);
 
     await tester.tap(find.byTooltip('Create'));
     await tester.pumpAndSettle();
-    for (final option in ['Upload from gallery', 'Take a photo', 'Write a post', 'Drop a byte']) {
+    for (final option in ['Upload from gallery', 'Take a photo', 'Video tour', 'Write a post', 'Drop a byte']) {
       expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(option)), findsOneWidget);
     }
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Write a post')));

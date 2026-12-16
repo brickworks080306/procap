@@ -7,19 +7,21 @@ import '../../core/ignore_duplicate.dart';
 import '../../core/photo_compress.dart';
 import '../../core/random_uuid.dart';
 import '../../core/time_cursor.dart';
+import '../../core/video_picker.dart';
 
-/// One live story: its photo's short-lived link, when it was posted, whether the reader has seen it and, on the
-/// reader's own stories, how many people viewed it.
+/// One live story: its photo's or video's short-lived link, when it was posted, whether the reader has seen it and,
+/// on the reader's own stories, how many people viewed it.
 class Story {
-  const Story({required this.id, required this.photoUrl, required this.createdAt, required this.seen, this.viewCount = 0});
+  const Story({required this.id, required this.mediaUrl, this.isVideo = false, required this.createdAt, required this.seen, this.viewCount = 0});
 
   final String id;
-  final String photoUrl;
+  final String mediaUrl;
+  final bool isVideo;
   final DateTime createdAt;
   final bool seen;
   final int viewCount;
 
-  Story markedSeen() => Story(id: id, photoUrl: photoUrl, createdAt: createdAt, seen: true, viewCount: viewCount);
+  Story markedSeen() => Story(id: id, mediaUrl: mediaUrl, isVideo: isVideo, createdAt: createdAt, seen: true, viewCount: viewCount);
 }
 
 /// Someone who viewed one of the reader's stories, and when they first did.
@@ -66,13 +68,15 @@ class StoriesRepository {
     final urlByPath = {for (final link in links.whereType<SignedUrlSuccess>()) link.path: link.signedUrl};
     final byAuthor = <String, StoryAuthor>{};
     for (final row in rows) {
-      // A story whose photo never finished uploading has nothing to show.
-      final photoUrl = urlByPath[row['media_path']];
-      if (photoUrl == null) continue;
+      // A story whose photo or video never finished uploading has nothing to show.
+      final mediaPath = row['media_path'] as String;
+      final mediaUrl = urlByPath[mediaPath];
+      if (mediaUrl == null) continue;
       final authorId = row['author_id'] as String;
       final story = Story(
         id: row['story_id'] as String,
-        photoUrl: photoUrl,
+        mediaUrl: mediaUrl,
+        isVideo: mediaPath.endsWith('.mp4'),
         createdAt: DateTime.parse(row['created_at'] as String),
         seen: row['seen'] as bool,
         viewCount: row['view_count'] as int,
@@ -94,6 +98,14 @@ class StoriesRepository {
     final path = '$userId/$id.jpg';
     final compressed = await compressPhoto(photo, maxSide: 1280, quality: 75);
     await _client.storage.from('stories').uploadBinary(path, compressed.bytes, fileOptions: const FileOptions(contentType: 'image/jpeg'));
+    await _client.from('stories').insert({'id': id, 'media_path': path});
+  }
+
+  /// Uploads [video], already shrunk on the phone, into the person's folder, then saves the story.
+  Future<void> postVideo({required String userId, required PickedVideo video}) async {
+    final id = randomUuid();
+    final path = '$userId/$id.mp4';
+    await _client.storage.from('stories').uploadBinary(path, video.bytes, fileOptions: const FileOptions(contentType: 'video/mp4'));
     await _client.from('stories').insert({'id': id, 'media_path': path});
   }
 
