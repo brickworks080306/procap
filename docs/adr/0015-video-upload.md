@@ -21,6 +21,7 @@ and the links it reads; the tables keep a path per video.
   id: Try again finishes the same tour, reusing whatever already went up.
 - A story's media path ends in `.jpg` or `.mp4`; the app plays an `.mp4` as a video and fills the story's bar in step
   with it.
+- A tour also saves its video's length (`duration_ms`, 1 to 61 seconds), which the Tours ranking divides watch time by.
 - Authors may remove their own tours; nobody edits one. At most 10 tours a day per person.
 
 ## Why not

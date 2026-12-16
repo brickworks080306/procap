@@ -3,7 +3,7 @@
 -- removed tour's video and cover are queued for deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(20);
 
 insert into auth.users (id, phone, aud, role) values
   ('e4000000-0000-0000-0000-000000000001', '945000200001', 'authenticated', 'authenticated'),
@@ -23,12 +23,17 @@ set local request.jwt.claims = '{"sub": "e4000000-0000-0000-0000-000000000002", 
 select results_eq($$select id from public.tours where id::text like 'e41%'$$,
   $$values ('e4100000-0000-0000-0000-000000000001'::uuid)$$,
   'a signed-in person sees the tour by an active account, and not the deleted account''s');
-select lives_ok($$insert into public.tours (id, caption, video_path, poster_path) values ('e4100000-0000-0000-0000-000000000003',
+select lives_ok($$insert into public.tours (id, caption, video_path, poster_path, duration_ms) values ('e4100000-0000-0000-0000-000000000003',
   'Plot walk', 'e4000000-0000-0000-0000-000000000002/e4100000-0000-0000-0000-000000000003.mp4',
-  'e4000000-0000-0000-0000-000000000002/e4100000-0000-0000-0000-000000000003.jpg')$$,
+  'e4000000-0000-0000-0000-000000000002/e4100000-0000-0000-0000-000000000003.jpg', 42000)$$,
   'a person posts a tour from their own folder');
 select is((select author_id from public.tours where id = 'e4100000-0000-0000-0000-000000000003'),
   'e4000000-0000-0000-0000-000000000002'::uuid, 'as themselves');
+select is((select duration_ms from public.tours where id = 'e4100000-0000-0000-0000-000000000003'), 42000,
+  'with how long its video plays, for the ranking');
+select throws_ok($$insert into public.tours (id, video_path, duration_ms) values ('e4100000-0000-0000-0000-000000000007',
+  'e4000000-0000-0000-0000-000000000002/e4100000-0000-0000-0000-000000000007.mp4', 300000)$$,
+  '42501', null, 'nobody claims a length the app could not upload');
 select throws_ok($$insert into public.tours (id, author_id, video_path) values ('e4100000-0000-0000-0000-000000000004',
   'e4000000-0000-0000-0000-000000000001', 'e4000000-0000-0000-0000-000000000001/e4100000-0000-0000-0000-000000000004.mp4')$$,
   '42501', null, 'nobody posts a tour as someone else');

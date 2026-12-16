@@ -120,10 +120,15 @@ class ToursRepository {
         'poster_path': posterPath,
         'caption': caption,
         'locality': locality,
+        'duration_ms': tourDurationMs(video.length),
       }),
     );
   }
 }
+
+/// A tour's video length as the server stores it, for the ranking to tell watched from skipped: null when the phone
+/// could not measure it (under a second), since the server takes 1 to 61 seconds.
+int? tourDurationMs(Duration length) => length.inMilliseconds >= 1000 ? length.inMilliseconds : null;
 
 /// The Tours tab's videos, best first, a page at a time.
 final toursProvider = AsyncNotifierProvider.autoDispose<ToursController, PagedList<Tour>>(ToursController.new);
