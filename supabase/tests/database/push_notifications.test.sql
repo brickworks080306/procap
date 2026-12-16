@@ -3,7 +3,7 @@
 -- server takes pushes off the queue, with the person's language, tokens and the actor's name.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(23);
 
 -- 1 and 2 chat and like each other's posts, 3 has no app installed, 4 is deleted.
 insert into auth.users (id, phone, aud, role)
@@ -69,11 +69,18 @@ select public.register_push_token('token-one-cccccccccccccccc', 'android');
 reset role;
 select pg_temp.empty_queue();
 
--- Queueing
+-- Queueing. Calls to server functions are recorded instead of sent.
+create temporary table wakes (function_name text);
+create or replace function private.call_edge_function(function_name text) returns void language sql as $$
+  insert into wakes values (function_name)
+$$;
 insert into public.post_likes (post_id, user_id) values
-  ('a2000100-0000-0000-0000-000000000001', 'a2000000-0000-0000-0000-000000000002'),
   ('a2000100-0000-0000-0000-000000000003', 'a2000000-0000-0000-0000-000000000002');
+select is((select count(*)::integer from wakes), 0, 'a like for someone without the app wakes nobody');
+insert into public.post_likes (post_id, user_id) values
+  ('a2000100-0000-0000-0000-000000000001', 'a2000000-0000-0000-0000-000000000002');
 select is(pg_temp.queued(), '1:post_liked:-', 'a like queues a push for the author, only when they have the app');
+select is((select string_agg(function_name, ',') from wakes), 'send-push', 'and wakes send-push once');
 select pg_temp.empty_queue();
 
 insert into public.messages (conversation_id, sender_id, body) values

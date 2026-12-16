@@ -37,20 +37,26 @@ abstract interface class PushMessaging {
 class FirebasePushMessaging implements PushMessaging {
   bool _enabled = false;
 
-  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
+  // Firebase starts once, on first use, whichever method comes first: every call to it waits for this.
+  late final Future<FirebaseApp> _started = Firebase.initializeApp(
+    options: FirebaseOptions(
+      apiKey: _apiKey,
+      projectId: _projectId,
+      messagingSenderId: _senderId,
+      appId: kIsWeb ? _webAppId : _androidAppId,
+    ),
+  );
+
+  Future<FirebaseMessaging> get _messaging async {
+    await _started;
+    return FirebaseMessaging.instance;
+  }
 
   @override
   Future<String?> enable() async {
-    await Firebase.initializeApp(
-      options: FirebaseOptions(
-        apiKey: _apiKey,
-        projectId: _projectId,
-        messagingSenderId: _senderId,
-        appId: kIsWeb ? _webAppId : _androidAppId,
-      ),
-    );
-    if (!await _messaging.isSupported()) return null;
-    final permission = await _messaging.requestPermission();
+    final messaging = await _messaging;
+    if (!await messaging.isSupported()) return null;
+    final permission = await messaging.requestPermission();
     if (permission.authorizationStatus == AuthorizationStatus.denied) return null;
     _enabled = true;
     // The browser's push helper needs the same settings; it reads them from its address.
@@ -63,11 +69,11 @@ class FirebasePushMessaging implements PushMessaging {
     // Firebase's newer register() hands out an installation id that needs direct-send by id, which is off by default
     // on Android and not what send-push sends to; the classic token works on Android and the web alike.
     // ignore: deprecated_member_use
-    return _messaging.getToken(vapidKey: kIsWeb ? _vapidKey : null, serviceWorkerScriptPath: kIsWeb ? worker : null);
+    return messaging.getToken(vapidKey: kIsWeb ? _vapidKey : null, serviceWorkerScriptPath: kIsWeb ? worker : null);
   }
 
   @override
-  Future<String?> initialRoute() async => (await _messaging.getInitialMessage())?.data['route'] as String?;
+  Future<String?> initialRoute() async => (await (await _messaging).getInitialMessage())?.data['route'] as String?;
 
   @override
   Stream<String> get openedRoutes =>
@@ -77,7 +83,7 @@ class FirebasePushMessaging implements PushMessaging {
   Future<void> forget() async {
     // The classic token's pair to getToken() above.
     // ignore: deprecated_member_use
-    if (_enabled) await _messaging.deleteToken();
+    if (_enabled) await (await _messaging).deleteToken();
     _enabled = false;
   }
 }
@@ -123,7 +129,8 @@ final pushSetupProvider = FutureProvider<void>((ref) async {
     if (first != null) open(first);
     final token = await messaging.enable();
     if (token != null) await ref.read(pushTokensProvider).save(token);
-  } on Exception {
-    // Nothing for the person to do: the bell still shows everything.
+  } on Exception catch (error) {
+    // Nothing for the person to do: the bell still shows everything. The reason goes to the console for developers.
+    debugPrint('Push setup stopped: $error');
   }
 });
