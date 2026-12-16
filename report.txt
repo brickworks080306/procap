@@ -55,3 +55,4 @@ ProCap work report
 2026-12-15: Insights redesign deployed live (Vercel, Brick's account).
 2026-12-16: Push notifications built (app, database, send-push function); waiting for the Firebase project before going live.
 2026-12-16: Push notifications live (Firebase procap-675a2; send-push function; app deployed from Brick's Vercel).
+2026-12-16: Push fix live (Firebase started before first call; send-push woken only when queued).
