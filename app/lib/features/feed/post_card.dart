@@ -48,9 +48,10 @@ class PostCard extends StatelessWidget {
     final thought = post.photos.isEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.x4, 0, Spacing.x4, Spacing.x3),
-      child: Material(
-        color: colors.tile,
-        borderRadius: BorderRadius.circular(22),
+      child: DecoratedBox(
+        decoration: postCardDecoration(context),
+        child: Material(
+        type: MaterialType.transparency,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x4, Spacing.x2, Spacing.x3),
           child: Column(
@@ -95,6 +96,7 @@ class PostCard extends StatelessWidget {
               OwnPostButtons(post: post),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -533,6 +535,29 @@ class _PostActions extends ConsumerWidget {
 }
 
 /// A post's shape while the feed loads.
+/// The post card's look: lit a little brighter at the top-left, a thin light rim, and a soft shadow under it, so each
+/// post sits above the feed.
+BoxDecoration postCardDecoration(BuildContext context) {
+  final tile = ProcapColors.of(context).tile;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  return BoxDecoration(
+    borderRadius: BorderRadius.circular(22),
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color.alphaBlend(Colors.white.withValues(alpha: dark ? 0.07 : 0.35), tile), tile],
+    ),
+    border: Border.all(color: Colors.white.withValues(alpha: dark ? 0.08 : 0.6)),
+    boxShadow: [
+      BoxShadow(
+        color: (dark ? Colors.black : procapNavy).withValues(alpha: dark ? 0.35 : 0.16),
+        blurRadius: 20,
+        offset: const Offset(0, 8),
+      ),
+    ],
+  );
+}
+
 class PostCardSkeleton extends StatelessWidget {
   const PostCardSkeleton({super.key});
 
@@ -540,9 +565,8 @@ class PostCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(Spacing.x4, 0, Spacing.x4, Spacing.x3),
-    child: Material(
-      color: ProcapColors.of(context).tile,
-      borderRadius: BorderRadius.circular(22),
+    child: DecoratedBox(
+      decoration: postCardDecoration(context),
       child: const Padding(
         padding: EdgeInsets.fromLTRB(Spacing.x4, Spacing.x4, Spacing.x4, Spacing.x3),
         child: Skeleton(
