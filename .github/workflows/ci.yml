@@ -72,3 +72,14 @@ jobs:
       - run: supabase db start
       - run: supabase db lint
       - run: supabase test db
+
+  functions:
+    name: Server functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check supabase/functions/send-push/index.ts
+      - run: deno test supabase/functions/send-push

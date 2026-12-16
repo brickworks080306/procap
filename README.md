@@ -84,9 +84,17 @@ features and are limited in the browser.
 
 ```bash
 flutter build web --release --dart-define=DEMO_BUILD=true \
-  --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key>
+  --dart-define=SUPABASE_URL=<demo url> --dart-define=SUPABASE_PUBLISHABLE_KEY=<demo key> \
+  --dart-define-from-file=env/firebase.json
 npx vercel deploy build/web --prod
 ```
+
+**Push notifications** need the Firebase project's public settings at build time; without them the app runs with the
+bell only. They are in `app/env/firebase.json` (Firebase project `procap-675a2`, BrickBytes' Google account): add
+`--dart-define-from-file=env/firebase.json` next to the Supabase one. They come from Firebase console → Project
+settings: General (project number, app ids; the web API key is in the web app's Config snippet) and Cloud Messaging →
+Web Push certificates (the VAPID key). These are public identifiers, not secrets; the private service account key lives only in the `send-push` function's secrets (see
+`docs/production-settings.md`).
 
 **App icon**: every Android, iOS and web icon size is drawn by `app/tool/make_app_icon.swift` (macOS). After changing
 the design, run `swift tool/make_app_icon.swift` from `app/`.

@@ -1036,6 +1036,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपका RERA चेक मंज़ूर नहीं हुआ। वजह देखने और दोबारा भेजने के लिए टैप करें';
 
   @override
+  String get notifySettingChatMessages => 'चैट मैसेज';
+
+  @override
+  String get notifySettingMessagePreview => 'मैसेज का टेक्स्ट दिखाएं';
+
+  @override
+  String get notifySettingMessagePreviewHint =>
+      'बंद: लॉक स्क्रीन पर सिर्फ़ “नया मैसेज” दिखेगा';
+
+  @override
   String get notifySettingLikes => 'मेरी पोस्ट पर लाइक';
 
   @override

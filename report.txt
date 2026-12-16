@@ -53,3 +53,5 @@ ProCap work report
 2026-12-15: Sample insights data for the demo login (supabase/demo/demo_insights.sql), loaded live.
 2026-12-15: Sample boost visitors for the demo login; Insights redesigned with colours, a daily area chart, city ring and coloured bars.
 2026-12-15: Insights redesign deployed live (Vercel, Brick's account).
+2026-12-16: Push notifications built (app, database, send-push function); waiting for the Firebase project before going live.
+2026-12-16: Push notifications live (Firebase procap-675a2; send-push function; app deployed from Brick's Vercel).

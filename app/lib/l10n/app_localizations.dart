@@ -1853,6 +1853,24 @@ abstract class AppLocalizations {
   /// **'Your RERA check was not approved. Tap to see why and send again'**
   String get notifyVerificationRejected;
 
+  /// No description provided for @notifySettingChatMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages'**
+  String get notifySettingChatMessages;
+
+  /// No description provided for @notifySettingMessagePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message text'**
+  String get notifySettingMessagePreview;
+
+  /// No description provided for @notifySettingMessagePreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the lock screen says only “New message”'**
+  String get notifySettingMessagePreviewHint;
+
   /// No description provided for @notifySettingLikes.
   ///
   /// In en, this message translates to:

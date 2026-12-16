@@ -38,12 +38,13 @@ class NotificationsRepository {
     return {for (final row in rows) row['kind'] as String: row['enabled'] as bool};
   }
 
-  Future<void> setEnabled(NotificationKind kind, bool enabled) async {
+  /// [kindCode] is a [NotificationKind] code or one of the chat push switches ([ChatPushSwitch]).
+  Future<void> setEnabled(String kindCode, bool enabled) async {
     try {
-      await _client.from('notification_settings').insert({'kind': kind.code, 'enabled': enabled});
+      await _client.from('notification_settings').insert({'kind': kindCode, 'enabled': enabled});
     } on PostgrestException catch (error) {
       if (error.code != '23505') rethrow; // Set before: change it (only enabled may be updated).
-      await _client.from('notification_settings').update({'enabled': enabled}).eq('kind', kind.code);
+      await _client.from('notification_settings').update({'enabled': enabled}).eq('kind', kindCode);
     }
   }
 }

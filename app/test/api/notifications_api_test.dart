@@ -24,8 +24,8 @@ void main() {
     await notifications.markAllRead();
     expect(await notifications.unreadCount(), 0);
 
-    await notifications.setEnabled(NotificationKind.postLiked, false);
-    await notifications.setEnabled(NotificationKind.postLiked, true);
+    await notifications.setEnabled(NotificationKind.postLiked.code, false);
+    await notifications.setEnabled(NotificationKind.postLiked.code, true);
     expect(await notifications.settings(), {'post_liked': true});
   });
 }

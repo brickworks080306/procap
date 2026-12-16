@@ -1040,6 +1040,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your RERA check was not approved. Tap to see why and send again';
 
   @override
+  String get notifySettingChatMessages => 'Chat messages';
+
+  @override
+  String get notifySettingMessagePreview => 'Show message text';
+
+  @override
+  String get notifySettingMessagePreviewHint =>
+      'Off: the lock screen says only “New message”';
+
+  @override
   String get notifySettingLikes => 'Likes on my posts';
 
   @override

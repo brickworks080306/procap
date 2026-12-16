@@ -35,7 +35,7 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<Map<String, bool>> settings() async => {...savedSettings};
 
   @override
-  Future<void> setEnabled(NotificationKind kind, bool enabled) async => savedSettings[kind.code] = enabled;
+  Future<void> setEnabled(String kindCode, bool enabled) async => savedSettings[kindCode] = enabled;
 }
 
 AppNotification sampleNotification(int id, String kind, {String actorName = 'Ravi Meena', String? subjectId, int minutesAgo = 0}) =>

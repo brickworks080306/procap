@@ -38,6 +38,22 @@ enum NotificationKind {
       };
 }
 
+/// Switches for chat pushes; [code] is the notification_settings kind the server checks before pushing a message.
+enum ChatPushSwitch {
+  chatMessages('chat_message', Icons.chat_bubble_outline),
+  messagePreview('message_preview', Icons.visibility_outlined);
+
+  const ChatPushSwitch(this.code, this.icon);
+
+  final String code;
+  final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        ChatPushSwitch.chatMessages => l10n.notifySettingChatMessages,
+        ChatPushSwitch.messagePreview => l10n.notifySettingMessagePreview,
+      };
+}
+
 /// One notification in the list.
 class AppNotification {
   const AppNotification({

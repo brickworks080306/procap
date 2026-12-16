@@ -28,6 +28,8 @@
 | Edge Function `archive-events` | `supabase functions deploy archive-events` | Moves months of events over 90 days old to the private `event-archive` bucket, then drops them (needs the two vault secrets above) |
 | Edge Function `embed-content` | `supabase functions deploy embed-content` | Turns new posts' and tours' text into vectors for the similar-content ranking, up to 500 texts a minute (needs the two vault secrets above and `OPENAI_API_KEY`) |
 | Function secret `OPENAI_API_KEY` | `supabase secrets set OPENAI_API_KEY=…` with a key from a paid OpenAI account (Settings → API keys); never in the app or the web | Without it no post gets a vector and the similar-content experiment's vectors arm ranks like the control. Name OpenAI as a processor in the privacy notice (ADR 0008) |
+| Edge Function `send-push` | `supabase functions deploy send-push` | Sends queued pushes through Firebase Cloud Messaging (needs the two vault secrets above and `FIREBASE_SERVICE_ACCOUNT`) |
+| Function secrets `FIREBASE_SERVICE_ACCOUNT` and `PUSH_APP_URL` | `supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat service-account.json)"` with the key from Firebase console → Project settings → Service accounts → Generate new private key (delete the file afterwards; never in the app or the web); `PUSH_APP_URL` is the web app's address, for taps in the browser | Without the key no push is sent and the app works with the bell only (ADR 0014) |
 | Database tests on the live project | `supabase test db --linked` after each `db push` | Access rules proven on the real database too |
 
 ## Web (Vercel)
@@ -44,3 +46,4 @@
 |---|---|
 | Name OpenFreeMap (map tiles for the friends map) in the privacy notice's list of processors, or self-host the tiles | Opening the friends map loads tiles around connections' areas from `tiles.openfreemap.org`, which sees the viewer's IP address and the region shown |
 | Say that connections can see when a person last opened the app (the friends map shows "seen 2 hours ago") | The area is refreshed on each app open |
+| Name Google (Firebase Cloud Messaging) in the privacy notice's list of processors, and say that chat pushes show the sender and the start of the message unless "Show message text" is off | Push text, including chat previews, passes through Google's servers to reach the phone (ADR 0014) |

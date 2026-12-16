@@ -3,13 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/friends_map/friends_map_repository.dart';
+import '../features/notifications/push_notifications.dart';
 import '../l10n/app_localizations.dart';
 import '../features/feed/create_sheet.dart';
 import 'app_tab.dart';
 import 'theme/app_theme.dart';
 
 /// The frame around every tab: the tab's screen plus the floating bottom menu. Shown once setup is done, so it is
-/// also where app-open work starts (sharing the friends map area).
+/// also where app-open work starts (sharing the friends map area, turning on push notifications).
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -18,6 +19,7 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(areaReportProvider);
+    ref.watch(pushSetupProvider);
     return Scaffold(
       // Screens scroll under the floating menu.
       extendBody: true,

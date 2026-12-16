@@ -32,6 +32,7 @@ import 'package:procap/features/nearby/nearby_repository.dart';
 import 'package:procap/features/network/connections_repository.dart';
 import 'package:procap/features/network/team_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
+import 'package:procap/features/notifications/push_notifications.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 import 'package:procap/features/questions/questions_repository.dart';
 import 'package:procap/features/tours/tour_video.dart';
@@ -41,6 +42,7 @@ import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'fake_push_messaging.dart';
 import 'fake_demographics_repository.dart';
 import 'fake_auth_service.dart';
 import 'fake_boosts_repository.dart';
@@ -172,6 +174,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeTeamRepository? team,
   FakeBoostsRepository? boosts,
   FakeInsightsRepository? insights,
+  FakePushMessaging? push,
 }) async {
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -198,6 +201,8 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
         connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
+        pushMessagingProvider.overrideWithValue(push),
+        if (push != null) pushTokensProvider.overrideWithValue(FakePushTokens(push)),
         voiceRecorderProvider.overrideWithValue(voiceRecorder ?? FakeVoiceRecorder()),
         groupsRepositoryProvider.overrideWithValue(groups ?? FakeGroupsRepository()),
         gamesRepositoryProvider.overrideWithValue(games ?? FakeGamesRepository()),
