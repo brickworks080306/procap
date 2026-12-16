@@ -68,3 +68,4 @@ ProCap work report
 2026-12-16: Video, photo and byte frame sheets restyled to match the + menu.
 2026-12-16: Post card depth and new choice sheets deployed live (Vercel, Brick's account).
 2026-12-16: Byte frames named (Bubble, Star, Arch, Ticket, Burst) for people and screen readers.
+2026-12-16: Byte frame names deployed live (Vercel, Brick's account).
