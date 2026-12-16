@@ -694,5 +694,11 @@
   "videoTourHint": "प्रॉपर्टी दिखाएं, 60 सेकंड",
   "writePostHint": "कोई खबर या सलाह बताएं",
   "dropByteCreateHint": "एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब",
-  "followRequestsFrom": "{name} और {others} अन्य"
+  "followRequestsFrom": "{name} और {others} अन्य",
+  "addVideoTitle": "वीडियो जोड़ें",
+  "addPhotoTitle": "फ़ोटो जोड़ें",
+  "recordVideoHint": "60 सेकंड तक",
+  "chooseVideoHint": "फ़ोन में रखा वीडियो",
+  "takePhotoHint": "अभी कैमरा इस्तेमाल करें",
+  "byteShapeHint": "अपने बाइट के लिए फ़्रेम चुनें"
 }

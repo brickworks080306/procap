@@ -2544,4 +2544,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String followRequestsFrom(String name, String others) {
     return '$name and $others others';
   }
+
+  @override
+  String get addVideoTitle => 'Add a video';
+
+  @override
+  String get addPhotoTitle => 'Add a photo';
+
+  @override
+  String get recordVideoHint => 'Up to 60 seconds';
+
+  @override
+  String get chooseVideoHint => 'A video saved on your phone';
+
+  @override
+  String get takePhotoHint => 'Use your camera now';
+
+  @override
+  String get byteShapeHint => 'Pick a frame for your byte';
 }

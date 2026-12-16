@@ -1066,5 +1066,11 @@
   "@followRequestsFrom": {
     "description": "Follow requests row: the first person and how many more are waiting.",
     "placeholders": {"name": {"type": "String"}, "others": {"type": "String"}}
-  }
+  },
+  "addVideoTitle": "Add a video",
+  "addPhotoTitle": "Add a photo",
+  "recordVideoHint": "Up to 60 seconds",
+  "chooseVideoHint": "A video saved on your phone",
+  "takePhotoHint": "Use your camera now",
+  "byteShapeHint": "Pick a frame for your byte"
 }

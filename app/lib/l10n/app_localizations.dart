@@ -4228,6 +4228,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} and {others} others'**
   String followRequestsFrom(String name, String others);
+
+  /// No description provided for @addVideoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a video'**
+  String get addVideoTitle;
+
+  /// No description provided for @addPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get addPhotoTitle;
+
+  /// No description provided for @recordVideoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 60 seconds'**
+  String get recordVideoHint;
+
+  /// No description provided for @chooseVideoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A video saved on your phone'**
+  String get chooseVideoHint;
+
+  /// No description provided for @takePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your camera now'**
+  String get takePhotoHint;
+
+  /// No description provided for @byteShapeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a frame for your byte'**
+  String get byteShapeHint;
 }
 
 class _AppLocalizationsDelegate

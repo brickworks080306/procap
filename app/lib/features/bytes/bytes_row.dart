@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/choice_tiles.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../profile/profile_photo.dart';
@@ -421,11 +422,12 @@ class _ShapePicker extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ChoiceSheetTitle(AppLocalizations.of(context).dropByte),
             Text(
-              AppLocalizations.of(context).dropByte,
-              style: theme.textTheme.titleMedium,
+              AppLocalizations.of(context).byteShapeHint,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
-            const SizedBox(height: Spacing.x4),
+            const SizedBox(height: Spacing.x6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -439,8 +441,18 @@ class _ShapePicker extends StatelessWidget {
                       decoration: ShapeDecoration(
                         shape: byteFrame(shape),
                         gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                           colors: [procapIce, Color(0xFF4070D8)],
                         ),
+                        // Lifted off the sheet, like the tiles in the + menu.
+                        shadows: [
+                          BoxShadow(
+                            color: const Color(0xFF4070D8).withValues(alpha: 0.45),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                       ),
                     ),
                   ),

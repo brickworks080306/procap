@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../l10n/app_localizations.dart';
+import 'theme/app_theme.dart';
+import 'widgets/choice_tiles.dart';
 
 /// Lets the person take or choose a photo, resized to at most [maxDimension] pixels on its longer side.
 /// With a [source], goes straight there instead of asking camera or gallery.
@@ -46,26 +48,13 @@ Future<List<Uint8List>> pickPhotos(
 /// Camera or gallery, as a bottom sheet. Null if the person closes it.
 Future<ImageSource?> _choosePhotoSource(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<ImageSource>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.photo_camera_outlined),
-            title: Text(l10n.takePhoto),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo_library_outlined),
-            title: Text(l10n.choosePhoto),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
-          ),
-        ],
-      ),
-    ),
+  return showChoiceSheet<ImageSource>(
+    context,
+    title: l10n.addPhotoTitle,
+    choices: [
+      Choice(ImageSource.camera, Icons.photo_camera_outlined, procapCoral, l10n.takePhoto, l10n.takePhotoHint),
+      Choice(ImageSource.gallery, Icons.photo_library_outlined, procapMint, l10n.choosePhoto, l10n.photoPostHint),
+    ],
   );
 }
 

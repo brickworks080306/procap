@@ -22,7 +22,13 @@ void main() {
   }
 
   Future<void> pickFirstFrame(WidgetTester tester) async {
-    await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.byType(InkWell)).first);
+    // The frames are the shaped buttons other than the sheet's close button.
+    final shaped = find.byWidgetPredicate((widget) => widget is InkWell && widget.customBorder != null);
+    final closeButton = find.descendant(of: find.byType(IconButton), matching: shaped).evaluate().toSet();
+    final firstFrame = find.descendant(of: find.byType(BottomSheet), matching: shaped).evaluate().firstWhere(
+          (element) => !closeButton.contains(element),
+        );
+    await tester.tap(find.byElementPredicate((element) => element == firstFrame));
     await tester.pumpAndSettle();
   }
 

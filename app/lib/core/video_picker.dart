@@ -6,6 +6,8 @@ import 'package:video_compress/video_compress.dart';
 import 'package:video_player/video_player.dart';
 
 import '../l10n/app_localizations.dart';
+import 'theme/app_theme.dart';
+import 'widgets/choice_tiles.dart';
 
 /// The longest video a tour or story may be. The camera stops recording here; a longer one from the gallery is
 /// refused.
@@ -86,26 +88,13 @@ class VideoPicker {
 /// Record or choose, as a bottom sheet. Null if the person closes it.
 Future<ImageSource?> chooseVideoSource(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<ImageSource>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.videocam_outlined),
-            title: Text(l10n.recordVideo),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(Icons.video_library_outlined),
-            title: Text(l10n.chooseVideo),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
-          ),
-        ],
-      ),
-    ),
+  return showChoiceSheet<ImageSource>(
+    context,
+    title: l10n.addVideoTitle,
+    choices: [
+      Choice(ImageSource.camera, Icons.videocam_outlined, procapCoral, l10n.recordVideo, l10n.recordVideoHint),
+      Choice(ImageSource.gallery, Icons.video_library_outlined, procapViolet, l10n.chooseVideo, l10n.chooseVideoHint),
+    ],
   );
 }
 

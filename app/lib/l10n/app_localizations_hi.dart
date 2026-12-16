@@ -2516,4 +2516,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String followRequestsFrom(String name, String others) {
     return '$name और $others अन्य';
   }
+
+  @override
+  String get addVideoTitle => 'वीडियो जोड़ें';
+
+  @override
+  String get addPhotoTitle => 'फ़ोटो जोड़ें';
+
+  @override
+  String get recordVideoHint => '60 सेकंड तक';
+
+  @override
+  String get chooseVideoHint => 'फ़ोन में रखा वीडियो';
+
+  @override
+  String get takePhotoHint => 'अभी कैमरा इस्तेमाल करें';
+
+  @override
+  String get byteShapeHint => 'अपने बाइट के लिए फ़्रेम चुनें';
 }
