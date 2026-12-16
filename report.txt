@@ -63,3 +63,4 @@ ProCap work report
 2026-12-16: New colourful create menu (tiles with hints) built in the app.
 2026-12-16: New create menu deployed live (Vercel, Brick's account).
 2026-12-16: Notifications show 8 + Show more, last 30 days, Follow requests card; depth and shine on create tiles.
+2026-12-16: Notifications changes and create-menu depth deployed live (Vercel, Brick's account).
