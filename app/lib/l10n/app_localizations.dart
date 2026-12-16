@@ -4264,6 +4264,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a frame for your byte'**
   String get byteShapeHint;
+
+  /// No description provided for @byteShapeBlob.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get byteShapeBlob;
+
+  /// No description provided for @byteShapeStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get byteShapeStar;
+
+  /// No description provided for @byteShapeArch.
+  ///
+  /// In en, this message translates to:
+  /// **'Arch'**
+  String get byteShapeArch;
+
+  /// No description provided for @byteShapeTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket'**
+  String get byteShapeTicket;
+
+  /// No description provided for @byteShapeBurst.
+  ///
+  /// In en, this message translates to:
+  /// **'Burst'**
+  String get byteShapeBurst;
 }
 
 class _AppLocalizationsDelegate

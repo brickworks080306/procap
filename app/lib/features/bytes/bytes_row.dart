@@ -406,10 +406,20 @@ class _Squiggle extends CustomPainter {
 }
 
 /// The five frames, to choose one for the byte.
+/// A byte frame's name, shown under it in the frame picker and read out by screen readers.
+String byteShapeName(ByteShape shape, AppLocalizations l10n) => switch (shape) {
+  ByteShape.blob => l10n.byteShapeBlob,
+  ByteShape.star => l10n.byteShapeStar,
+  ByteShape.arch => l10n.byteShapeArch,
+  ByteShape.ticket => l10n.byteShapeTicket,
+  ByteShape.burst => l10n.byteShapeBurst,
+};
+
 class _ShapePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -432,29 +442,49 @@ class _ShapePicker extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 for (final shape in ByteShape.values)
-                  InkWell(
-                    customBorder: byteFrame(shape),
-                    onTap: () => Navigator.pop(context, shape),
-                    child: Ink(
-                      width: 56,
-                      height: 56,
-                      decoration: ShapeDecoration(
-                        shape: byteFrame(shape),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [procapIce, Color(0xFF4070D8)],
+                  // Equal shares of the row, so five frames and their names fit on a small phone.
+                  Expanded(
+                    child: Semantics(
+                    button: true,
+                    label: byteShapeName(shape, l10n),
+                    excludeSemantics: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(Radii.container),
+                      onTap: () => Navigator.pop(context, shape),
+                      child: Padding(
+                        padding: const EdgeInsets.all(Spacing.x1),
+                        child: Column(
+                          children: [
+                            Ink(
+                              width: 56,
+                              height: 56,
+                              decoration: ShapeDecoration(
+                                shape: byteFrame(shape),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [procapIce, Color(0xFF4070D8)],
+                                ),
+                                // Lifted off the sheet, like the tiles in the + menu.
+                                shadows: [
+                                  BoxShadow(
+                                    color: const Color(0xFF4070D8).withValues(alpha: 0.45),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.x2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(byteShapeName(shape, l10n), style: theme.textTheme.labelMedium),
+                            ),
+                          ],
                         ),
-                        // Lifted off the sheet, like the tiles in the + menu.
-                        shadows: [
-                          BoxShadow(
-                            color: const Color(0xFF4070D8).withValues(alpha: 0.45),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
                       ),
                     ),
+                  ),
                   ),
               ],
             ),

@@ -22,13 +22,7 @@ void main() {
   }
 
   Future<void> pickFirstFrame(WidgetTester tester) async {
-    // The frames are the shaped buttons other than the sheet's close button.
-    final shaped = find.byWidgetPredicate((widget) => widget is InkWell && widget.customBorder != null);
-    final closeButton = find.descendant(of: find.byType(IconButton), matching: shaped).evaluate().toSet();
-    final firstFrame = find.descendant(of: find.byType(BottomSheet), matching: shaped).evaluate().firstWhere(
-          (element) => !closeButton.contains(element),
-        );
-    await tester.tap(find.byElementPredicate((element) => element == firstFrame));
+    await tester.tap(find.bySemanticsLabel('Bubble'));
     await tester.pumpAndSettle();
   }
 
@@ -139,4 +133,22 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('each byte frame shows its name, and the frame picker meets the guidelines', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpProCapApp(tester, bytes: FakeBytesRepository());
+    await tester.tap(find.byTooltip('Create'));
+    await tester.pumpAndSettle();
+    await tapInSheet(tester, 'Drop a byte');
+    await tapInSheet(tester, 'Upload from gallery');
+
+    for (final name in ['Bubble', 'Star', 'Arch', 'Ticket', 'Burst']) {
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(name)), findsOneWidget);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+    }
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    semantics.dispose();
+  });
 }

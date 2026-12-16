@@ -2534,4 +2534,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get byteShapeHint => 'अपने बाइट के लिए फ़्रेम चुनें';
+
+  @override
+  String get byteShapeBlob => 'बुलबुला';
+
+  @override
+  String get byteShapeStar => 'तारा';
+
+  @override
+  String get byteShapeArch => 'मेहराब';
+
+  @override
+  String get byteShapeTicket => 'टिकट';
+
+  @override
+  String get byteShapeBurst => 'धमाका';
 }

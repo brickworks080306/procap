@@ -1072,5 +1072,10 @@
   "recordVideoHint": "Up to 60 seconds",
   "chooseVideoHint": "A video saved on your phone",
   "takePhotoHint": "Use your camera now",
-  "byteShapeHint": "Pick a frame for your byte"
+  "byteShapeHint": "Pick a frame for your byte",
+  "byteShapeBlob": "Bubble",
+  "byteShapeStar": "Star",
+  "byteShapeArch": "Arch",
+  "byteShapeTicket": "Ticket",
+  "byteShapeBurst": "Burst"
 }

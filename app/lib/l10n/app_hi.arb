@@ -700,5 +700,10 @@
   "recordVideoHint": "60 सेकंड तक",
   "chooseVideoHint": "फ़ोन में रखा वीडियो",
   "takePhotoHint": "अभी कैमरा इस्तेमाल करें",
-  "byteShapeHint": "अपने बाइट के लिए फ़्रेम चुनें"
+  "byteShapeHint": "अपने बाइट के लिए फ़्रेम चुनें",
+  "byteShapeBlob": "बुलबुला",
+  "byteShapeStar": "तारा",
+  "byteShapeArch": "मेहराब",
+  "byteShapeTicket": "टिकट",
+  "byteShapeBurst": "धमाका"
 }

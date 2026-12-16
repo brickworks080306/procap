@@ -2562,4 +2562,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byteShapeHint => 'Pick a frame for your byte';
+
+  @override
+  String get byteShapeBlob => 'Bubble';
+
+  @override
+  String get byteShapeStar => 'Star';
+
+  @override
+  String get byteShapeArch => 'Arch';
+
+  @override
+  String get byteShapeTicket => 'Ticket';
+
+  @override
+  String get byteShapeBurst => 'Burst';
 }
