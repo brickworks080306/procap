@@ -1061,5 +1061,10 @@
   "cameraHint": "Take a photo now",
   "videoTourHint": "Show a property, 60 sec",
   "writePostHint": "Share news or a tip",
-  "dropByteCreateHint": "A photo that opens once, gone in 24 hours"
+  "dropByteCreateHint": "A photo that opens once, gone in 24 hours",
+  "followRequestsFrom": "{name} and {others} others",
+  "@followRequestsFrom": {
+    "description": "Follow requests row: the first person and how many more are waiting.",
+    "placeholders": {"name": {"type": "String"}, "others": {"type": "String"}}
+  }
 }

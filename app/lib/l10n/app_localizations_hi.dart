@@ -2511,4 +2511,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dropByteCreateHint => 'एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब';
+
+  @override
+  String followRequestsFrom(String name, String others) {
+    return '$name और $others अन्य';
+  }
 }

@@ -10,12 +10,18 @@ class FakeNotificationsRepository implements NotificationsRepository {
 
   @override
   Future<List<AppNotification>> fetchPage({AppNotification? after}) async {
-    final start = after == null ? 0 : notifications.indexOf(after) + 1;
-    return notifications.skip(start).take(notificationsPageSize).toList();
+    final shown = _shown;
+    final start = after == null ? 0 : shown.indexWhere((notification) => notification.id == after.id) + 1;
+    return shown.skip(start).take(notificationsPageSize).toList();
   }
 
   @override
-  Future<int> unreadCount() async => notifications.where((notification) => notification.readAt == null).length;
+  Future<int> unreadCount() async => _shown.where((notification) => notification.readAt == null).length;
+
+  List<AppNotification> get _shown {
+    final since = notificationsSince(DateTime.now());
+    return [for (final notification in notifications) if (!notification.createdAt.isBefore(since)) notification];
+  }
 
   @override
   Future<void> markAllRead() async => notifications = [

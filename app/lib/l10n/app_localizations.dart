@@ -4222,6 +4222,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A photo that opens once, gone in 24 hours'**
   String get dropByteCreateHint;
+
+  /// Follow requests row: the first person and how many more are waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and {others} others'**
+  String followRequestsFrom(String name, String others);
 }
 
 class _AppLocalizationsDelegate

@@ -54,17 +54,21 @@ class _CreateMenu extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     Widget tile(_Create choice, IconData icon, Color colour, String label, String hint, {bool wide = false}) =>
         _CreateTile(
-      wide: wide,
-      icon: icon,
-      colour: colour,
-      label: label,
-      hint: hint,
-      onTap: () => Navigator.pop(context, choice),
-    );
+          wide: wide,
+          icon: icon,
+          colour: colour,
+          label: label,
+          hint: hint,
+          onTap: () => Navigator.pop(context, choice),
+        );
     Widget pair(Widget left, Widget right) => IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [Expanded(child: left), const SizedBox(width: Spacing.x3), Expanded(child: right)],
+        children: [
+          Expanded(child: left),
+          const SizedBox(width: Spacing.x3),
+          Expanded(child: right),
+        ],
       ),
     );
     return SafeArea(
@@ -97,7 +101,14 @@ class _CreateMenu extends StatelessWidget {
               tile(_Create.text, Icons.edit_outlined, procapIce, l10n.writePost, l10n.writePostHint),
             ),
             const SizedBox(height: Spacing.x3),
-            tile(_Create.byte, Icons.timelapse_outlined, procapAmber, l10n.dropByte, l10n.dropByteCreateHint, wide: true),
+            tile(
+              _Create.byte,
+              Icons.timelapse_outlined,
+              procapAmber,
+              l10n.dropByte,
+              l10n.dropByteCreateHint,
+              wide: true,
+            ),
           ],
         ),
       ),
@@ -129,12 +140,7 @@ class _CreateTile extends StatelessWidget {
     final theme = Theme.of(context);
     final dark = theme.brightness == Brightness.dark;
     final radius = BorderRadius.circular(Radii.card);
-    final badge = Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(color: colour, borderRadius: BorderRadius.circular(16)),
-      child: Icon(icon, color: procapNavy),
-    );
+    final badge = _GlossyBadge(icon: icon, colour: colour);
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -148,33 +154,116 @@ class _CreateTile extends StatelessWidget {
       button: true,
       label: '$label. $hint',
       excludeSemantics: true,
-      child: Material(
-        color: colour.withValues(alpha: dark ? 0.15 : 0.18),
-        borderRadius: radius,
-        child: InkWell(
+      child: DecoratedBox(
+        // Depth: a soft shadow in the tile's own colour.
+        decoration: BoxDecoration(
           borderRadius: radius,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 72),
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.x4),
-              child: wide
-                  ? Row(
-                      children: [
-                        badge,
-                        const SizedBox(width: Spacing.x4),
-                        Expanded(child: words),
-                        Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [badge, const SizedBox(height: Spacing.x3), words],
-                    ),
+          boxShadow: [
+            BoxShadow(
+              color: colour.withValues(alpha: dark ? 0.22 : 0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Ink(
+            // A colour wash from the top-left corner, a light sheen over it, and a thin rim.
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: colour.withValues(alpha: dark ? 0.35 : 0.45)),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    Colors.white.withValues(alpha: dark ? 0.06 : 0.35),
+                    colour.withValues(alpha: dark ? 0.26 : 0.24),
+                  ),
+                  colour.withValues(alpha: dark ? 0.10 : 0.12),
+                ],
+              ),
+            ),
+            child: InkWell(
+              borderRadius: radius,
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 72),
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.x4),
+                  child: wide
+                      ? Row(
+                          children: [
+                            badge,
+                            const SizedBox(width: Spacing.x4),
+                            Expanded(child: words),
+                            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            badge,
+                            const SizedBox(height: Spacing.x3),
+                            words,
+                          ],
+                        ),
+                ),
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The icon badge: a rounded square in the tile's colour, lighter at the top with a glossy highlight, lifted by
+/// its own shadow.
+class _GlossyBadge extends StatelessWidget {
+  const _GlossyBadge({required this.icon, required this.colour});
+
+  final IconData icon;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(16);
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color.lerp(colour, Colors.white, 0.3)!, colour],
+        ),
+        boxShadow: [BoxShadow(color: colour.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 5))],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            top: 3,
+            left: 5,
+            right: 5,
+            height: 20,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0)],
+                ),
+              ),
+            ),
+          ),
+          Icon(icon, color: procapNavy),
+        ],
       ),
     );
   }

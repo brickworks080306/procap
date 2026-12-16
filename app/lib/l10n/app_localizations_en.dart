@@ -2539,4 +2539,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropByteCreateHint => 'A photo that opens once, gone in 24 hours';
+
+  @override
+  String followRequestsFrom(String name, String others) {
+    return '$name and $others others';
+  }
 }

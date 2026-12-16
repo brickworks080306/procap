@@ -14,7 +14,6 @@ import '../profile/profile_providers.dart';
 import 'app_notification.dart';
 import 'notifications_providers.dart';
 import 'notifications_repository.dart';
-import '../../core/widgets/load_more_footer.dart';
 
 /// The bell on Home: opens the notifications, with a count of unread ones, like Facebook's.
 class NotificationsBell extends ConsumerWidget {
@@ -61,16 +60,17 @@ class NotificationsScreen extends ConsumerWidget {
               ],
             ),
           AsyncValue(:final value?) => ListView.builder(
-              padding: const EdgeInsets.only(bottom: Spacing.x8),
+              // Clear of the floating menu, which the shell lays over the body.
+              padding: EdgeInsets.only(bottom: Spacing.x8 + MediaQuery.paddingOf(context).bottom),
               itemCount: value.items.length + 2,
               itemBuilder: (context, index) => index == 0
                   ? const _FollowRequestsRow()
                   : index <= value.items.length
                   ? _NotificationRow(notification: value.items[index - 1])
-                  : LoadMoreFooter(
+                  : _ShowMore(
                       hasMore: value.hasMore,
                       error: value.loadMoreError,
-                      onLoadMore: ref.read(notificationsProvider.notifier).loadMore,
+                      onPressed: ref.read(notificationsProvider.notifier).loadMore,
                     ),
             ),
           AsyncValue(:final error?) => ListView(
@@ -87,24 +87,99 @@ class NotificationsScreen extends ConsumerWidget {
   }
 }
 
-/// Opens Follow requests, shown only while someone is waiting, so the requests are there even with their
-/// notification turned off.
+/// Follow requests at the top, like Instagram's: always there for a private account (the only kind that gets
+/// requests), with how many are waiting, so the requests are found even with their notification turned off.
 class _FollowRequestsRow extends ConsumerWidget {
   const _FollowRequestsRow();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Only a private account has requests waiting (going public approves them), so others skip the fetch.
+    // Going public approves every request, so public accounts skip the fetch and the row.
     if (ref.watch(myProfileProvider).value?.privateAccount != true) return const SizedBox.shrink();
-    final waiting = ref.watch(followRequestsProvider).value?.items ?? const [];
-    if (waiting.isEmpty) return const SizedBox.shrink();
-    return ListTile(
-      minVerticalPadding: Spacing.x3,
-      leading: ProfileAvatar(photoPath: waiting.first.photoPath, radius: 24),
-      title: Text(AppLocalizations.of(context).followRequests),
-      subtitle: Text(waiting.first.fullName),
-      trailing: const Icon(Icons.chevron_right),
-      onTap: () => context.push('/home/notifications/follow-requests'),
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final requests = ref.watch(followRequestsProvider).value;
+    final waiting = requests?.items ?? const [];
+    final count = waiting.length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x2, Spacing.x4, Spacing.x2),
+      child: Material(
+        borderRadius: BorderRadius.circular(Radii.card),
+        clipBehavior: Clip.antiAlias,
+        elevation: 6,
+        shadowColor: procapIce.withValues(alpha: 0.45),
+        child: Ink(
+          // A soft ice wash with a light sheen at the top, so the card stands out from the rows below.
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.alphaBlend(procapIce.withValues(alpha: 0.30), theme.colorScheme.surface),
+                Color.alphaBlend(procapIce.withValues(alpha: 0.10), theme.colorScheme.surface),
+              ],
+            ),
+          ),
+          child: ListTile(
+          minVerticalPadding: Spacing.x3,
+          leading: waiting.isEmpty
+              ? CircleAvatar(
+                  radius: 24,
+                  backgroundColor: procapIce,
+                  child: const Icon(Icons.person_add_alt_1_outlined, color: procapNavy),
+                )
+              : ProfileAvatar(photoPath: waiting.first.photoPath, radius: 24),
+          title: Text(l10n.followRequests, style: theme.textTheme.titleMedium),
+          subtitle: Text(switch (count) {
+            0 => l10n.followRequestsEmpty,
+            1 => waiting.first.fullName,
+            _ => l10n.followRequestsFrom(waiting.first.fullName, (requests?.hasMore ?? false) ? '${count - 1}+' : '${count - 1}'),
+          }),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (count > 0)
+                Badge(
+                  backgroundColor: procapIce,
+                  textColor: procapNavy,
+                  label: Text((requests?.hasMore ?? false) ? '$count+' : '$count'),
+                ),
+              const Icon(Icons.chevron_right),
+            ],
+          ),
+          onTap: () => context.push('/home/notifications/follow-requests'),
+        ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The end of the list: a Show more button instead of loading on scroll, so the screen stays short.
+class _ShowMore extends StatelessWidget {
+  const _ShowMore({required this.hasMore, required this.error, required this.onPressed});
+
+  final bool hasMore;
+  final Object? error;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (!hasMore && error == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.x4),
+      child: Column(
+        children: [
+          if (error case final error?)
+            Text(friendlyErrorMessage(error, l10n), textAlign: TextAlign.center),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: onPressed,
+            child: Text(error == null ? l10n.showMore : l10n.tryAgain),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -7,7 +7,15 @@ import '../../core/time_cursor.dart';
 final notificationsRepositoryProvider =
     Provider<NotificationsRepository>((ref) => NotificationsRepository(Supabase.instance.client));
 
-const notificationsPageSize = 20;
+/// A short first screen, then Show more.
+const notificationsPageSize = 8;
+
+/// Older notifications stay stored but are no longer shown.
+const notificationsShownFor = Duration(days: 30);
+
+/// The oldest time a notification is shown at, as of [now].
+DateTime notificationsSince(DateTime now) => now.toUtc().subtract(notificationsShownFor);
+
 
 /// The badge shows up to this many, then "99+".
 const maxUnreadCounted = 100;
@@ -18,16 +26,23 @@ class NotificationsRepository {
 
   final SupabaseClient _client;
 
-  /// Newest first, [notificationsPageSize] at a time, older than [after].
+  /// Newest first, [notificationsPageSize] at a time, older than [after], from the last [notificationsShownFor].
   Future<List<AppNotification>> fetchPage({AppNotification? after}) async {
-    final query = _client.from('notifications').select(AppNotification.columns);
+    final query = _client.from('notifications').select(AppNotification.columns).gte('created_at', _since);
     final rows = await query.pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: notificationsPageSize);
     return rows.map(AppNotification.fromRow).toList();
   }
 
-  /// How many are unread, up to [maxUnreadCounted].
-  Future<int> unreadCount() async =>
-      (await _client.from('notifications').select('id').isFilter('read_at', null).limit(maxUnreadCounted)).length;
+  /// How many shown ones are unread, up to [maxUnreadCounted].
+  Future<int> unreadCount() async => (await _client
+          .from('notifications')
+          .select('id')
+          .gte('created_at', _since)
+          .isFilter('read_at', null)
+          .limit(maxUnreadCounted))
+      .length;
+
+  String get _since => notificationsSince(DateTime.now()).toIso8601String();
 
   Future<void> markAllRead() =>
       _client.from('notifications').update({'read_at': DateTime.now().toUtc().toIso8601String()}).isFilter('read_at', null);

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/feed/comments_screen.dart';
+import 'package:procap/features/notifications/notifications_repository.dart';
+import 'package:procap/features/notifications/notifications_screen.dart';
+import 'package:procap/features/profile/city.dart';
+import 'package:procap/features/profile/profile.dart';
 
+import '../../support/fake_auth_service.dart';
+import '../../support/fake_connections_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_notifications_repository.dart';
+import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -43,6 +50,68 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CommentsScreen), findsOneWidget);
+  });
+
+  test('only the last 30 days are shown', () {
+    final now = DateTime.utc(2026, 12, 16, 12);
+    expect(notificationsSince(now), DateTime.utc(2026, 11, 16, 12));
+  });
+
+  testWidgets('the list shows 8, Show more brings the rest, and ones older than 30 days are left out', (tester) async {
+    usePhoneScreen(tester);
+    final day = 24 * 60;
+    final notifications = FakeNotificationsRepository(notifications: [
+      for (var i = 1; i <= 10; i++) sampleNotification(i, 'post_liked', actorName: 'Person $i', minutesAgo: i),
+      sampleNotification(11, 'post_liked', actorName: 'Old Person', minutesAgo: 31 * day),
+    ]);
+    await pumpProCapApp(tester, notifications: notifications);
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+
+    final list = find.descendant(of: find.byType(NotificationsScreen), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Show more').hitTestable(), 200, scrollable: list);
+    expect(find.text('Person 8 liked your post'), findsOneWidget);
+    expect(find.text('Person 9 liked your post'), findsNothing);
+
+    await tester.tap(find.text('Show more'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Person 10 liked your post').hitTestable(), 200, scrollable: list);
+    expect(find.text('Show more'), findsNothing, reason: 'nothing more in the last 30 days');
+    expect(find.text('Old Person liked your post'), findsNothing);
+  });
+
+  testWidgets('a private account always sees Follow requests at the top, with how many are waiting', (tester) async {
+    usePhoneScreen(tester);
+    const privateMe = Profile(id: FakeAuthService.userId, fullName: 'Asha Sharma', city: City.jaipur, privateAccount: true);
+    final connections = FakeConnectionsRepository();
+    await pumpProCapApp(
+      tester,
+      connections: connections,
+      profiles: FakeProfileRepository(profileExists: true)..profiles[FakeAuthService.userId] = privateMe,
+    );
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+    expect(find.text('Follow requests'), findsOneWidget);
+    expect(find.text('No follow requests'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    connections.followRequestList.addAll([
+      samplePerson('b0000000-0000-0000-0000-000000000002', 'Ravi Meena'),
+      samplePerson('b0000000-0000-0000-0000-000000000003', 'Neha Jain'),
+    ]);
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+    expect(find.text('Ravi Meena and 1 others'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('a public account has no Follow requests row', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(tester);
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+    expect(find.text('Follow requests'), findsNothing);
   });
 
   testWidgets('with nothing new, the list says so', (tester) async {

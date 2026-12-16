@@ -693,5 +693,6 @@
   "cameraHint": "अभी फ़ोटो खींचें",
   "videoTourHint": "प्रॉपर्टी दिखाएं, 60 सेकंड",
   "writePostHint": "कोई खबर या सलाह बताएं",
-  "dropByteCreateHint": "एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब"
+  "dropByteCreateHint": "एक बार खुलने वाली फ़ोटो, 24 घंटे में गायब",
+  "followRequestsFrom": "{name} और {others} अन्य"
 }

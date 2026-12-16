@@ -54,6 +54,7 @@ Confirmed by Utkarsh on 13 Nov 2026. Where this file and `docs/spec/` disagree, 
 | Profile insights (2026-12-15) | Everyone from level 1 sees their own insights: profile visits, people reached, likes, comments and shares, followers, best posts, viewers' cities and levels, and per-post numbers. Views count everyone, whatever their personalised-feed choice, as totals. Who visited a profile is shown by name only between people who both turned on "Show my name when I visit profiles"; off hides your name and the names of your visitors. Plan: `docs/plans/profile-insights-plan.md` |
 | Visibility control (2026-12-15) | Admins and moderators set a person's, company's, team's or community group's organic reach from level 1 to 5 (default 3) in the admin panel's Visibility page; each level is a day of freshness in the Home feed and Tours, and doubles or halves a group's weight on the Groups page. Users never see their level. Plan: `docs/plans/visibility-control-plan.md` |
 | Video upload (2026-12-16) | People post their own property tours and video stories. Videos stay in Supabase Storage (free) for now, shrunk on the phone to 480p and at most 60 seconds; Bunny Stream comes later. Why: `docs/adr/0015-video-upload.md` |
+| Notifications list (2026-12-16) | The list shows 8 at a time with a Show more button, and only the last 30 days. Older notifications stay stored (nothing is deleted); they are just not shown. A private account always sees a Follow requests card at the top with how many are waiting. |
 
 ## Known risks
 
