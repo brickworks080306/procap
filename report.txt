@@ -58,3 +58,4 @@ ProCap work report
 2026-12-16: Push fix live (Firebase started before first call; send-push woken only when queued).
 2026-12-16: Video upload built: people post property tours and video stories (shrunk on the phone to 480p, 60 s), with Try again; Android build added to CI.
 2026-12-16: Video upload live (database rules applied; app deployed from Brick's Vercel).
+2026-12-16: Sample tour posted live as Navya through the app's upload path (Jagatpura villa, open house).
