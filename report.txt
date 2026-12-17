@@ -79,3 +79,4 @@ ProCap work report
 2026-12-17: ProCap colours and Light/Dark/Auto switch deployed live (Vercel, Brick's account).
 2026-12-17: Charcoal dark mode deployed live (Vercel, Brick's account).
 2026-12-17: Invite links: Android App Links, /u/<code> opens the profile in the app, a link opened before sign-up is credited.
+2026-12-17: Invite links deployed live (website and app, Vercel, Brick's account).
