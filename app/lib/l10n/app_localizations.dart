@@ -4294,6 +4294,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Burst'**
   String get byteShapeBurst;
+
+  /// No description provided for @businessAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Business account'**
+  String get businessAccount;
+
+  /// No description provided for @businessIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For developer companies. Send your company\'s details once. After we check them, you can recruit associates and run ads from the company dashboard.'**
+  String get businessIntro;
+
+  /// No description provided for @businessNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Register your company'**
+  String get businessNone;
+
+  /// No description provided for @businessPending.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking your details. We\'ll email you and tell you here.'**
+  String get businessPending;
+
+  /// No description provided for @businessApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company is verified. Open the company dashboard on a computer:'**
+  String get businessApproved;
+
+  /// No description provided for @companyLegalName.
+  ///
+  /// In en, this message translates to:
+  /// **'Company\'s registered name'**
+  String get companyLegalName;
+
+  /// No description provided for @companyLegalNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As on your GST registration'**
+  String get companyLegalNameHint;
+
+  /// No description provided for @businessCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get businessCity;
+
+  /// No description provided for @gstNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GST number'**
+  String get gstNumberLabel;
+
+  /// No description provided for @gstNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'15 letters and numbers, e.g. 08ABCDE1234F1Z5'**
+  String get gstNumberHint;
+
+  /// No description provided for @reraDocumentPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your RERA registration'**
+  String get reraDocumentPhoto;
+
+  /// No description provided for @registeredAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered office address'**
+  String get registeredAddressLabel;
+
+  /// No description provided for @registeredAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as on your GST registration'**
+  String get registeredAddressHint;
+
+  /// No description provided for @operatingAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Office you work from (optional)'**
+  String get operatingAddressLabel;
+
+  /// No description provided for @operatingAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if it\'s different'**
+  String get operatingAddressHint;
+
+  /// No description provided for @ownerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner\'s name'**
+  String get ownerNameLabel;
+
+  /// No description provided for @ownerMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner\'s mobile number'**
+  String get ownerMobileLabel;
+
+  /// No description provided for @ownerEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get ownerEmailLabel;
+
+  /// No description provided for @ownerEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email you when you\'re verified'**
+  String get ownerEmailHint;
+
+  /// No description provided for @businessSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. We\'ll check and email you.'**
+  String get businessSent;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @errorFillThisIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill this in'**
+  String get errorFillThisIn;
+
+  /// No description provided for @errorGstFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the GST number: 15 letters and numbers'**
+  String get errorGstFormat;
+
+  /// No description provided for @errorMobileFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit mobile number'**
+  String get errorMobileFormat;
+
+  /// No description provided for @errorEmailFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address'**
+  String get errorEmailFormat;
+
+  /// No description provided for @errorAddressShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the full address'**
+  String get errorAddressShort;
+
+  /// No description provided for @errorReraPhotoNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of your RERA registration'**
+  String get errorReraPhotoNeeded;
+
+  /// No description provided for @errorGstTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This GST number already has a ProCap business account.'**
+  String get errorGstTaken;
+
+  /// No description provided for @errorAlreadyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details are already being checked.'**
+  String get errorAlreadyWaiting;
+
+  /// No description provided for @errorTooManyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries today. Try again tomorrow.'**
+  String get errorTooManyToday;
+
+  /// No description provided for @notifyBusinessApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company is verified. Open the company dashboard to start.'**
+  String get notifyBusinessApproved;
+
+  /// No description provided for @notifyBusinessRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your business details were not approved. Tap to see why.'**
+  String get notifyBusinessRejected;
 }
 
 class _AppLocalizationsDelegate

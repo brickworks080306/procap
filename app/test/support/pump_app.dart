@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/business/business_repository.dart';
 import 'package:procap/features/insights/insights_repository.dart';
 import 'package:procap/features/profile/demographics_repository.dart';
 import 'package:procap/features/profile/settings_screen.dart';
@@ -43,6 +44,7 @@ import 'package:procap/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'fake_business_repository.dart';
 import 'fake_push_messaging.dart';
 import 'fake_demographics_repository.dart';
 import 'fake_auth_service.dart';
@@ -136,7 +138,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// Starts the whole app the way main() does. By default the person has finished setup:
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
-/// [verifications] to preset a RERA verification request, [feeds] to preset the Home feed (empty by default),
+/// [verifications] to preset a RERA verification request, [businesses] to preset a business application, [feeds] to preset the Home feed (empty by default),
 /// [comments] to preset comments, [events] to see logged events, [taps] to see recorded taps (none are recorded without it), [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
 /// map (and the Feed's Map pill), [bytes] for the Bytes row, [stories] for the Stories row, [questions] for Q&A, [nearby] for nearby postings, [levels] for points and levels, [search] for the top bar's search, [team] for team trees, [boosts] for boosts of the person's own posts, [videos] for recording or choosing a video and [tours] for the
 /// Tours tab (each video shows as a box labelled with its link).
@@ -148,6 +150,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeConsentRepository? consents,
   FakeProfileRepository? profiles,
   FakeVerificationRepository? verifications,
+  FakeBusinessRepository? businesses,
   FakeFeedRepository? feeds,
   FakeCommentsRepository? comments,
   EventLogger? events,
@@ -197,6 +200,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         consentRepositoryProvider.overrideWithValue(consentRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),
+        businessRepositoryProvider.overrideWithValue(businesses ?? FakeBusinessRepository()),
         feedRepositoryProvider.overrideWithValue(feeds ?? FakeFeedRepository()),
         commentsRepositoryProvider.overrideWithValue(comments ?? FakeCommentsRepository()),
         eventLoggerProvider.overrideWithValue(events ?? recordingEventLogger([])),

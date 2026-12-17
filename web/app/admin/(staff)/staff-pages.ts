@@ -4,6 +4,7 @@ import {
   ArrowTrendingUpIcon,
   BeakerIcon,
   BuildingOffice2Icon,
+  BuildingStorefrontIcon,
   CursorArrowRaysIcon,
   FlagIcon,
   HomeIcon,
@@ -16,6 +17,7 @@ import {
   ArrowTrendingUpIcon as ArrowTrendingUpSolid,
   BeakerIcon as BeakerSolid,
   BuildingOffice2Icon as BuildingOffice2Solid,
+  BuildingStorefrontIcon as BuildingStorefrontSolid,
   CursorArrowRaysIcon as CursorArrowRaysSolid,
   FlagIcon as FlagSolid,
   HomeIcon as HomeSolid,
@@ -33,6 +35,7 @@ export const pageIcons: Record<StaffPage | "overview", { outline: HeroIcon; fill
   reports: { outline: FlagIcon, filled: FlagSolid },
   approvals: { outline: MegaphoneIcon, filled: MegaphoneSolid },
   verifications: { outline: ShieldCheckIcon, filled: ShieldCheckSolid },
+  businesses: { outline: BuildingStorefrontIcon, filled: BuildingStorefrontSolid },
   visibility: { outline: AdjustmentsHorizontalIcon, filled: AdjustmentsHorizontalSolid },
   growth: { outline: ArrowTrendingUpIcon, filled: ArrowTrendingUpSolid },
   experiments: { outline: BeakerIcon, filled: BeakerSolid },
@@ -43,7 +46,7 @@ export const pageIcons: Record<StaffPage | "overview", { outline: HeroIcon; fill
 
 /** The menu's groups, by the kind of work. A role sees a group only if it opens one of its pages. */
 export const menuSections = [
-  { title: "review", pages: ["reports", "approvals", "verifications"] },
+  { title: "review", pages: ["reports", "approvals", "verifications", "businesses"] },
   { title: "reach", pages: ["visibility"] },
   { title: "insights", pages: ["growth", "experiments", "heatmaps"] },
   { title: "manage", pages: ["staff", "companies"] },

@@ -2577,4 +2577,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byteShapeBurst => 'Burst';
+
+  @override
+  String get businessAccount => 'Business account';
+
+  @override
+  String get businessIntro =>
+      'For developer companies. Send your company\'s details once. After we check them, you can recruit associates and run ads from the company dashboard.';
+
+  @override
+  String get businessNone => 'Register your company';
+
+  @override
+  String get businessPending =>
+      'We\'re checking your details. We\'ll email you and tell you here.';
+
+  @override
+  String get businessApproved =>
+      'Your company is verified. Open the company dashboard on a computer:';
+
+  @override
+  String get companyLegalName => 'Company\'s registered name';
+
+  @override
+  String get companyLegalNameHint => 'As on your GST registration';
+
+  @override
+  String get businessCity => 'City';
+
+  @override
+  String get gstNumberLabel => 'GST number';
+
+  @override
+  String get gstNumberHint => '15 letters and numbers, e.g. 08ABCDE1234F1Z5';
+
+  @override
+  String get reraDocumentPhoto => 'Photo of your RERA registration';
+
+  @override
+  String get registeredAddressLabel => 'Registered office address';
+
+  @override
+  String get registeredAddressHint => 'Same as on your GST registration';
+
+  @override
+  String get operatingAddressLabel => 'Office you work from (optional)';
+
+  @override
+  String get operatingAddressHint => 'Only if it\'s different';
+
+  @override
+  String get ownerNameLabel => 'Owner\'s name';
+
+  @override
+  String get ownerMobileLabel => 'Owner\'s mobile number';
+
+  @override
+  String get ownerEmailLabel => 'Email';
+
+  @override
+  String get ownerEmailHint => 'We\'ll email you when you\'re verified';
+
+  @override
+  String get businessSent => 'Sent. We\'ll check and email you.';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get errorFillThisIn => 'Fill this in';
+
+  @override
+  String get errorGstFormat => 'Check the GST number: 15 letters and numbers';
+
+  @override
+  String get errorMobileFormat => 'Enter a 10-digit mobile number';
+
+  @override
+  String get errorEmailFormat => 'Check the email address';
+
+  @override
+  String get errorAddressShort => 'Write the full address';
+
+  @override
+  String get errorReraPhotoNeeded => 'Add a photo of your RERA registration';
+
+  @override
+  String get errorGstTaken =>
+      'This GST number already has a ProCap business account.';
+
+  @override
+  String get errorAlreadyWaiting => 'Your details are already being checked.';
+
+  @override
+  String get errorTooManyToday => 'Too many tries today. Try again tomorrow.';
+
+  @override
+  String get notifyBusinessApproved =>
+      'Your company is verified. Open the company dashboard to start.';
+
+  @override
+  String get notifyBusinessRejected =>
+      'Your business details were not approved. Tap to see why.';
 }

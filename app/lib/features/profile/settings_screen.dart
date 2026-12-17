@@ -10,6 +10,8 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../business/business_repository.dart';
+import '../business/business_screen.dart';
 import '../verification/verification_repository.dart';
 import '../verification/verification_screen.dart';
 import 'profile_repository.dart';
@@ -23,6 +25,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final error = Theme.of(context).colorScheme.error;
     final verification = ref.watch(latestVerificationProvider).value;
+    final business = ref.watch(latestBusinessApplicationProvider).value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsHeading)),
       body: ListView(
@@ -36,6 +39,13 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(verificationStatusLine(verification, l10n)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/profile/verify'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.business_outlined),
+              title: Text(l10n.businessAccount),
+              subtitle: Text(businessStatusLine(business, l10n)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/business'),
             ),
             _Row(icon: Icons.people_alt_outlined, title: l10n.myNetwork, onTap: () => context.push('/profile/network')),
             _Row(icon: Icons.forum_outlined, title: l10n.groups, onTap: () => context.push('/profile/groups')),

@@ -57,6 +57,8 @@ const catalogs: Record<"en" | "hi", Catalog> = {
         "Warning: something you shared broke the ProCap rules. Three warnings close your account",
       verification_approved: () => "You are RERA verified. Your tick now shows everywhere",
       verification_rejected: () => "Your RERA check was not approved. Tap to see why and send again",
+      business_approved: () => "Your company is verified. Open the company dashboard to start",
+      business_rejected: () => "Your business details were not approved. Tap to see why",
     },
   },
   hi: {
@@ -82,6 +84,8 @@ const catalogs: Record<"en" | "hi", Catalog> = {
         "चेतावनी: आपकी शेयर की गई चीज़ ProCap के नियम तोड़ती है। तीन चेतावनी पर अकाउंट बंद हो जाता है",
       verification_approved: () => "आप RERA वेरिफ़ाइड हैं। अब आपका टिक हर जगह दिखेगा",
       verification_rejected: () => "आपका RERA चेक मंज़ूर नहीं हुआ। वजह देखने और दोबारा भेजने के लिए टैप करें",
+      business_approved: () => "आपकी कंपनी वेरिफ़ाइड है। शुरू करने के लिए कंपनी डैशबोर्ड खोलें",
+      business_rejected: () => "आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें",
     },
   },
 };
@@ -106,6 +110,9 @@ function notificationRoute(push: QueuedPush): string {
       return "/profile?tab=team";
     case "verification_rejected":
       return "/profile/verify";
+    case "business_approved":
+    case "business_rejected":
+      return "/profile/business";
     case "contact_request":
       return "/chats/company-requests";
     default:

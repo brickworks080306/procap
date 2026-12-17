@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/business/business_screen.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/phone_screen.dart';
@@ -218,6 +219,7 @@ final List<RouteBase> _profileRoutes = [
       GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
       GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
       GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),
+      GoRoute(path: 'business', builder: (context, state) => const BusinessScreen()),
       GoRoute(path: 'network', builder: (context, state) => const NetworkScreen()),
       GoRoute(path: 'explore', builder: (context, state) => const ExploreCityScreen()),
       GoRoute(path: 'search', builder: (context, state) => const SearchScreen()),

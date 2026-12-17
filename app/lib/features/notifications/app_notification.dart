@@ -115,6 +115,8 @@ class AppNotification {
           'moderation_warning' => l10n.notifyModerationWarning,
           'verification_approved' => l10n.notifyVerificationApproved,
           'verification_rejected' => l10n.notifyVerificationRejected,
+          'business_approved' => l10n.notifyBusinessApproved,
+          'business_rejected' => l10n.notifyBusinessRejected,
           'contact_request' => l10n.notifyContactRequest(name),
           _ => l10n.notifyGeneral,
         },
@@ -135,6 +137,7 @@ class AppNotification {
         NotificationKind.teamInvite => '/profile?tab=team',
         null => switch (kindCode) {
             'verification_rejected' => '/profile/verify',
+            'business_approved' || 'business_rejected' => '/profile/business',
             'contact_request' => '/chats/company-requests',
             _ => null,
           },

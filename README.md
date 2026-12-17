@@ -64,6 +64,8 @@ eval "$(cd .. && supabase status -o env | grep -E '^(API_URL|ANON_KEY|SERVICE_RO
 printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" > .env.local
 ```
 
+Optional: `RESEND_API_KEY` and `RESEND_FROM` (for example `ProCap <hello@your-domain>`) send the welcome email when a company's business check is approved. Without them the approval still works and the admin panel says no email went.
+
 ```bash
 npm install
 npm run dev         # http://localhost:3000

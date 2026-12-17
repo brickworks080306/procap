@@ -2549,4 +2549,109 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get byteShapeBurst => 'धमाका';
+
+  @override
+  String get businessAccount => 'बिज़नेस अकाउंट';
+
+  @override
+  String get businessIntro =>
+      'डेवलपर कंपनियों के लिए। अपनी कंपनी की जानकारी एक बार भेजें। जाँच के बाद आप कंपनी डैशबोर्ड से एसोसिएट्स जोड़ सकेंगे और विज्ञापन चला सकेंगे।';
+
+  @override
+  String get businessNone => 'अपनी कंपनी रजिस्टर करें';
+
+  @override
+  String get businessPending =>
+      'हम आपकी जानकारी जाँच रहे हैं। हम आपको ईमेल करेंगे और यहाँ भी बताएँगे।';
+
+  @override
+  String get businessApproved =>
+      'आपकी कंपनी वेरिफ़ाइड है। कंप्यूटर पर कंपनी डैशबोर्ड खोलें:';
+
+  @override
+  String get companyLegalName => 'कंपनी का रजिस्टर्ड नाम';
+
+  @override
+  String get companyLegalNameHint => 'जैसा GST रजिस्ट्रेशन पर है';
+
+  @override
+  String get businessCity => 'शहर';
+
+  @override
+  String get gstNumberLabel => 'GST नंबर';
+
+  @override
+  String get gstNumberHint => '15 अक्षर और अंक, जैसे 08ABCDE1234F1Z5';
+
+  @override
+  String get reraDocumentPhoto => 'RERA रजिस्ट्रेशन की फ़ोटो';
+
+  @override
+  String get registeredAddressLabel => 'रजिस्टर्ड ऑफ़िस का पता';
+
+  @override
+  String get registeredAddressHint => 'जैसा GST रजिस्ट्रेशन पर है';
+
+  @override
+  String get operatingAddressLabel => 'जहाँ से काम करते हैं (ज़रूरी नहीं)';
+
+  @override
+  String get operatingAddressHint => 'सिर्फ़ अगर अलग हो';
+
+  @override
+  String get ownerNameLabel => 'मालिक का नाम';
+
+  @override
+  String get ownerMobileLabel => 'मालिक का मोबाइल नंबर';
+
+  @override
+  String get ownerEmailLabel => 'ईमेल';
+
+  @override
+  String get ownerEmailHint => 'वेरिफ़ाई होने पर हम आपको ईमेल करेंगे';
+
+  @override
+  String get businessSent => 'भेज दिया। हम जाँच करके आपको ईमेल करेंगे।';
+
+  @override
+  String get copyLink => 'लिंक कॉपी करें';
+
+  @override
+  String get linkCopied => 'लिंक कॉपी हो गया';
+
+  @override
+  String get errorFillThisIn => 'यह भरें';
+
+  @override
+  String get errorGstFormat => 'GST नंबर जाँचें: 15 अक्षर और अंक';
+
+  @override
+  String get errorMobileFormat => '10 अंकों का मोबाइल नंबर लिखें';
+
+  @override
+  String get errorEmailFormat => 'ईमेल पता जाँचें';
+
+  @override
+  String get errorAddressShort => 'पूरा पता लिखें';
+
+  @override
+  String get errorReraPhotoNeeded => 'RERA रजिस्ट्रेशन की फ़ोटो जोड़ें';
+
+  @override
+  String get errorGstTaken =>
+      'इस GST नंबर का ProCap बिज़नेस अकाउंट पहले से है।';
+
+  @override
+  String get errorAlreadyWaiting => 'आपकी जानकारी की जाँच पहले से चल रही है।';
+
+  @override
+  String get errorTooManyToday => 'आज बहुत बार कोशिश हो गई। कल फिर कोशिश करें।';
+
+  @override
+  String get notifyBusinessApproved =>
+      'आपकी कंपनी वेरिफ़ाइड है। शुरू करने के लिए कंपनी डैशबोर्ड खोलें।';
+
+  @override
+  String get notifyBusinessRejected =>
+      'आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें।';
 }

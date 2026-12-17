@@ -9,6 +9,7 @@ export type StaffPage =
   | "approvals"
   | "visibility"
   | "verifications"
+  | "businesses"
   | "staff"
   | "growth"
   | "experiments"
@@ -18,8 +19,8 @@ export type StaffPage =
 /** Which pages each role opens. The database enforces the same rule on every action; this only shapes the menu. */
 export const pagesFor: Record<StaffRole, readonly StaffPage[]> = {
   moderator: ["reports", "approvals", "visibility"],
-  verifier: ["verifications"],
-  admin: ["reports", "approvals", "visibility", "verifications", "staff", "companies", "growth", "experiments", "heatmaps"],
+  verifier: ["verifications", "businesses"],
+  admin: ["reports", "approvals", "visibility", "verifications", "businesses", "staff", "companies", "growth", "experiments", "heatmaps"],
 };
 
 /** The signed-in staff member's client, id and role. Sends anyone not signed in to the sign-in page; role is null for a

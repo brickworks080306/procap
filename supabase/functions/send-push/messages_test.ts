@@ -58,3 +58,8 @@ Deno.test("in the browser a tap opens the screen in the web app", () => {
   assertEquals(message.webpush.fcm_options?.link, "https://procap-app.vercel.app/#/home/posts/post-1/comments");
   assertEquals(message.data, { route: "/home/posts/post-1/comments" });
 });
+
+Deno.test("a verified company is told so, and opens its business account", () => {
+  const content = pushContent({ ...base, kind: "business_approved", actor_id: null, subject_id: "company-1" });
+  assertEquals([content.body, content.route], ["Your company is verified. Open the company dashboard to start", "/profile/business"]);
+});

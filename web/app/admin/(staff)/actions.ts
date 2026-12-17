@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { createStaffClient, personIdByShareCode, uuidPattern } from "../../../lib/supabase/server";
+import { sendEmail } from "../../../lib/email";
 import { messages } from "../../../messages/en";
 import type { ActionState as StaffActionState } from "../../_components/action-form";
 
@@ -63,6 +64,40 @@ export async function reviewVerification(
   if (error) return failure(error);
   refresh();
   return done;
+}
+
+/** Approving creates the company with the applicant as owner (in the database), then emails them. A failed email does
+ * not undo the approval: the app has already told them, and the panel says the email did not go. */
+export async function reviewBusiness(
+  applicationId: number,
+  _previous: StaffActionState,
+  form: FormData,
+): Promise<StaffActionState> {
+  const decision = form.get("decision");
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!Number.isSafeInteger(applicationId) || applicationId <= 0) return { error: m.failed };
+  if (decision !== "approve" && decision !== "reject") return { error: m.failed };
+  if (decision === "reject" && (reason === "" || reason.length > 500)) return { error: m.rejectReasonNeeded };
+  const supabase = await createStaffClient();
+  const { data, error } = await supabase.rpc("review_business_application", {
+    application: applicationId,
+    approve: decision === "approve",
+    reason: decision === "reject" ? reason : null,
+  });
+  if (error) {
+    if (error.message === "gst_already_registered") return { error: m.business.gstTaken };
+    return failure(error);
+  }
+  refresh();
+  if (decision === "reject") return done;
+  const [approved] = data as { email: string; owner_name: string; legal_name: string }[];
+  const email = m.business.welcomeEmail;
+  try {
+    const sent = await sendEmail(approved.email, email.subject, email.body(approved.owner_name, approved.legal_name));
+    return sent ? done : { error: null, done: m.business.emailNotSetUp };
+  } catch {
+    return { error: null, done: m.business.emailFailed };
+  }
 }
 
 export async function reviewBoost(boostId: string, _previous: StaffActionState, form: FormData): Promise<StaffActionState> {

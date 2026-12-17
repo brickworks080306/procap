@@ -215,12 +215,11 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Settings'));
     await tester.pumpAndSettle();
 
-    for (final heading in ['Account', 'Privacy']) {
-      expect(find.text(heading), findsOneWidget);
-    }
-    for (final row in ['Edit profile', 'Get verified', 'My network', 'Groups', 'Appearance', 'Notifications', 'Privacy choices']) {
+    expect(find.text('Account'), findsOneWidget);
+    for (final row in ['Edit profile', 'Get verified', 'Business account', 'My network', 'Groups', 'Appearance', 'Notifications', 'Privacy choices']) {
       await tester.scrollUntilVisible(find.widgetWithText(ListTile, row), 200, scrollable: find.byType(Scrollable).first);
       expect(find.widgetWithText(ListTile, row), findsOneWidget);
     }
+    expect(find.text('Privacy'), findsOneWidget, reason: 'the Privacy group sits above Privacy choices');
   });
 }

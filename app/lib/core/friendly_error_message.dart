@@ -33,6 +33,13 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       // Raised by accept_team_invite() when joining would put someone under their own team.
       case 'team_loop':
         return l10n.errorTeamLoop;
+      // Raised by submit_business_application().
+      case 'gst_already_registered':
+        return l10n.errorGstTaken;
+      case 'already_waiting':
+        return l10n.errorAlreadyWaiting;
+      case 'too_many':
+        return l10n.errorTooManyToday;
     }
   }
   return l10n.errorGeneric;
