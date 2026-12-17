@@ -81,3 +81,4 @@ ProCap work report
 2026-12-17: Invite links: Android App Links, /u/<code> opens the profile in the app, a link opened before sign-up is credited.
 2026-12-17: Invite links deployed live (website and app, Vercel, Brick's account).
 2026-12-17: Full security pass: fixed photo path signing, own-company approval, late group members opening old chat files, upload caps, chat cache cleared on sign-out, framing headers.
+2026-12-17: Security fixes deployed live (database, website and app; Vercel, Brick's account).
