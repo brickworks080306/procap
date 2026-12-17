@@ -72,3 +72,4 @@ ProCap work report
 2026-12-17: Demo: test login 99999 00003 signed up and made owner of Aravali Homes (company dashboard).
 2026-12-17: Demo: Navya (99999 00001) made admin of the admin panel.
 2026-12-17: Business verification built (Settings → Business account; Business checks page in admin; Resend email); Navya made admin.
+2026-12-17: Business verification deployed live (database, app and admin panel, Brick's Vercel account).
