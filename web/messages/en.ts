@@ -6,6 +6,7 @@ export const messages = {
   getYourOwn: "Get your own on ProCap",
   profileNotPublic: "This profile is not public",
   verified: "RERA verified",
+  themeSwitch: { label: "Colour mode", light: "Light", dark: "Dark", auto: "Auto" },
   // Staff panel (/admin): moderators, verifiers and admins.
   admin: {
     title: "ProCap staff",

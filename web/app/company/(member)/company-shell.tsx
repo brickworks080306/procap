@@ -1,9 +1,11 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../messages/en";
+import { ThemeSwitch } from "../../theme-root";
 import { signOut } from "./actions";
 import { CompanyHomeLink } from "./company-menu";
 
@@ -17,9 +19,12 @@ export function CompanyShell({ sideNav, children }: { sideNav?: React.ReactNode;
         <TopNav
           heading={<CompanyHomeLink />}
           endContent={
-            <form action={signOut}>
-              <Button type="submit" variant="ghost" label={messages.admin.signOut} />
-            </form>
+            <HStack gap={3} vAlign="center">
+              <ThemeSwitch />
+              <form action={signOut}>
+                <Button type="submit" variant="ghost" label={messages.admin.signOut} />
+              </form>
+            </HStack>
           }
         />
       }

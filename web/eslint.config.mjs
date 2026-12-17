@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Built by `npx astryx theme build` from procapTheme.ts.
+    "src/themes/*/procap.*",
   ]),
 ]);
 
