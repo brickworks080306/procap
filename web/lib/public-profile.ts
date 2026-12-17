@@ -57,10 +57,15 @@ export async function getPublicProfile(code: string): Promise<PublicProfile | nu
   };
 }
 
+const photoPathPattern = /^[0-9a-f-]{36}\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
+
 /** A link to the profile photo that works for 5 minutes (a little longer than the page is cached). Visitors cannot
  * read the private photo store at all, so this server signs the one photo public_profile() named, with the service
  * key, which never leaves the server. No photo rather than a broken page. */
 async function signedPhotoUrl(path: string): Promise<string | null> {
+  // The service key can sign any file, so only ever sign "<person id>/<file name>" in the photo store: a ".." or extra
+  // folder would reach other stores (the database refuses such paths too; this is the second lock).
+  if (!photoPathPattern.test(path)) return null;
   const { url } = supabase();
   const serviceKey = supabaseServiceKey();
   const objectPath = path.split("/").map(encodeURIComponent).join("/");

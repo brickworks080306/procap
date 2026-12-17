@@ -16,6 +16,7 @@ import '../features/friends_map/hide_from_screen.dart';
 import '../features/consent/consent_screen.dart';
 import '../features/consent/privacy_choices_screen.dart';
 import '../features/account/account_screens.dart';
+import '../features/chat/chat_cache.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/chats_screen.dart';
 import '../features/chat/group_info_screen.dart';
@@ -83,6 +84,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(languageProvider, (_, _) => refresh.value++);
   ref.listen(authChangesProvider, (_, _) => refresh.value++);
   ref.listen(setupStatusProvider, (_, _) => refresh.value++);
+  forgetChatsOnSignOut(ref);
 
   final router = GoRouter(
     initialLocation: AppTab.home.path,

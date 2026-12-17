@@ -15,6 +15,14 @@ final chatCacheProvider = Provider<ChatCache>((ref) {
   return ChatCache(ref.watch(sharedPreferencesProvider), ref.watch(authServiceProvider).currentUserId ?? '');
 });
 
+/// Deletes every saved chat the moment anyone signs out (Sign out, account deletion, an expired session), so private
+/// messages never stay on a phone that is handed on. Called once from the app-wide router.
+void forgetChatsOnSignOut(Ref ref) {
+  ref.listen(authChangesProvider, (_, next) {
+    if (next.hasValue && next.value == null) ChatCache.forgetAll(ref.read(sharedPreferencesProvider));
+  });
+}
+
 /// The chat list and each chat's latest [chatPageSize] messages, kept on the phone so chats open instantly
 /// and can be read offline. Keys carry the person's id; another person's saved chats are deleted on sign-in.
 class ChatCache {
@@ -25,6 +33,12 @@ class ChatCache {
   }
 
   static const _prefix = 'chat.';
+
+  static void forgetAll(SharedPreferences preferences) {
+    for (final key in preferences.getKeys()) {
+      if (key.startsWith(_prefix)) preferences.remove(key);
+    }
+  }
   final SharedPreferences _preferences;
   final String _userId;
 

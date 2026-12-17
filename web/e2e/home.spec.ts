@@ -36,3 +36,11 @@ test("follows the device's light and dark mode", async ({ browser }) => {
   expect(dark.background).not.toEqual(light.background);
   expect(dark.text).not.toEqual(light.text);
 });
+
+test("no other site can show ProCap's admin or company pages in a frame", async ({ request }) => {
+  for (const path of ["/admin/login", "/company/login"]) {
+    const response = await request.get(path);
+    expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(response.headers()["x-frame-options"]).toBe("DENY");
+  }
+});

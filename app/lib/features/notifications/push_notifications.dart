@@ -130,7 +130,8 @@ final pushSetupProvider = FutureProvider<void>((ref) async {
     final token = await messaging.enable();
     if (token != null) await ref.read(pushTokensProvider).save(token);
   } on Exception catch (error) {
-    // Nothing for the person to do: the bell still shows everything. The reason goes to the console for developers.
-    debugPrint('Push setup stopped: $error');
+    // Nothing for the person to do: the bell still shows everything. Developer builds print the reason; released apps
+    // print only its type, so no server message ends up in the phone's log.
+    debugPrint('Push setup stopped: ${kDebugMode ? error : error.runtimeType}');
   }
 });
