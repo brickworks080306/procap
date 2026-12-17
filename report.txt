@@ -74,3 +74,4 @@ ProCap work report
 2026-12-17: Business verification built (Settings → Business account; Business checks page in admin; Resend email); Navya made admin.
 2026-12-17: Business verification deployed live (database, app and admin panel, Brick's Vercel account).
 2026-12-17: Company dashboard redesigned (overview, side menu, header link back to the dashboard).
+2026-12-17: Company dashboard redesign deployed live (Vercel, Brick's account).
