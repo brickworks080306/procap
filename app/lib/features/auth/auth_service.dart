@@ -52,6 +52,7 @@ class AuthService {
   Future<void> signOut() => _auth.signOut();
 
   static const _googleReturnLink = 'in.brickbytes.procap://login-callback';
-  // The web demo comes back to the page it left from, wherever it is served.
-  static String get _googleReturn => kIsWeb ? Uri.base.origin : _googleReturnLink;
+  // The web demo comes back to its own address, wherever it is served. The ending "/" matters: Supabase's allowed
+  // return addresses are patterns like https://procap-app.vercel.app/**, which a bare origin does not match.
+  static String get _googleReturn => kIsWeb ? '${Uri.base.origin}/' : _googleReturnLink;
 }
