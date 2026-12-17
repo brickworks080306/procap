@@ -1,9 +1,12 @@
+import { Avatar } from "@astryxdesign/core/Avatar";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { publicFileUrl } from "../../../../../lib/supabase/server";
 import { messages } from "../../../../../messages/en";
 import { ActionForm } from "../../../../_components/action-form";
 import { removeProject } from "../../actions";
@@ -28,9 +31,14 @@ export default async function CompanyProfilePage({ params }: PageProps<"/company
     .limit(100)
     .overrideTypes<Project[], { merge: false }>();
   if (projects.error) throw projects.error;
+  const logoPath = access.company.logo_path;
+  const logoUrl = logoPath ? publicFileUrl("company-logos", logoPath) : undefined;
   return (
     <VStack gap={6}>
-      <Heading level={1}>{access.company.name}</Heading>
+      <HStack gap={4} vAlign="center">
+        <Avatar src={logoUrl} name={access.company.name} size={64} tooltip={false} />
+        <Heading level={1}>{access.company.name}</Heading>
+      </HStack>
       <Card elevation="low" padding={5}>
         <VStack gap={4}>
           <Heading level={2}>{m.pageSection}</Heading>
