@@ -2654,4 +2654,38 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifyBusinessRejected =>
       'आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें।';
+
+  @override
+  String get continueWithGoogle => 'Google से जारी रखें';
+
+  @override
+  String get orLabel => 'या';
+
+  @override
+  String get googleHint =>
+      'आपके नंबर से ProCap पहले से है? ऊपर वही नंबर डालें, फिर सेटिंग्स में Google जोड़ें।';
+
+  @override
+  String get confirmPhoneTitle => 'अपना मोबाइल नंबर जोड़ें';
+
+  @override
+  String get confirmPhoneSubtitle =>
+      'हर अकाउंट के लिए एक नंबर। हम SMS से 6 अंकों का कोड भेजेंगे।';
+
+  @override
+  String get errorPhoneTaken =>
+      'इस नंबर से ProCap अकाउंट पहले से है। साइन आउट करें, इस नंबर से साइन इन करें, फिर सेटिंग्स में Google जोड़ें।';
+
+  @override
+  String get errorGoogleTaken =>
+      'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है।';
+
+  @override
+  String get connectGoogle => 'Google जोड़ें';
+
+  @override
+  String get connectGoogleHint => 'अगली बार Google से साइन इन करें';
+
+  @override
+  String get googleConnected => 'Google जुड़ा है';
 }

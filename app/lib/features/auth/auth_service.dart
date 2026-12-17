@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,7 +7,7 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService(Supabase.
 /// Emits on every sign-in and sign-out; watch it to react to either.
 final authChangesProvider = StreamProvider<String?>((ref) => ref.watch(authServiceProvider).changes);
 
-/// Phone and OTP sign-in. Screens and tests use this, never the Supabase SDK directly.
+/// Phone and OTP sign-in, and Google. Screens and tests use this, never the Supabase SDK directly.
 class AuthService {
   AuthService(this._auth);
 
@@ -28,5 +29,29 @@ class AuthService {
   Future<void> verifyCode({required String phoneE164, required String code}) =>
       _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.sms);
 
+  /// Whether the account has a confirmed phone number. Accounts made with Google confirm one before setup goes on
+  /// (one phone, one account); the server refuses a profile without it.
+  bool get hasPhone => (_auth.currentUser?.phone ?? '').isNotEmpty;
+
+  /// Whether Google is connected to the account, so it can sign in with either.
+  bool get hasGoogle => _auth.currentUser?.identities?.any((identity) => identity.provider == 'google') ?? false;
+
+  /// Opens Google's sign-in page; the app comes back signed in (the web demo reloads, Android returns through
+  /// [_googleReturnLink]).
+  Future<void> signInWithGoogle() => _auth.signInWithOAuth(OAuthProvider.google, redirectTo: _googleReturn);
+
+  /// Connects Google to the signed-in account (Settings), so either signs in to it.
+  Future<void> connectGoogle() => _auth.linkIdentity(OAuthProvider.google, redirectTo: _googleReturn);
+
+  /// Sends a code to the number a Google account wants to confirm.
+  Future<void> sendPhoneCheckCode(String phoneE164) => _auth.updateUser(UserAttributes(phone: phoneE164));
+
+  Future<void> verifyPhoneCheckCode({required String phoneE164, required String code}) =>
+      _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.phoneChange);
+
   Future<void> signOut() => _auth.signOut();
+
+  static const _googleReturnLink = 'in.brickbytes.procap://login-callback';
+  // The web demo comes back to the page it left from, wherever it is served.
+  static String get _googleReturn => kIsWeb ? Uri.base.origin : _googleReturnLink;
 }

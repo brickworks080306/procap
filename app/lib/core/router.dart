@@ -71,11 +71,12 @@ abstract final class SetupPath {
   static const login = '/login';
   static const starting = '/starting';
   static const deviceInUse = '/device-in-use';
+  static const confirmPhone = '/confirm-phone';
   static const consent = '/consent';
   static const onboarding = '/onboarding';
   static const restoreAccount = '/restore-account';
 
-  static const all = [language, login, starting, deviceInUse, consent, onboarding, restoreAccount];
+  static const all = [language, login, confirmPhone, starting, deviceInUse, consent, onboarding, restoreAccount];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -101,6 +102,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             // Without a phone number (e.g. an old link) there is nothing to verify: back to step 1.
             redirect: (context, state) => state.extra is String ? null : SetupPath.login,
             builder: (context, state) => CodeScreen(phoneE164: state.extra! as String),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: SetupPath.confirmPhone,
+        builder: (context, state) => const PhoneScreen(confirmingPhone: true),
+        routes: [
+          GoRoute(
+            path: 'code',
+            redirect: (context, state) => state.extra is String ? null : SetupPath.confirmPhone,
+            builder: (context, state) => CodeScreen(phoneE164: state.extra! as String, confirmingPhone: true),
           ),
         ],
       ),
@@ -171,6 +183,7 @@ String? _redirect(Ref ref, String location) {
 
   final setupStatus = ref.read(setupStatusProvider);
   if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
+  if (setupStatus.value == SetupStatus.needsPhone) return stayOn(SetupPath.confirmPhone);
   if (setupStatus.value == SetupStatus.deviceInUse) return stayOn(SetupPath.deviceInUse);
   if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
   if (setupStatus.value == SetupStatus.accountDeleted) return stayOn(SetupPath.restoreAccount);

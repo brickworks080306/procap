@@ -158,7 +158,7 @@ English first; Hindi arrives before launch. Every user-facing string goes throug
 - **Web:** follow the Astryx rules in `web/AGENTS.md` (loaded through `web/CLAUDE.md`), and run `npx astryx` commands from `web/`. Start pages from `npx astryx build` and `npx astryx template`; no raw `div` or `span`; tokens, never hex or px.
 - **App:** the Flutter theme mirrors Astryx neutral tokens (colour, spacing, radius, type). Use theme tokens, never hard-coded colours or sizes.
 - **Light and dark mode, everywhere:** both the app and the web follow the phone's setting by default, and the user can switch it. Every screen must work in both.
-- The PRD's UI rules apply: five bottom tabs (Home, Learn, Play, Chat, Profile), one main action per screen, phone OTP login only, built for low-cost Android phones.
+- The PRD's UI rules apply: five bottom tabs (Home, Learn, Play, Chat, Profile), one main action per screen, phone OTP login (plus Google, with a confirmed phone, decided 2026-12-17: `docs/adr/0017-google-sign-in.md`), built for low-cost Android phones.
 
 ## Services during the build
 

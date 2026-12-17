@@ -738,5 +738,15 @@
   "errorAlreadyWaiting": "आपकी जानकारी की जाँच पहले से चल रही है।",
   "errorTooManyToday": "आज बहुत बार कोशिश हो गई। कल फिर कोशिश करें।",
   "notifyBusinessApproved": "आपकी कंपनी वेरिफ़ाइड है। शुरू करने के लिए कंपनी डैशबोर्ड खोलें।",
-  "notifyBusinessRejected": "आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें।"
+  "notifyBusinessRejected": "आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें।",
+  "continueWithGoogle": "Google से जारी रखें",
+  "orLabel": "या",
+  "googleHint": "आपके नंबर से ProCap पहले से है? ऊपर वही नंबर डालें, फिर सेटिंग्स में Google जोड़ें।",
+  "confirmPhoneTitle": "अपना मोबाइल नंबर जोड़ें",
+  "confirmPhoneSubtitle": "हर अकाउंट के लिए एक नंबर। हम SMS से 6 अंकों का कोड भेजेंगे।",
+  "errorPhoneTaken": "इस नंबर से ProCap अकाउंट पहले से है। साइन आउट करें, इस नंबर से साइन इन करें, फिर सेटिंग्स में Google जोड़ें।",
+  "errorGoogleTaken": "यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है।",
+  "connectGoogle": "Google जोड़ें",
+  "connectGoogleHint": "अगली बार Google से साइन इन करें",
+  "googleConnected": "Google जुड़ा है"
 }

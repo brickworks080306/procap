@@ -9,14 +9,17 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
+import '../onboarding/setup_status.dart';
 import 'auth_service.dart';
 
 /// Step 2 of sign-in: the person enters the code sent to [phoneE164].
 /// The router sends them on to the app once the code is accepted.
+/// With [confirmingPhone], the code confirms the number an account made with Google is adding.
 class CodeScreen extends ConsumerStatefulWidget {
-  const CodeScreen({super.key, required this.phoneE164});
+  const CodeScreen({super.key, required this.phoneE164, this.confirmingPhone = false});
 
   final String phoneE164;
+  final bool confirmingPhone;
 
   @override
   ConsumerState<CodeScreen> createState() => _CodeScreenState();
@@ -63,7 +66,13 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
       _error = null;
     });
     try {
-      await ref.read(authServiceProvider).verifyCode(phoneE164: widget.phoneE164, code: code);
+      final auth = ref.read(authServiceProvider);
+      if (widget.confirmingPhone) {
+        await auth.verifyPhoneCheckCode(phoneE164: widget.phoneE164, code: code);
+        ref.read(setupStatusProvider.notifier).markPhoneConfirmed();
+      } else {
+        await auth.verifyCode(phoneE164: widget.phoneE164, code: code);
+      }
     } catch (error) {
       if (!mounted) return;
       _codeController.clear();
@@ -77,7 +86,8 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(authServiceProvider).sendCode(widget.phoneE164);
+      final auth = ref.read(authServiceProvider);
+      await (widget.confirmingPhone ? auth.sendPhoneCheckCode(widget.phoneE164) : auth.sendCode(widget.phoneE164));
       _startResendCountdown();
       messenger.showSnackBar(SnackBar(content: Text(l10n.codeSentAgain)));
     } catch (error) {

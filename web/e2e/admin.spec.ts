@@ -225,6 +225,20 @@ test("a stranger is sent to sign in, and a number with no account looks like any
   await expect(page.getByLabel("Code from SMS")).toBeVisible();
 });
 
+test("Google sign-in is offered, and an account Google does not know is told how to connect it", async ({ page }) => {
+  await page.goto("/company/login");
+  await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+
+  // Where /auth/callback sends a Google account with no ProCap account behind it.
+  await page.goto("/company/login#google-no-account");
+  await expect(page.getByText("No ProCap account uses this Google account.", { exact: false })).toBeVisible();
+
+  // Opening the return address without Google's one-time code signs nobody in.
+  await page.goto("/auth/callback?next=/admin");
+  await expect(page).toHaveURL(/\/admin\/login#failed$/);
+  await expect(page.getByText("That did not work.", { exact: false })).toBeVisible();
+});
+
 test("after ten tries for one number, the page asks to wait", async ({ page }) => {
   await openPage(page, "/admin/login");
   for (let attempt = 1; attempt <= 10; attempt++) {

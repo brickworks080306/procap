@@ -1110,5 +1110,15 @@
   "errorAlreadyWaiting": "Your details are already being checked.",
   "errorTooManyToday": "Too many tries today. Try again tomorrow.",
   "notifyBusinessApproved": "Your company is verified. Open the company dashboard to start.",
-  "notifyBusinessRejected": "Your business details were not approved. Tap to see why."
+  "notifyBusinessRejected": "Your business details were not approved. Tap to see why.",
+  "continueWithGoogle": "Continue with Google",
+  "orLabel": "or",
+  "googleHint": "Already on ProCap with your number? Use it above, then connect Google in Settings.",
+  "confirmPhoneTitle": "Add your mobile number",
+  "confirmPhoneSubtitle": "One number for each account. We will send a 6-digit code by SMS.",
+  "errorPhoneTaken": "This number already has a ProCap account. Sign out, sign in with this number, then connect Google in Settings.",
+  "errorGoogleTaken": "This Google account is already used by another ProCap account.",
+  "connectGoogle": "Connect Google",
+  "connectGoogleHint": "Sign in with Google next time",
+  "googleConnected": "Google connected"
 }

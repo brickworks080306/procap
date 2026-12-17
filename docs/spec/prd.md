@@ -155,7 +155,7 @@ The test for every screen is that a person who uses only Facebook and WhatsApp c
 
 1. **Five bottom tabs, never more:** Home, Learn, Play, Chat, Profile. Each has an icon and a word.
 2. **Copy familiar patterns:** the feed behaves like Facebook, chat like WhatsApp, reels like Instagram.
-3. **Phone number and OTP login only.** No email, no password.
+3. **Phone number and OTP login,** or Continue with Google (decided 2026-12-17). Every account still confirms one phone number. No email, no password.
 4. **Language picked on the first screen.** Hindi first, simple everyday words.
 5. **One main action per screen,** as one large button.
 6. **Voice and video before typing:** voice notes, voice search, video lessons.

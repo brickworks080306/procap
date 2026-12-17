@@ -19,6 +19,10 @@ export const messages = {
     codeSentTo: "We sent a code to",
     codeInvalid: "That code is wrong or has expired. Try again.",
     signIn: "Sign in",
+    or: "or",
+    continueWithGoogle: "Continue with Google",
+    googleNoAccount:
+      "No ProCap account uses this Google account. Sign in with your phone number, or connect Google in the app's Settings first.",
     signOut: "Sign out",
     tooManyTries: "Too many tries. Wait a minute and try again.",
     notStaff: "This account is not on the staff list.",

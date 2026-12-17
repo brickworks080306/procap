@@ -2682,4 +2682,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifyBusinessRejected =>
       'Your business details were not approved. Tap to see why.';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orLabel => 'or';
+
+  @override
+  String get googleHint =>
+      'Already on ProCap with your number? Use it above, then connect Google in Settings.';
+
+  @override
+  String get confirmPhoneTitle => 'Add your mobile number';
+
+  @override
+  String get confirmPhoneSubtitle =>
+      'One number for each account. We will send a 6-digit code by SMS.';
+
+  @override
+  String get errorPhoneTaken =>
+      'This number already has a ProCap account. Sign out, sign in with this number, then connect Google in Settings.';
+
+  @override
+  String get errorGoogleTaken =>
+      'This Google account is already used by another ProCap account.';
+
+  @override
+  String get connectGoogle => 'Connect Google';
+
+  @override
+  String get connectGoogleHint => 'Sign in with Google next time';
+
+  @override
+  String get googleConnected => 'Google connected';
 }

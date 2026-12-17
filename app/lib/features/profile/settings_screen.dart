@@ -47,6 +47,20 @@ class SettingsScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/profile/business'),
             ),
+            if (ref.read(authServiceProvider).hasGoogle)
+              ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(l10n.googleConnected),
+                trailing: const Icon(Icons.check_circle_outline),
+              )
+            else
+              ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: Text(l10n.connectGoogle),
+                subtitle: Text(l10n.connectGoogleHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _connectGoogle(context, ref),
+              ),
             _Row(icon: Icons.people_alt_outlined, title: l10n.myNetwork, onTap: () => context.push('/profile/network')),
             _Row(icon: Icons.forum_outlined, title: l10n.groups, onTap: () => context.push('/profile/groups')),
             _Row(icon: Icons.campaign_outlined, title: l10n.myBoosts, onTap: () => context.push('/profile/boosts')),
@@ -80,6 +94,17 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// Opens Google's page to connect it to this account; the app comes back with Google connected.
+Future<void> _connectGoogle(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(authServiceProvider).connectGoogle();
+  } catch (error) {
+    messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
   }
 }
 

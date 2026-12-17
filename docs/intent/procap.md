@@ -56,6 +56,7 @@ Confirmed by Utkarsh on 13 Nov 2026. Where this file and `docs/spec/` disagree, 
 | Video upload (2026-12-16) | People post their own property tours and video stories. Videos stay in Supabase Storage (free) for now, shrunk on the phone to 480p and at most 60 seconds; Bunny Stream comes later. Why: `docs/adr/0015-video-upload.md` |
 | Notifications list (2026-12-16) | The list shows 8 at a time with a Show more button, and only the last 30 days. Older notifications stay stored (nothing is deleted); they are just not shown. A private account always sees a Follow requests card at the top with how many are waiting. |
 | Business verification (2026-12-17) | Developer companies register themselves in the app (Settings → Business account): registered name, city, GST and RERA numbers, a photo of the RERA registration, registered office address (must match GST), optional working address, and the owner's name, mobile and email. A verifier or admin approves in the admin panel's Business checks page, which creates the company with the applicant as owner and emails them. An AI first check (approving clear cases, sending doubtful ones to staff) comes when an AI key exists. Why: `docs/adr/0016-business-verification.md` |
+| Google sign-in (2026-12-17) | "Continue with Google" on the app login and on the company and admin sign-in. A new Google account confirms its phone number once with a code before anything else (one phone, one account); existing accounts connect Google in Settings. Why: `docs/adr/0017-google-sign-in.md` |
 
 ## Known risks
 

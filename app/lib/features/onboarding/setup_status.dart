@@ -11,9 +11,10 @@ import '../profile/profile_repository.dart';
 
 /// Which first-run step a signed-in person is on. Consent comes before the profile:
 /// no profile data is stored until the person agrees to the core notice (DPDP).
+/// [needsPhone]: an account made with Google has not confirmed a phone number yet (one phone, one account).
 /// [deviceInUse]: the phone already belongs to another account (one phone, one account).
 /// [accountDeleted]: the person deleted their account less than 30 days ago and can restore it.
-enum SetupStatus { signedOut, deviceInUse, needsConsent, accountDeleted, needsProfile, complete }
+enum SetupStatus { signedOut, needsPhone, deviceInUse, needsConsent, accountDeleted, needsProfile, complete }
 
 final setupStatusProvider = AsyncNotifierProvider<SetupStatusController, SetupStatus>(SetupStatusController.new);
 
@@ -27,6 +28,7 @@ class SetupStatusController extends AsyncNotifier<SetupStatus> {
     ref.watch(authChangesProvider);
     final userId = ref.watch(authServiceProvider).currentUserId;
     if (userId == null) return SetupStatus.signedOut;
+    if (!ref.read(authServiceProvider).hasPhone) return SetupStatus.needsPhone;
     if (ref.read(sharedPreferencesProvider).getString(_completeForUserKey) == userId) return SetupStatus.complete;
     return _fetch(userId);
   }
@@ -46,6 +48,9 @@ class SetupStatusController extends AsyncNotifier<SetupStatus> {
     await _remember(userId);
     return SetupStatus.complete;
   }
+
+  /// Called once a Google account confirmed its phone number.
+  void markPhoneConfirmed() => ref.invalidateSelf();
 
   /// Called once the consent screen has saved the person's choices.
   void markConsentGiven() => state = const AsyncData(SetupStatus.needsProfile);

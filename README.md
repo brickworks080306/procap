@@ -66,6 +66,8 @@ printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "
 
 Optional: `RESEND_API_KEY` and `RESEND_FROM` (for example `ProCap <hello@your-domain>`) send the welcome email when a company's business check is approved. Without them the approval still works and the admin panel says no email went.
 
+**Google sign-in** needs, once, in the [Google Cloud console](https://console.cloud.google.com) (APIs & Services > Credentials): an OAuth client of type "Web application" with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Then in the Supabase dashboard: Authentication > Sign In / Providers > Google (paste the client ID and secret), turn on "Allow manual linking", and under URL Configuration add the redirect URLs `https://procap-app.vercel.app/**`, `https://procap-web.vercel.app/**` and `in.brickbytes.procap://login-callback`.
+
 For invite links to open the Android app (App Links), set `ANDROID_APP_SHA256` on Vercel to the app's SHA-256 signing-key fingerprint, from Play Console > Test and release > App integrity > App signing (comma-separate several, for example a debug build's too), then redeploy. Without it the links still open the web profile, whose Get your own button carries the invite code through the Play Store.
 
 ```bash

@@ -46,6 +46,13 @@
                 <data android:host="procap.brickbytes.in"/>
                 <data android:pathPrefix="/u/"/>
             </intent-filter>
+            <!-- Google sign-in returns here (Supabase redirects to in.brickbytes.procap://login-callback). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="in.brickbytes.procap" android:host="login-callback"/>
+            </intent-filter>
         </activity>
         <!-- Push notifications show this white bell in the status bar instead of a blank square. -->
         <meta-data

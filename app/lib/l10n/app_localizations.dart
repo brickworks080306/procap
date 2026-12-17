@@ -4492,6 +4492,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your business details were not approved. Tap to see why.'**
   String get notifyBusinessRejected;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orLabel;
+
+  /// No description provided for @googleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on ProCap with your number? Use it above, then connect Google in Settings.'**
+  String get googleHint;
+
+  /// No description provided for @confirmPhoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your mobile number'**
+  String get confirmPhoneTitle;
+
+  /// No description provided for @confirmPhoneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One number for each account. We will send a 6-digit code by SMS.'**
+  String get confirmPhoneSubtitle;
+
+  /// No description provided for @errorPhoneTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number already has a ProCap account. Sign out, sign in with this number, then connect Google in Settings.'**
+  String get errorPhoneTaken;
+
+  /// No description provided for @errorGoogleTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google account is already used by another ProCap account.'**
+  String get errorGoogleTaken;
+
+  /// No description provided for @connectGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google'**
+  String get connectGoogle;
+
+  /// No description provided for @connectGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google next time'**
+  String get connectGoogleHint;
+
+  /// No description provided for @googleConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Google connected'**
+  String get googleConnected;
 }
 
 class _AppLocalizationsDelegate

@@ -13,6 +13,9 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       'over_sms_send_rate_limit' || 'over_request_rate_limit' => l10n.errorTooManyTries,
       // Set on the third confirmed violation (resolve_reports in the database).
       'user_banned' => l10n.errorAccountClosed,
+      // A Google account tried to confirm a number that another account already uses (one phone, one account).
+      'phone_exists' => l10n.errorPhoneTaken,
+      'identity_already_exists' => l10n.errorGoogleTaken,
       _ => l10n.errorGeneric,
     };
   }
