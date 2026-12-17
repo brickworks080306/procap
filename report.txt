@@ -70,3 +70,4 @@ ProCap work report
 2026-12-16: Byte frames named (Bubble, Star, Arch, Ticket, Burst) for people and screen readers.
 2026-12-16: Byte frame names deployed live (Vercel, Brick's account).
 2026-12-17: Demo: test login 99999 00003 signed up and made owner of Aravali Homes (company dashboard).
+2026-12-17: Demo: Navya (99999 00001) made admin of the admin panel.
