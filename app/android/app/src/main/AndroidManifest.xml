@@ -35,6 +35,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Invite links (a profile link on a share card) open the app when it is installed (Android App Links).
+                 Android checks each site's /.well-known/assetlinks.json, served by web/, before trusting it. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="procap-web.vercel.app"/>
+                <data android:host="procap.brickbytes.in"/>
+                <data android:pathPrefix="/u/"/>
+            </intent-filter>
         </activity>
         <!-- Push notifications show this white bell in the status bar instead of a blank square. -->
         <meta-data

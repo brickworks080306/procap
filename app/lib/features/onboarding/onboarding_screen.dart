@@ -83,8 +83,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
       );
       if (!_answers.isEmpty) await ref.read(demographicsRepositoryProvider).save(_answers);
-      // Who invited them, from the install link. Best effort: an invite that cannot be read never stops sign-up.
-      ref.read(inviteRepositoryProvider).recordFromInstall().catchError((Object _) {});
+      // Who invited them, from the invite link or the install. Best effort: an invite that cannot be read never
+      // stops sign-up.
+      ref.read(inviteRepositoryProvider).record().catchError((Object _) {});
       await ref.read(setupStatusProvider.notifier).markComplete();
     } on UnsupportedPhotoException {
       if (mounted) setState(() => _error = l10n.photoNotSupported);

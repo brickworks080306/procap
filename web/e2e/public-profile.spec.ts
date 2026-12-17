@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { testAndroidFingerprint } from "../playwright.config";
 import { admin, makePerson, openPage, supabaseUrl, uploadTestImage } from "./test-people";
 
 
@@ -45,4 +46,15 @@ test("the public profile follows the device's light and dark mode", async ({ bro
     return page.getByRole("heading", { level: 1 }).evaluate((heading) => getComputedStyle(heading).color);
   };
   expect(await colours("dark")).not.toEqual(await colours("light"));
+});
+
+test("Android may open profile links in the ProCap app: the App Links file names the app and its signing key", async ({ request }) => {
+  const response = await request.get("/.well-known/assetlinks.json");
+  expect(response.headers()["content-type"]).toContain("application/json");
+  expect(await response.json()).toEqual([
+    {
+      relation: ["delegate_permission/common.handle_all_urls"],
+      target: { namespace: "android_app", package_name: "in.brickbytes.procap", sha256_cert_fingerprints: [testAndroidFingerprint] },
+    },
+  ]);
 });

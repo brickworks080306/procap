@@ -23,6 +23,8 @@ import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/games/games_screen.dart';
 import '../features/insights/insights_screen.dart';
+import '../features/invites/invite_link_screen.dart';
+import '../features/invites/invite_repository.dart';
 import '../features/tours/tours_screen.dart';
 import '../features/groups/group_forms.dart';
 import '../features/groups/group_members_screen.dart';
@@ -109,6 +111,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Someone's profile opened from a chat (which covers the tabs) also covers the tabs: pushing a tab's route from
       // outside the tab shell would clash with the shell's own pages.
       GoRoute(path: '/people/:userId', builder: (context, state) => PersonScreen(userId: state.pathParameters['userId']!)),
+      // An invite link (a profile link on a share card) that opened the app.
+      GoRoute(path: '/u/:code', builder: (context, state) => InviteLinkScreen(code: state.pathParameters['code']!)),
       GoRoute(path: '/chats/new-group', builder: (context, state) => const NewGroupScreen()),
       GoRoute(path: '/chats/company-requests', builder: (context, state) => const ContactRequestsScreen()),
       GoRoute(
@@ -153,6 +157,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 String? _redirect(Ref ref, String location) {
   String? stayOn(String path) => location == path || location.startsWith('$path/') ? null : path;
+
+  // An invite link opened before setup finished: keep its code so finishing setup records who invited them.
+  final inviteCode = inviteCodeFromLink(location);
+  if (inviteCode != null && ref.read(setupStatusProvider).value != SetupStatus.complete) {
+    ref.read(inviteRepositoryProvider).rememberLink(inviteCode);
+  }
 
   if (ref.read(languageProvider) == null) return stayOn(SetupPath.language);
   if (!ref.read(authServiceProvider).isSignedIn) return stayOn(SetupPath.login);

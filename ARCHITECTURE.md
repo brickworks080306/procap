@@ -51,6 +51,7 @@ App foundations and why they were chosen: `docs/adr/0001-mobile-app-foundations.
 | `app/layout.tsx`, `app/theme-root.tsx` | Root layout: wraps every page in the ProCap theme; light and dark follow the device until the person picks Light, Dark or Auto in the admin or company top bar (kept in that browser) |
 | `app/page.tsx` | Home page |
 | `app/u/[code]/page.tsx` | Public profile at `/u/<share code>`: only what the person chose to show on the web (off by default), and Get your own with their invite code. A private profile and an unknown code look the same |
+| `app/.well-known/assetlinks.json/` | Android App Links file: lets Android open `/u/<code>` links in the ProCap app, for the signing keys in `ANDROID_APP_SHA256` |
 | `lib/public-profile.ts` | Server only: reads `public_profile()` with the public key and signs that profile's photo with the service key (never sent to browsers); cached for at most two minutes |
 | `app/_sign-in/` | Sign-in shared by `/admin/login` and `/company/login`: phone number and SMS code through server actions (never creates an account; a number with no account looks the same as any other; tries limited per address and phone by `allow_staff_sign_in()`), then the staff panel or the company dashboard |
 | `app/_components/action-form.tsx` | `ActionForm`: a form that runs a server action and shows its error under it |
