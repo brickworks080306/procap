@@ -77,3 +77,4 @@ ProCap work report
 2026-12-17: Company dashboard redesign deployed live (Vercel, Brick's account).
 2026-12-17: Website gets ProCap colours (navy, indigo, ice blue), coloured admin cards and a Light/Dark/Auto switch.
 2026-12-17: ProCap colours and Light/Dark/Auto switch deployed live (Vercel, Brick's account).
+2026-12-17: Charcoal dark mode deployed live (Vercel, Brick's account).
