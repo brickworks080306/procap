@@ -2,8 +2,8 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient } from "../../../../lib/supabase/server";
-import { cityName, messages } from "../../../../messages/en";
+import { signedInClient } from "../../../../../lib/supabase/server";
+import { cityName, messages } from "../../../../../messages/en";
 
 const m = messages.company;
 

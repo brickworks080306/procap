@@ -249,6 +249,8 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   // Her only company opens at once.
   await expect(page).toHaveURL(new RegExp(`/company/${company.id}$`));
   await expect(page.getByRole("heading", { level: 1, name: "Priya Developers" })).toBeVisible();
+  await expect(page.getByText("0 / 5 steps done")).toBeVisible();
+  await menuLink(page, "Company page").click();
   await page.getByLabel("About the company").fill("Villas on Tonk Road since 2010");
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByLabel("Project name").fill("Priya Greens");
@@ -277,6 +279,11 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
     body: JSON.stringify({ prefix: company.id }),
   }).then((response) => response.json() as Promise<{ name: string }[]>);
   expect(files).toHaveLength(1);
+  // The header name leads back to the dashboard, which now counts logo, about and project as done.
+  await page.getByRole("link", { name: "ProCap for companies" }).click();
+  await expect(page).toHaveURL(new RegExp(`/company/${company.id}$`));
+  await expect(page.getByText("3 / 5 steps done")).toBeVisible();
+  await menuLink(page, "Team").click();
   await page.getByLabel(/Their profile code/).fill(editor.shareCode);
   await page.getByRole("button", { name: "Add: Editor" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Editor Kabir" })).toContainText("Editor");
@@ -285,7 +292,7 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   const meera = await makePerson("Meera Findable", { experience_years: 7, skills: ["Plots"] });
   await insertRows("consents", { user_id: meera.id, kind: "recruiter_visibility", granted: true, notice_version: "2026-11-13" });
   await makePerson("Hidden Harsh", { experience_years: 9 });
-  await page.getByRole("link", { name: "Find associates" }).click();
+  await menuLink(page, "Find associates").click();
   await page.getByLabel("Years of experience, at least").fill("6");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("7 years");
@@ -294,11 +301,10 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await page.getByLabel("Your offer to them").fill("Join our sales team: 2% on every plot");
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("Request sent.")).toBeVisible();
-  await page.goto(`/company/${company.id}`);
-  await page.getByRole("link", { name: "Requests sent" }).click();
+  await menuLink(page, "Requests sent").click();
   await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("No answer yet");
   await expect(page.getByText("1 requests sent this month, out of 30")).toBeVisible();
-  await page.goto(`/company/${company.id}`);
+  await menuLink(page, "Offers and targets").click();
 
   // An incentive running from today for ten days.
   const today = new Date().toISOString().slice(0, 10);
@@ -316,7 +322,7 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   const week = monday.toISOString().slice(0, 10);
   await insertRows("city_insights_weekly", { week, city: "udaipur", associates: 7, joined: 2, verified: 5 });
-  await page.getByRole("link", { name: "City insights" }).click();
+  await menuLink(page, "City insights").click();
   const udaipur = page.getByRole("row").filter({ hasText: "Udaipur" });
   await expect(udaipur).toContainText("7");
   await expect(udaipur).toContainText("Under 5");

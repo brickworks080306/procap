@@ -3,8 +3,8 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { signedInClient } from "../../../lib/supabase/server";
-import { messages } from "../../../messages/en";
+import { signedInClient } from "../../../../lib/supabase/server";
+import { messages } from "../../../../messages/en";
 
 const m = messages.company;
 
