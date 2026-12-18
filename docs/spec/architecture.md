@@ -169,7 +169,7 @@ The same design carries ProCap to about 50,000 users with only larger database s
 The consent table in the PRD is enforced in code, and the points below are part of the launch build.
 
 - **Consent records:** each switch is stored with its date and version, and features check it before using data.
-- **One phone, one account:** device binding and OTP stop bulk fake accounts.
+- **Fewer fake accounts:** at most 3 accounts per phone number, and every account proves a phone or email with a code (ADR 0018).
 - **Paid video protection:** course lessons play through signed, expiring links.
 - **Server-side rules:** scores, points, purchases and test timing are decided on the server, never trusted from the app.
 - **Rate limits:** on OTP requests, messages to non-connections, contact requests and posting.

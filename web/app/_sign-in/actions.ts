@@ -11,6 +11,7 @@ import {
 import { messages } from "../../messages/en";
 
 export type SignInState = { phone: string | null; error: string | null };
+export type PasswordState = { error: string | null };
 
 /** Where each sign-in page leads: ProCap staff to the staff panel, company staff to the company dashboard. A fixed
  * list, so a tampered request cannot send anyone elsewhere. */
@@ -107,6 +108,31 @@ export async function verifyCode(
       phone,
       error: isRateLimited(error) ? m.tooManyTries : m.codeInvalid,
     };
+  redirect(destinationOrAdmin(destination));
+}
+
+/** Signs in with a username, phone number or email and the password, like the app: login_handle finds the account
+ * the password belongs to (10 tries per name in 15 minutes), then Supabase signs in to it. A wrong name and a wrong
+ * password give the same answer. */
+export async function signInWithPassword(
+  destination: SignInDestination,
+  _previous: PasswordState,
+  form: FormData,
+): Promise<PasswordState> {
+  const identifier = String(form.get("identifier") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  if (!identifier || !password) return { error: m.wrongLogin };
+  if (!(await allowSignInTry(null))) return { error: m.tooManyTries };
+  const supabase = await createStaffClient();
+  const found = await supabase.rpc("login_handle", { identifier, password });
+  if (found.error)
+    return { error: found.error.message === "too_many_tries" ? m.tooManyTries : m.failed };
+  const account = (found.data as { email: string | null; phone: string | null }[])[0];
+  if (!account) return { error: m.wrongLogin };
+  const { error } = account.email
+    ? await supabase.auth.signInWithPassword({ email: account.email, password })
+    : await supabase.auth.signInWithPassword({ phone: `+${account.phone}`, password });
+  if (error) return { error: isRateLimited(error) ? m.tooManyTries : m.wrongLogin };
   redirect(destinationOrAdmin(destination));
 }
 

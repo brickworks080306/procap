@@ -69,7 +69,7 @@ Rank comes from team building, activity and games, as decided; certificates come
 
 | Source | Examples | Guard against gaming |
 | --- | --- | --- |
-| Team building | A member joins your team and stays active for 7 days; team wins a weekly competition | Counts only verified, active members; one phone, one account |
+| Team building | A member joins your team and stays active for 7 days; team wins a weekly competition | Counts only verified, active members; at most 3 accounts per phone number |
 | Activity | Lesson finished, test passed, post that earns reactions, helpful answer, daily streak | Daily cap per source; reactions from the same few accounts are discounted |
 | Games | Level cleared, battle won, daily challenge | Daily cap; no points for replaying a cleared level |
 
@@ -155,7 +155,7 @@ The test for every screen is that a person who uses only Facebook and WhatsApp c
 
 1. **Five bottom tabs, never more:** Home, Learn, Play, Chat, Profile. Each has an icon and a word.
 2. **Copy familiar patterns:** the feed behaves like Facebook, chat like WhatsApp, reels like Instagram.
-3. **Phone number and OTP login,** or Continue with Google (decided 2026-12-17). Every account still confirms one phone number. No email, no password.
+3. **Log in with a username, phone number or email and a password,** like Instagram; an SMS code and Continue with Google are the other ways in. Sign up proves a phone number or an email with a code, then picks a username and password. Up to 3 accounts per phone number (decided 2026-12-18, `docs/adr/0018-passwords-and-usernames.md`).
 4. **Language picked on the first screen.** Hindi first, simple everyday words.
 5. **One main action per screen,** as one large button.
 6. **Voice and video before typing:** voice notes, voice search, video lessons.

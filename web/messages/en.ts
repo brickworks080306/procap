@@ -11,7 +11,12 @@ export const messages = {
   admin: {
     title: "ProCap staff",
     signInTitle: "Staff sign in",
-    signInHint: "Use the phone number on your ProCap account.",
+    signInHint: "Use your ProCap username and password.",
+    identifierLabel: "Username, phone or email",
+    passwordLabel: "Password",
+    wrongLogin: "Wrong username or password. Check them and try again.",
+    useCode: "Sign in with a code instead",
+    usePassword: "Sign in with a password instead",
     phoneLabel: "Phone number",
     phoneInvalid: "Enter your 10-digit mobile number.",
     sendCode: "Send code",
@@ -22,7 +27,7 @@ export const messages = {
     or: "or",
     continueWithGoogle: "Continue with Google",
     googleNoAccount:
-      "No ProCap account uses this Google account. Sign in with your phone number, or connect Google in the app's Settings first.",
+      "No ProCap account uses this Google account. Sign in with your username and password, or connect Google in the app's Settings first.",
     signOut: "Sign out",
     tooManyTries: "Too many tries. Wait a minute and try again.",
     notStaff: "This account is not on the staff list.",
