@@ -91,3 +91,4 @@ ProCap work report
 2026-12-18: Fixed new accounts on the web demo failing at 'Tell us about you' (demo now registers its device); app redeployed.
 2026-12-18: Real SMS through MSG91 built (sign-up codes and log-in codes via Send SMS hook); waits for MSG91 account, DLT template and keys. Not deployed yet.
 2026-12-18: Profile Share fix deployed live (Vercel, Brick's account).
+2026-12-18: Responsive layout (side menu and centred column on tablets and computers) deployed live (Vercel, Brick's account).
