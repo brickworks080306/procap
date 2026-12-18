@@ -3,7 +3,7 @@
 -- several accounts on one device; a checked email is enough for a profile.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(28);
 
 -- 1 an older account that logs in with its phone, 2 and 3 accounts made by phone on the same number,
 -- 4 an email account, 5 an account with no password yet.
@@ -81,6 +81,10 @@ insert into public.consents (user_id, kind, granted, notice_version) values ('7a
 set local role authenticated;
 select lives_ok($$insert into public.profiles (id, full_name, city, confirmed_adult) values ('7a550000-0000-0000-0000-000000000004', 'Neha', 'jaipur', true)$$,
   'an account with a checked email creates its profile');
+
+reset role;
+select ok(has_function_privilege('service_role', 'public.username_available(text)', 'execute'),
+  'the phone-signup server function can check whether a username is free');
 
 select * from finish();
 rollback;
