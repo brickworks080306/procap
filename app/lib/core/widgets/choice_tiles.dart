@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'app_sheet.dart';
 
 /// One option in a choice sheet.
 class Choice<T> {
@@ -16,7 +17,7 @@ class Choice<T> {
 /// A bottom sheet of big coloured tiles, two to a row, each with a one-line hint, so people who have never tried an
 /// option can tell what it does. An odd last choice spans the row. Returns the chosen value, or null when closed.
 Future<T?> showChoiceSheet<T>(BuildContext context, {required String title, required List<Choice<T>> choices}) =>
-    showModalBottomSheet<T>(
+    showAppSheet<T>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

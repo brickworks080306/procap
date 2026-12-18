@@ -6,13 +6,14 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'report_reason.dart';
 import 'report_repository.dart';
+import '../../core/widgets/app_sheet.dart';
 
 /// Asks why, like Facebook's report flow, then sends the report and thanks the person.
 Future<void> showReportSheet(BuildContext context, WidgetRef ref, ReportSubject subject, String subjectId) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final repository = ref.read(reportRepositoryProvider);
-  final reason = await showModalBottomSheet<ReportReason>(
+  final reason = await showAppSheet<ReportReason>(
     context: context,
     showDragHandle: true,
     // Sized to its reasons instead of the default 9/16 of the screen, which cuts them off on small phones;

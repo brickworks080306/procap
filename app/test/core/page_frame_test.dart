@@ -60,13 +60,26 @@ void main() {
     expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).selectedIndex, 2);
   });
 
-  testWidgets('Create in the side menu opens the Create menu', (tester) async {
-    useScreen(tester, const Size(1440, 900));
+  for (final (device, size) in [('tablet', const Size(768, 1024)), ('computer', const Size(1440, 900))]) {
+    testWidgets('on a $device, tapping the word Create opens the Create menu as a centred dialog', (tester) async {
+      useScreen(tester, size);
+      await pumpProCapApp(tester);
+
+      await tester.tap(inSideMenu('Create'));
+      await tester.pumpAndSettle();
+      expect(find.text('Photo post'), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
+    });
+  }
+
+  testWidgets('on a phone the Create menu is a bottom sheet', (tester) async {
+    useScreen(tester, const Size(375, 812));
     await pumpProCapApp(tester);
 
-    await tester.tap(inSideMenu('Create'));
+    await tester.tap(find.byTooltip('Create'));
     await tester.pumpAndSettle();
     expect(find.text('Photo post'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

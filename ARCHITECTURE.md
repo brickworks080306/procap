@@ -28,7 +28,9 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 | `lib/core/router.dart` | All routes. Each tab is a branch with its own navigation stack |
 | `lib/core/home_shell.dart` | The frame around every tab: screen plus bottom navigation bar |
 | `lib/core/breakpoints.dart` | The three layouts, defined once: phone under 600 px, tablet 600–899, computer 900 and up |
-| `lib/core/page_frame.dart` | The frame around every page: phones as designed; tablets and computers get a side menu and the page in a centred column |
+| `lib/core/page_frame.dart` | Around the whole app: tells every page the window's size; on tablets and computers shows the side menu |
+| `lib/core/page_column.dart` | Every route's page in the shared centred column on tablets and computers (applied in router.dart) |
+| `lib/core/widgets/app_sheet.dart` | Panels over a page: bottom sheet on phones, centred dialog on tablets and computers |
 | `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
 | `lib/core/preferences.dart` | Device-local settings |
 | `lib/core/paged_list.dart` | `PagedListController`: a list loaded a page at a time with a cursor (used by groups; older lists predate it) |

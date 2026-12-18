@@ -10,10 +10,11 @@ import '../../l10n/app_localizations.dart';
 import 'feed_repository.dart';
 import 'new_post_screen.dart';
 import 'post.dart';
+import '../../core/widgets/app_sheet.dart';
 
 /// Opens the sheet where the author changes their post's text, as Instagram's "Edit" on a caption. Photos stay as
 /// they are. Returns the post as saved, or null if nothing changed or the sheet was closed.
-Future<Post?> showEditPostSheet(BuildContext context, Post post) => showModalBottomSheet<Post>(
+Future<Post?> showEditPostSheet(BuildContext context, Post post) => showAppSheet<Post>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

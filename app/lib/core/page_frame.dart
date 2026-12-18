@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +9,8 @@ import 'app_tab.dart';
 import 'breakpoints.dart';
 import 'router.dart';
 
-/// The one frame around every page of the app (set in main.dart). Phones get the page as designed, with the bottom
-/// menu. Tablets and computers get a side menu with the same places, and the page in a centred column of at most
-/// [contentMaxWidth], with side padding that grows with the screen.
+/// The one frame around the app's pages (set in main.dart): it tells every page the window's size and, on tablets and
+/// computers, shows the side menu with the bottom menu's places. Phones keep the bottom menu.
 class PageFrame extends ConsumerWidget {
   const PageFrame({super.key, required this.child});
 
@@ -26,29 +23,14 @@ class PageFrame extends ConsumerWidget {
     if (size == ScreenSize.phone) return WindowSize(size: size, hasSideMenu: false, child: child);
 
     final showMenu = ref.watch(setupStatusProvider).value == SetupStatus.complete;
+    final page = WindowSize(size: size, hasSideMenu: showMenu, child: child);
+    if (!showMenu) return page;
+    // Each page puts itself in the centred column (PageColumn, through the theme), so dialogs and sheets still
+    // cover everything beside the menu.
     return Row(
       children: [
-        if (showMenu) _SideMenu(router: ref.watch(routerProvider), extended: size == ScreenSize.computer),
-        Expanded(
-          child: ColoredBox(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            child: LayoutBuilder(
-              builder: (context, area) {
-                final width = math.min(area.maxWidth - 2 * size.pagePadding, contentMaxWidth);
-                return Center(
-                  child: SizedBox(
-                    width: width,
-                    // Screens that size things by the window (photos, chat bubbles) size them by the column.
-                    child: MediaQuery(
-                      data: media.copyWith(size: Size(width, media.size.height)),
-                      child: WindowSize(size: size, hasSideMenu: showMenu, child: child),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
+        _SideMenu(router: ref.watch(routerProvider), extended: size == ScreenSize.computer),
+        Expanded(child: page),
       ],
     );
   }
@@ -135,15 +117,24 @@ class _CreateButton extends StatelessWidget {
         child: FilledButton.icon(onPressed: onPressed, icon: const Icon(Icons.add), label: Text(label)),
       );
     }
-    return Column(
-      children: [
-        IconButton.filled(
-          onPressed: onPressed,
-          icon: Icon(Icons.add, semanticLabel: label),
-          iconSize: 28,
+    // The round + and its word are one button, so tapping the word works too.
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            children: [
+              IconButton.filled(onPressed: onPressed, icon: const Icon(Icons.add), iconSize: 28),
+              Text(label, style: Theme.of(context).textTheme.labelMedium),
+            ],
+          ),
         ),
-        ExcludeSemantics(child: Text(label, style: Theme.of(context).textTheme.labelMedium)),
-      ],
+      ),
     );
   }
 }

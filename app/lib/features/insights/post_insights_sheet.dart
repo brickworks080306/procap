@@ -8,13 +8,14 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'insights_charts.dart';
 import 'insights_repository.dart';
+import '../../core/widgets/app_sheet.dart';
 
 final postInsightsProvider = FutureProvider.autoDispose.family<PostInsights, String>(
   (ref, postId) => ref.read(insightsRepositoryProvider).postInsights(postId),
 );
 
 /// The numbers for one of the person's own posts, in a sheet over the post.
-Future<void> showPostInsights(BuildContext context, String postId) => showModalBottomSheet<void>(
+Future<void> showPostInsights(BuildContext context, String postId) => showAppSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,

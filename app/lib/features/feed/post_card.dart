@@ -27,6 +27,7 @@ import 'photo_feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
 import 'share_post_sheet.dart';
+import '../../core/widgets/app_sheet.dart';
 
 /// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos,
 /// then the like, comment, share and save icons and the counts.
@@ -282,7 +283,7 @@ class _PostMoreButton extends ConsumerWidget {
           return;
         }
         if (!mine) {
-          showModalBottomSheet<void>(
+          showAppSheet<void>(
             context: context,
             showDragHandle: true,
             builder: (sheetContext) => SafeArea(
@@ -311,7 +312,7 @@ class _PostMoreButton extends ConsumerWidget {
           );
           return;
         }
-        showModalBottomSheet<void>(
+        showAppSheet<void>(
           context: context,
           showDragHandle: true,
           builder: (sheetContext) => SafeArea(
@@ -398,7 +399,7 @@ class _PostTextState extends State<_PostText> {
       ),
       style: widget.large
           ? TextStyle(fontSize: 20, height: 1.3, fontWeight: FontWeight.w600, color: colors.onTile)
-          : TextStyle(fontSize: 15, height: 1.45, color: colors.onTile),
+          : TextStyle(fontSize: 16, height: 1.45, color: colors.onTile),
     );
   }
 }
@@ -475,7 +476,7 @@ class _PostActions extends ConsumerWidget {
         final code? => profileLink(code),
         null => publicWebUrl,
       };
-      return showModalBottomSheet<void>(
+      return showAppSheet<void>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
