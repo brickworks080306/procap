@@ -6,3 +6,6 @@ test-results/
 playwright-report/
 .claude/settings.local.json
 __pycache__/
+
+# Personal work log, kept on this computer only.
+report.txt
