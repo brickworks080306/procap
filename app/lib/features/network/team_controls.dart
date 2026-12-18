@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/undo_snack_bar.dart';
 import '../../l10n/app_localizations.dart';
@@ -21,7 +22,11 @@ void refreshTeams(WidgetRef ref) {
 }
 
 /// Makes a team change on the server, then reloads the team lists; a refusal shows as a friendly message.
-Future<void> changeTeam(BuildContext context, WidgetRef ref, Future<void> Function(TeamRepository repository) change) async {
+Future<void> changeTeam(
+  BuildContext context,
+  WidgetRef ref,
+  Future<void> Function(TeamRepository repository) change,
+) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   try {
@@ -50,7 +55,12 @@ class TeamRow extends StatelessWidget {
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Spacing.x2),
       leading: PersonSquare(name: person.fullName, photoPath: person.photoPath, size: 40, round: true),
-      title: Text(person.fullName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+      title: Text(
+        person.fullName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
       subtitle: below ?? (note == null ? null : Text(note, style: TextStyle(color: colorScheme.onSurfaceVariant))),
       trailing: trailing,
       onTap: highlighted ? null : () => context.push('/profile/people/${person.id}'),
@@ -76,19 +86,19 @@ class TeamRowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: AppLocalizations.of(context).moreOptions,
-        icon: const Icon(Icons.more_vert),
-        onPressed: () async {
-          final chosen = await showModalBottomSheet<bool>(
-            context: context,
-            showDragHandle: true,
-            builder: (context) => SafeArea(
-              child: ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, true)),
-            ),
-          );
-          if (chosen == true) onSelected();
-        },
+    tooltip: AppLocalizations.of(context).moreOptions,
+    icon: const Icon(Icons.more_vert),
+    onPressed: () async {
+      final chosen = await showAppSheet<bool>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => SafeArea(
+          child: ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, true)),
+        ),
       );
+      if (chosen == true) onSelected();
+    },
+  );
 }
 
 /// Who sees my team, as a small chip ("Followers ▾") that opens a radio list from the bottom, like WhatsApp's
@@ -97,26 +107,26 @@ class TeamVisibilityChip extends ConsumerWidget {
   const TeamVisibilityChip({super.key});
 
   static IconData _icon(TeamVisibility visibility) => switch (visibility) {
-        TeamVisibility.onlyMe => Icons.lock_outline,
-        TeamVisibility.followers => Icons.people_outline,
-        TeamVisibility.everyone => Icons.public,
-      };
+    TeamVisibility.onlyMe => Icons.lock_outline,
+    TeamVisibility.followers => Icons.people_outline,
+    TeamVisibility.everyone => Icons.public,
+  };
 
   static String _label(AppLocalizations l10n, TeamVisibility visibility) => switch (visibility) {
-        TeamVisibility.onlyMe => l10n.teamOnlyMe,
-        TeamVisibility.followers => l10n.teamFollowers,
-        TeamVisibility.everyone => l10n.teamEveryone,
-      };
+    TeamVisibility.onlyMe => l10n.teamOnlyMe,
+    TeamVisibility.followers => l10n.teamFollowers,
+    TeamVisibility.everyone => l10n.teamEveryone,
+  };
 
   static String _hint(AppLocalizations l10n, TeamVisibility visibility) => switch (visibility) {
-        TeamVisibility.onlyMe => l10n.teamOnlyMeHint,
-        TeamVisibility.followers => l10n.teamFollowersHint,
-        TeamVisibility.everyone => l10n.teamEveryoneHint,
-      };
+    TeamVisibility.onlyMe => l10n.teamOnlyMeHint,
+    TeamVisibility.followers => l10n.teamFollowersHint,
+    TeamVisibility.everyone => l10n.teamEveryoneHint,
+  };
 
   Future<void> _choose(BuildContext context, WidgetRef ref, TeamVisibility current) async {
     final l10n = AppLocalizations.of(context);
-    final chosen = await showModalBottomSheet<TeamVisibility>(
+    final chosen = await showAppSheet<TeamVisibility>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -214,7 +224,9 @@ class _TeamInvitesState extends ConsumerState<TeamInvites> {
                     children: [
                       PersonSquare(name: leader.fullName, photoPath: leader.photoPath, size: 44, round: true),
                       const SizedBox(width: Spacing.x3),
-                      Expanded(child: _InviteText(text: l10n.teamInviteFrom(leader.fullName), name: leader.fullName)),
+                      Expanded(
+                        child: _InviteText(text: l10n.teamInviteFrom(leader.fullName), name: leader.fullName),
+                      ),
                     ],
                   ),
                   const SizedBox(height: Spacing.x3),
@@ -229,7 +241,11 @@ class _TeamInvitesState extends ConsumerState<TeamInvites> {
                       ),
                       const SizedBox(width: Spacing.x2),
                       Expanded(
-                        child: OutlinedButton(style: _compactButton, onPressed: () => _decline(leader, me), child: Text(l10n.declineButton)),
+                        child: OutlinedButton(
+                          style: _compactButton,
+                          onPressed: () => _decline(leader, me),
+                          child: Text(l10n.declineButton),
+                        ),
                       ),
                     ],
                   ),
@@ -266,11 +282,16 @@ class _InviteText extends StatelessWidget {
     final at = text.indexOf(name);
     if (at < 0) return Text(text);
     return Text.rich(
-      TextSpan(children: [
-        TextSpan(text: text.substring(0, at)),
-        TextSpan(text: name, style: const TextStyle(fontWeight: FontWeight.w700)),
-        TextSpan(text: text.substring(at + name.length)),
-      ]),
+      TextSpan(
+        children: [
+          TextSpan(text: text.substring(0, at)),
+          TextSpan(
+            text: name,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          TextSpan(text: text.substring(at + name.length)),
+        ],
+      ),
     );
   }
 }
@@ -291,26 +312,30 @@ class TeamAction extends ConsumerWidget {
       alignment: Alignment.centerLeft,
       child: switch (link) {
         TeamLink.none => OutlinedButton.icon(
-            onPressed: () => changeTeam(context, ref, (repository) => repository.invite(personId)),
-            icon: const Icon(Icons.group_add_outlined),
-            label: Text(l10n.teamAdd),
-          ),
+          onPressed: () => changeTeam(context, ref, (repository) => repository.invite(personId)),
+          icon: const Icon(Icons.group_add_outlined),
+          label: Text(l10n.teamAdd),
+        ),
         // Tapping takes the invite back; Undo sends it again.
         TeamLink.inviteSent => OutlinedButton.icon(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-              final undo = undoSnackBar(context, l10n.teamInviteTakenBack, () => changeTeam(context, ref, (repository) => repository.invite(personId)));
-              await changeTeam(context, ref, (repository) => repository.endLink(leaderId: me, memberId: personId));
-              messenger.showSnackBar(undo);
-            },
-            icon: const Icon(Icons.schedule),
-            label: Text(l10n.teamInviteSent),
-          ),
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+            final undo = undoSnackBar(
+              context,
+              l10n.teamInviteTakenBack,
+              () => changeTeam(context, ref, (repository) => repository.invite(personId)),
+            );
+            await changeTeam(context, ref, (repository) => repository.endLink(leaderId: me, memberId: personId));
+            messenger.showSnackBar(undo);
+          },
+          icon: const Icon(Icons.schedule),
+          label: Text(l10n.teamInviteSent),
+        ),
         TeamLink.invitedMe => FilledButton.icon(
-            onPressed: () => changeTeam(context, ref, (repository) => repository.accept(personId)),
-            icon: const Icon(Icons.group_add_outlined),
-            label: Text(l10n.teamJoin),
-          ),
+          onPressed: () => changeTeam(context, ref, (repository) => repository.accept(personId)),
+          icon: const Icon(Icons.group_add_outlined),
+          label: Text(l10n.teamJoin),
+        ),
         TeamLink.myMember => Chip(avatar: const Icon(Icons.check), label: Text(l10n.teamInYourTeam)),
         TeamLink.myLeader => Chip(avatar: const Icon(Icons.check), label: Text(l10n.teamYourLeader)),
       },

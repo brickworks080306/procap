@@ -44,9 +44,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         title: Semantics(
           label: l10n.tabProfile,
           excludeSemantics: true,
-          child: Text(
-            l10n.appName.toUpperCase(),
-            style: TextStyle(fontFamily: 'Audiowide', fontSize: 28, letterSpacing: 0.9, color: Theme.of(context).colorScheme.onSurface),
+          // Shrinks rather than cutting to "PR…" when the actions leave little room on a narrow phone.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              l10n.appName.toUpperCase(),
+              style: TextStyle(
+                fontFamily: 'Audiowide',
+                fontSize: 28,
+                letterSpacing: 0.9,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ),
         ),
         // Opened from the top bar, so Back returns there; after a jump straight here, Back goes to the Feed.
@@ -64,20 +74,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             IconButton(
               tooltip: l10n.shareMyProfile,
               icon: const Icon(Icons.ios_share_outlined),
-              onPressed: () => showShareCard(context, ShareCard.profile(name: me.fullName, photoPath: me.photoPath, shareCode: shareCode)),
+              onPressed: () => showShareCard(
+                context,
+                ShareCard.profile(name: me.fullName, photoPath: me.photoPath, shareCode: shareCode),
+              ),
             ),
-          IconButton(tooltip: l10n.saved, icon: const Icon(Icons.bookmark_border), onPressed: () => context.push('/profile/saved')),
+          IconButton(
+            tooltip: l10n.saved,
+            icon: const Icon(Icons.bookmark_border),
+            onPressed: () => context.push('/profile/saved'),
+          ),
         ],
       ),
       body: switch (profile) {
         AsyncData(value: final me?) => _body(context, me),
         AsyncError(:final error) => ListView(
-            padding: const EdgeInsets.all(Spacing.x6),
-            children: [
-              Text(friendlyErrorMessage(error, l10n), textAlign: TextAlign.center),
-              TextButton(onPressed: () => ref.invalidate(myProfileProvider), child: Text(l10n.tryAgain)),
-            ],
-          ),
+          padding: const EdgeInsets.all(Spacing.x6),
+          children: [
+            Text(friendlyErrorMessage(error, l10n), textAlign: TextAlign.center),
+            TextButton(onPressed: () => ref.invalidate(myProfileProvider), child: Text(l10n.tryAgain)),
+          ],
+        ),
         AsyncData() => Center(child: Text(l10n.profileNotFound)),
         _ => ListView(padding: const EdgeInsets.all(Spacing.x4), children: const [ProfileViewSkeleton()]),
       },
@@ -126,7 +143,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   spacing: Spacing.x2,
                   children: [
                     Expanded(
-                      child: OutlinedButton(style: outlined, onPressed: () => context.push('/profile/edit'), child: Text(l10n.editProfile)),
+                      child: OutlinedButton(
+                        style: outlined,
+                        onPressed: () => context.push('/profile/edit'),
+                        child: Text(l10n.editProfile),
+                      ),
                     ),
                     OutlinedButton.icon(
                       style: outlined.copyWith(minimumSize: const WidgetStatePropertyAll(Size(0, 48))),

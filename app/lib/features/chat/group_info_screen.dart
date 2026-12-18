@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
@@ -19,7 +20,11 @@ class GroupInfoScreen extends ConsumerWidget {
 
   final String conversationId;
 
-  Future<void> _change(BuildContext context, WidgetRef ref, Future<void> Function(ChatRepository repository) change) async {
+  Future<void> _change(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> Function(ChatRepository repository) change,
+  ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -96,7 +101,8 @@ class GroupInfoScreen extends ConsumerWidget {
                 ? TextButton(
                     // As wide as its word, not the screen (the theme's buttons fill the width), still 48 dp to tap.
                     style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                    onPressed: () => _change(context, ref, (repository) => repository.removeGroupMember(conversationId, member.id)),
+                    onPressed: () =>
+                        _change(context, ref, (repository) => repository.removeGroupMember(conversationId, member.id)),
                     child: Text(l10n.removeFromGroup),
                   )
                 : null,
@@ -109,7 +115,7 @@ class GroupInfoScreen extends ConsumerWidget {
   Future<List<String>> _pickPeople(BuildContext context, Set<String> inGroup) async {
     final l10n = AppLocalizations.of(context);
     final chosen = <String>{};
-    final added = await showModalBottomSheet<bool>(
+    final added = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

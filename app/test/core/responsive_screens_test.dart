@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:procap/features/profile/city.dart';
+import 'package:procap/features/profile/profile.dart';
+
 import '../support/fake_auth_service.dart';
+import '../support/fake_chat_repository.dart';
 import '../support/fake_feed_repository.dart';
+import '../support/fake_profile_repository.dart';
 import '../support/pump_app.dart';
 
 /// Phone, tablet, computer and a phone on its side. A widget that overflows at any of them makes its test fail.
@@ -11,7 +16,8 @@ const _screens = [Size(375, 812), Size(768, 1024), Size(1440, 900), Size(812, 37
 final _posts = [
   samplePost(
     id: 'p1',
-    body: 'Two corner plots left in Shri Ram Nagar extension, JDA approved, 200 sq yd each. Site visit any day this '
+    body:
+        'Two corner plots left in Shri Ram Nagar extension, JDA approved, 200 sq yd each. Site visit any day this '
         'week, call or message for the layout plan and the price list.',
     authorName: 'Ravi Meena Sharma Jaipurwale Associates',
     authorHeadline: 'Residential broker · Jaipur West · Vaishali Nagar · Mansarovar',
@@ -20,7 +26,49 @@ final _posts = [
     photoCount: 3,
   ),
   samplePost(id: 'p2', body: 'New 2 BHK project in Vaishali Nagar', authorName: 'Neha Jain', minutesAgo: 120),
+  samplePost(
+    id: 'p3',
+    body: 'Site visit Sunday',
+    authorId: FakeAuthService.userId,
+    authorName: 'Asha Sharma',
+    photoCount: 1,
+  ),
 ];
+
+const _ravi = 'b0000000-0000-0000-0000-000000000002';
+
+FakeChatRepository _chats() {
+  final chats = FakeChatRepository(
+    chats: [
+      sampleChat(
+        otherName: 'Ravi Meena Sharma Jaipurwale Associates',
+        preview: 'Is the corner plot in Shri Ram Nagar still available? My client can visit on Sunday morning.',
+        unread: true,
+      ),
+      sampleChat(conversationId: 'g1', groupTitle: 'Jaipur West brokers', preview: 'Meeting at 5', minutesAgo: 90),
+    ],
+  );
+  chats.messages['chat-with-$_ravi'] = [
+    sampleMessage(
+      id: 'm2',
+      body: 'Yes, still available. Price list attached soon. Site visit any day this week, call me before you come.',
+      senderId: FakeAuthService.userId,
+    ),
+    sampleMessage(id: 'm1', body: 'Is the corner plot in Shri Ram Nagar still available?', minutesAgo: 5),
+  ];
+  return chats;
+}
+
+FakeProfileRepository _profiles() {
+  final profiles = FakeProfileRepository(profileExists: true);
+  profiles.profiles[_ravi] = const Profile(
+    id: _ravi,
+    fullName: 'Ravi Meena Sharma Jaipurwale Associates',
+    city: City.jaipur,
+    companyName: 'Shree Homes and Developers Private Limited',
+  );
+  return profiles;
+}
 
 void _atEverySize(String screen, Future<void> Function(WidgetTester tester) open, {bool signedIn = true}) {
   for (final size in _screens) {
@@ -28,7 +76,13 @@ void _atEverySize(String screen, Future<void> Function(WidgetTester tester) open
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await pumpProCapApp(tester, auth: signedIn ? null : FakeAuthService(), feeds: FakeFeedRepository(posts: _posts));
+      await pumpProCapApp(
+        tester,
+        auth: signedIn ? null : FakeAuthService(),
+        feeds: FakeFeedRepository(posts: _posts),
+        chats: _chats(),
+        profiles: _profiles(),
+      );
       await open(tester);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -38,6 +92,15 @@ void _atEverySize(String screen, Future<void> Function(WidgetTester tester) open
 
 Future<void> _scrollTo(WidgetTester tester, String text) =>
     tester.scrollUntilVisible(find.text(text), 100, scrollable: find.byType(Scrollable).first);
+
+// The page's own list: on wide screens the side menu is the first vertical Scrollable, so take the last.
+final _page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+
+Future<void> _openRavi(WidgetTester tester) async {
+  final ravi = find.text('Ravi Meena Sharma Jaipurwale Associates');
+  await tester.scrollUntilVisible(ravi, 100, scrollable: _page);
+  await tester.tap(ravi.first);
+}
 
 void main() {
   _atEverySize('log in', (tester) async {}, signedIn: false);
@@ -51,5 +114,13 @@ void main() {
   _atEverySize('the Create menu', (tester) async {
     final inSideMenu = find.descendant(of: find.byType(NavigationRail), matching: find.text('Create'));
     await tester.tap(inSideMenu.evaluate().isEmpty ? find.byTooltip('Create') : inSideMenu);
+  });
+  _atEverySize('your profile', (tester) async => tester.tap(find.byTooltip('Profile')));
+  _atEverySize('a person\'s profile', _openRavi);
+  _atEverySize('the chat list', (tester) async => tester.tap(find.byTooltip('Messages')));
+  _atEverySize('a conversation', (tester) async {
+    await tester.tap(find.byTooltip('Messages'));
+    await tester.pumpAndSettle();
+    await _openRavi(tester);
   });
 }

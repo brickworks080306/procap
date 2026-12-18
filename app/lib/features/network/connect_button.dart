@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/friendly_error_message.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import 'connections_repository.dart';
@@ -49,7 +50,7 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
 
   Future<void> _confirmRemove() async {
     final l10n = AppLocalizations.of(context);
-    final remove = await showModalBottomSheet<bool>(
+    final remove = await showAppSheet<bool>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -82,34 +83,34 @@ class _ConnectButtonState extends ConsumerState<ConnectButton> {
     final icon = _busy ? const ButtonSpinner() : null;
     return switch (status) {
       ConnectionStatus.none => FilledButton.icon(
-          onPressed: _busy ? null : () => _run((repository) => repository.request(widget.personId)),
-          icon: icon ?? const Icon(Icons.person_add_alt_1),
-          label: Text(l10n.connectButton),
-        ),
+        onPressed: _busy ? null : () => _run((repository) => repository.request(widget.personId)),
+        icon: icon ?? const Icon(Icons.person_add_alt_1),
+        label: Text(l10n.connectButton),
+      ),
       ConnectionStatus.requested => OutlinedButton.icon(
-          onPressed: _busy
-              ? null
-              : () => _run(
-                    (repository) => repository.remove(widget.personId),
-                    done: undoSnackBar(
-                      context,
-                      l10n.requestCancelled,
-                      () => mounted ? _run((repository) => repository.request(widget.personId)) : null,
-                    ),
-                  ),
-          icon: icon ?? const Icon(Icons.schedule),
-          label: Text(l10n.requestedButton),
-        ),
+        onPressed: _busy
+            ? null
+            : () => _run(
+                (repository) => repository.remove(widget.personId),
+                done: undoSnackBar(
+                  context,
+                  l10n.requestCancelled,
+                  () => mounted ? _run((repository) => repository.request(widget.personId)) : null,
+                ),
+              ),
+        icon: icon ?? const Icon(Icons.schedule),
+        label: Text(l10n.requestedButton),
+      ),
       ConnectionStatus.requestReceived => FilledButton.icon(
-          onPressed: _busy ? null : () => _run((repository) => repository.accept(widget.personId)),
-          icon: icon ?? const Icon(Icons.check),
-          label: Text(l10n.acceptButton),
-        ),
+        onPressed: _busy ? null : () => _run((repository) => repository.accept(widget.personId)),
+        icon: icon ?? const Icon(Icons.check),
+        label: Text(l10n.acceptButton),
+      ),
       ConnectionStatus.connected => OutlinedButton.icon(
-          onPressed: _busy ? null : _confirmRemove,
-          icon: icon ?? const Icon(Icons.people_alt_outlined),
-          label: Text(l10n.connectedButton),
-        ),
+        onPressed: _busy ? null : _confirmRemove,
+        icon: icon ?? const Icon(Icons.people_alt_outlined),
+        label: Text(l10n.connectedButton),
+      ),
     };
   }
 }
@@ -151,7 +152,9 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       ref.invalidate(followCountsProvider(widget.personId));
       ref.invalidate(canSeeContentProvider(widget.personId));
       if (from == FollowStatus.requested) {
-        messenger.showSnackBar(undoSnackBar(context, l10n.requestCancelled, () => mounted ? _change(FollowStatus.none) : null));
+        messenger.showSnackBar(
+          undoSnackBar(context, l10n.requestCancelled, () => mounted ? _change(FollowStatus.none) : null),
+        );
       }
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
@@ -163,7 +166,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final status = _status ??
+    final status =
+        _status ??
         switch (widget.following) {
           true => FollowStatus.following,
           false => FollowStatus.none,

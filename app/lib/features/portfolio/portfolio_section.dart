@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/code_point_limit_formatter.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -85,7 +86,7 @@ class PortfolioSection extends ConsumerWidget {
   }
 
   Future<void> _showAddSheet(BuildContext context, WidgetRef ref) async {
-    final added = await showModalBottomSheet<bool>(
+    final added = await showAppSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -130,7 +131,9 @@ class _AddPortfolioItemSheetState extends ConsumerState<_AddPortfolioItemSheet> 
     setState(() => _saving = true);
     try {
       final detail = _detail.text.trim();
-      await ref.read(portfolioRepositoryProvider).add(kind: _kind, title: title, detail: detail.isEmpty ? null : detail, year: year);
+      await ref
+          .read(portfolioRepositoryProvider)
+          .add(kind: _kind, title: title, detail: detail.isEmpty ? null : detail, year: year);
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) setState(() => _error = friendlyErrorMessage(error, l10n));
@@ -151,7 +154,11 @@ class _AddPortfolioItemSheetState extends ConsumerState<_AddPortfolioItemSheet> 
           children: [
             SegmentedButton<PortfolioKind>(
               segments: [
-                ButtonSegment(value: PortfolioKind.project, icon: const Icon(Icons.apartment), label: Text(l10n.portfolioProject)),
+                ButtonSegment(
+                  value: PortfolioKind.project,
+                  icon: const Icon(Icons.apartment),
+                  label: Text(l10n.portfolioProject),
+                ),
                 ButtonSegment(
                   value: PortfolioKind.achievement,
                   icon: const Icon(Icons.emoji_events_outlined),
