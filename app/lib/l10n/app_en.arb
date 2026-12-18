@@ -1159,5 +1159,14 @@
   "errorPasswordShort": "Use at least 8 characters.",
   "errorSmsNotReady": "SMS codes are not ready yet. Sign up with your email or Google.",
   "errorEmailInvalid": "Enter a full email address, like name@gmail.com",
-  "errorSmsFailed": "We could not send the SMS. Check the number and try again."
+  "errorSmsFailed": "We could not send the SMS. Check the number and try again.",
+  "forgotPassword": "Forgot password?",
+  "forgotPasswordTitle": "Reset your password",
+  "forgotPasswordSubtitle": "Enter your username, phone or email. We will send you a code.",
+  "resetCodeSentSms": "We sent a code to the phone number on your account.",
+  "resetCodeSentEmail": "We sent a code to the email on your account.",
+  "saveNewPassword": "Save new password",
+  "resetChooseAccount": "This number has more than one account. Which one?",
+  "resetAccountWithoutUsername": "The account without a username",
+  "errorEmailFailed": "We could not send the email. Try again in a few minutes."
 }

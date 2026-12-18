@@ -780,5 +780,14 @@
   "errorPasswordShort": "कम से कम 8 अक्षर इस्तेमाल करें।",
   "errorSmsNotReady": "SMS कोड अभी तैयार नहीं हैं। ईमेल या Google से साइन अप करें।",
   "errorEmailInvalid": "पूरा ईमेल पता डालें, जैसे name@gmail.com",
-  "errorSmsFailed": "SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।"
+  "errorSmsFailed": "SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "forgotPasswordTitle": "नया पासवर्ड बनाएं",
+  "forgotPasswordSubtitle": "अपना यूज़रनेम, फ़ोन या ईमेल डालें। हम आपको एक कोड भेजेंगे।",
+  "resetCodeSentSms": "हमने आपके अकाउंट के फ़ोन नंबर पर कोड भेजा है।",
+  "resetCodeSentEmail": "हमने आपके अकाउंट के ईमेल पर कोड भेजा है।",
+  "saveNewPassword": "नया पासवर्ड सेव करें",
+  "resetChooseAccount": "इस नंबर पर एक से ज़्यादा अकाउंट हैं। कौन सा?",
+  "resetAccountWithoutUsername": "बिना यूज़रनेम वाला अकाउंट",
+  "errorEmailFailed": "ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।"
 }

@@ -17,9 +17,12 @@ typedef FoundAccount = ({String? email, String? phone});
 
 /// A step of logging in or signing up the server refused; [code] says why (for example `username_taken`).
 class LoginException implements Exception {
-  const LoginException(this.code);
+  const LoginException(this.code, {this.choices = const []});
 
   final String code;
+
+  /// For `choose_account`: the usernames on the number, to pick the one to reset ("" for one without a username).
+  final List<String> choices;
 
   @override
   String toString() => 'LoginException($code)';
@@ -41,7 +44,10 @@ class LoginRepository {
   /// Throws [LoginException] `wrong_login` when there is none, the same whether the name or the password is wrong.
   Future<FoundAccount> findAccount(String identifier, String password) async {
     try {
-      final rows = await _client.rpc<List<dynamic>>('login_handle', params: {'identifier': identifier, 'password': password});
+      final rows = await _client.rpc<List<dynamic>>(
+        'login_handle',
+        params: {'identifier': identifier, 'password': password},
+      );
       if (rows.isEmpty) throw const LoginException('wrong_login');
       final row = rows.first as Map<String, dynamic>;
       return (email: row['email'] as String?, phone: row['phone'] as String?);
@@ -79,9 +85,39 @@ class LoginRepository {
     required String password,
   }) async {
     final body = await _signup({
-      'action': 'create', 'phone': phoneE164, 'code': code, 'username': username, 'password': password,
+      'action': 'create',
+      'phone': phoneE164,
+      'code': code,
+      'username': username,
+      'password': password,
     });
     return body['email'] as String;
+  }
+
+  /// Forgot password: sends a code to the phone (or, without one, the email) of the account for [identifier].
+  /// Returns `sms` or `email`, so the screen can say where to look.
+  Future<String> sendResetCode(String identifier) async {
+    final body = await _signup({'action': 'reset-send', 'identifier': identifier});
+    return body['via'] as String;
+  }
+
+  /// Sets a new [password] once [code] is right; returns the account's username, if it has one.
+  /// Throws [LoginException] `choose_account` with [LoginException.choices] when the number has several accounts:
+  /// call again with one of them as [username].
+  Future<String?> resetPassword({
+    required String identifier,
+    required String code,
+    required String password,
+    String? username,
+  }) async {
+    final body = await _signup({
+      'action': 'reset',
+      'identifier': identifier,
+      'code': code,
+      'password': password,
+      'username': ?username,
+    });
+    return body['username'] as String?;
   }
 
   Future<Map<String, dynamic>> _signup(Map<String, String> body) async {
@@ -90,7 +126,17 @@ class LoginRepository {
       return response.data as Map<String, dynamic>;
     } on FunctionException catch (error) {
       final details = error.details;
-      throw LoginException(details is Map && details['error'] is String ? details['error'] as String : 'server');
+      if (details is! Map || details['error'] is! String) throw const LoginException('server');
+      final choices = details['usernames'];
+      throw LoginException(
+        details['error'] as String,
+        choices: choices is List
+            ? [
+                for (final name in choices)
+                  if (name is String) name,
+              ]
+            : const [],
+      );
     }
   }
 

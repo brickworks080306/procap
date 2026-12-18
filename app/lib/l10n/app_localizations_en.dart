@@ -2819,4 +2819,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorSmsFailed =>
       'We could not send the SMS. Check the number and try again.';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'Enter your username, phone or email. We will send you a code.';
+
+  @override
+  String get resetCodeSentSms =>
+      'We sent a code to the phone number on your account.';
+
+  @override
+  String get resetCodeSentEmail =>
+      'We sent a code to the email on your account.';
+
+  @override
+  String get saveNewPassword => 'Save new password';
+
+  @override
+  String get resetChooseAccount =>
+      'This number has more than one account. Which one?';
+
+  @override
+  String get resetAccountWithoutUsername => 'The account without a username';
+
+  @override
+  String get errorEmailFailed =>
+      'We could not send the email. Try again in a few minutes.';
 }

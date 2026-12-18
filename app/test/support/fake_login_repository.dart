@@ -25,6 +25,12 @@ class FakeLoginRepository implements LoginRepository {
   final List<String> signupCodesSentTo = [];
   final List<({String phone, String username})> phoneAccounts = [];
 
+  /// Forgot password: who asked for a code, the usernames on the number (several make the person pick one), and the
+  /// reset made, whose password then logs in.
+  final List<String> resetCodesSentTo = [];
+  List<String> accountsOnNumber = const [];
+  ({String identifier, String password, String? username})? reset;
+
   /// When set, the next call that can fail fails with this.
   Object? nextError;
 
@@ -42,7 +48,9 @@ class FakeLoginRepository implements LoginRepository {
   @override
   Future<FoundAccount> findAccount(String identifier, String password) async {
     _failIfAsked();
-    if (password != FakeLoginRepository.password) throw const LoginException('wrong_login');
+    if (password != FakeLoginRepository.password && password != reset?.password) {
+      throw const LoginException('wrong_login');
+    }
     return (email: '$identifier@accounts.test', phone: null);
   }
 
@@ -81,5 +89,28 @@ class FakeLoginRepository implements LoginRepository {
     phoneAccounts.add((phone: phoneE164, username: username));
     this.username = username;
     return 'new-account@accounts.test';
+  }
+
+  @override
+  Future<String> sendResetCode(String identifier) async {
+    _failIfAsked();
+    resetCodesSentTo.add(identifier);
+    return identifier.contains('@') ? 'email' : 'sms';
+  }
+
+  @override
+  Future<String?> resetPassword({
+    required String identifier,
+    required String code,
+    required String password,
+    String? username,
+  }) async {
+    _failIfAsked();
+    if (code != FakeAuthService.correctCode) throw const LoginException('wrong_code');
+    if (username == null && accountsOnNumber.length > 1) {
+      throw LoginException('choose_account', choices: accountsOnNumber);
+    }
+    reset = (identifier: identifier, password: password, username: username);
+    return username ?? identifier;
   }
 }

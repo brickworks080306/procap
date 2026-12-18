@@ -4744,6 +4744,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not send the SMS. Check the number and try again.'**
   String get errorSmsFailed;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username, phone or email. We will send you a code.'**
+  String get forgotPasswordSubtitle;
+
+  /// No description provided for @resetCodeSentSms.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to the phone number on your account.'**
+  String get resetCodeSentSms;
+
+  /// No description provided for @resetCodeSentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to the email on your account.'**
+  String get resetCodeSentEmail;
+
+  /// No description provided for @saveNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get saveNewPassword;
+
+  /// No description provided for @resetChooseAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This number has more than one account. Which one?'**
+  String get resetChooseAccount;
+
+  /// No description provided for @resetAccountWithoutUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'The account without a username'**
+  String get resetAccountWithoutUsername;
+
+  /// No description provided for @errorEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send the email. Try again in a few minutes.'**
+  String get errorEmailFailed;
 }
 
 class _AppLocalizationsDelegate

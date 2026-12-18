@@ -2790,4 +2790,35 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorSmsFailed => 'SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get forgotPassword => 'पासवर्ड भूल गए?';
+
+  @override
+  String get forgotPasswordTitle => 'नया पासवर्ड बनाएं';
+
+  @override
+  String get forgotPasswordSubtitle =>
+      'अपना यूज़रनेम, फ़ोन या ईमेल डालें। हम आपको एक कोड भेजेंगे।';
+
+  @override
+  String get resetCodeSentSms =>
+      'हमने आपके अकाउंट के फ़ोन नंबर पर कोड भेजा है।';
+
+  @override
+  String get resetCodeSentEmail => 'हमने आपके अकाउंट के ईमेल पर कोड भेजा है।';
+
+  @override
+  String get saveNewPassword => 'नया पासवर्ड सेव करें';
+
+  @override
+  String get resetChooseAccount =>
+      'इस नंबर पर एक से ज़्यादा अकाउंट हैं। कौन सा?';
+
+  @override
+  String get resetAccountWithoutUsername => 'बिना यूज़रनेम वाला अकाउंट';
+
+  @override
+  String get errorEmailFailed =>
+      'ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।';
 }

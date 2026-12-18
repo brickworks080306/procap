@@ -25,7 +25,10 @@ class IndianMobileInputFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     final digits = nationalDigits(newValue.text);
     final kept = digits.length > 10 ? digits.substring(0, 10) : digits;
-    return TextEditingValue(text: kept, selection: TextSelection.collapsed(offset: kept.length));
+    return TextEditingValue(
+      text: kept,
+      selection: TextSelection.collapsed(offset: kept.length),
+    );
   }
 }
 

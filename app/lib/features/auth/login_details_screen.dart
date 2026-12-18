@@ -104,7 +104,10 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
       switch (widget.mode) {
         case LoginDetailsMode.newPhoneAccount:
           final email = await logins.createPhoneAccount(
-            phoneE164: widget.phoneE164!, code: _code.text, username: _wantedUsername, password: _password.text,
+            phoneE164: widget.phoneE164!,
+            code: _code.text,
+            username: _wantedUsername,
+            password: _password.text,
           );
           await auth.signInWithPassword(email: email, password: _password.text);
         case LoginDetailsMode.firstTime:
@@ -133,7 +136,10 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final (title, subtitle) = switch (widget.mode) {
-      LoginDetailsMode.newPhoneAccount => (l10n.newAccountTitle, l10n.codeSentTo(readablePhone(widget.phoneE164 ?? '+910000000000'))),
+      LoginDetailsMode.newPhoneAccount => (
+        l10n.newAccountTitle,
+        l10n.codeSentTo(readablePhone(widget.phoneE164 ?? '+910000000000')),
+      ),
       LoginDetailsMode.firstTime => (l10n.loginDetailsTitle, l10n.loginDetailsSubtitle),
       LoginDetailsMode.changeUsername => (l10n.usernameLabel, null),
       LoginDetailsMode.changePassword => (l10n.passwordLabel, null),
@@ -171,7 +177,10 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
                   autofocus: !_asksCode,
                   autocorrect: false,
                   autofillHints: const [AutofillHints.newUsername],
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._]')), LengthLimitingTextInputFormatter(30)],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._]')),
+                    LengthLimitingTextInputFormatter(30),
+                  ],
                   decoration: InputDecoration(
                     labelText: l10n.usernameLabel,
                     prefixText: '@',

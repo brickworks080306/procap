@@ -39,3 +39,14 @@
 
 - Real SMS to any number needs an SMS provider (MSG91, paid; planned for launch). Until then only test numbers.
 - Supabase's own emails (email codes) are limited to a few an hour until a mail service (Resend) is connected.
+
+## Forgot password (added 2026-12-18)
+
+- Login screen → "Forgot password?" → username, phone or email → a 6-digit code → new password → signed straight in.
+- The code goes to the account's phone (phone-signup function, same limits as sign-up codes, also to a number that
+  already has 3 accounts), or to its email when it has no phone (Supabase's email code).
+- A number with several accounts: once the code is right, the person picks which account (the code is checked but
+  kept until they pick; wrong tries still count).
+- An unknown name gets the same "code sent" answer, so nobody learns who is on ProCap. Lookups: 10 an hour per network
+  address.
+- Real SMS needs MSG91; until then only test numbers get a code. Email codes need Resend for more than a few an hour.

@@ -64,7 +64,7 @@ set local role service_role;
 select is(public.issue_phone_code('919822200003', '123456', '203.0.113.11'), 'busy',
   'ProCap sends at most 3,000 sign-up codes a day, so strangers cannot run up the SMS bill');
 reset role;
-select ok(not has_function_privilege('anon', 'public.issue_phone_code(text, text, text)', 'execute'),
+select ok(not has_function_privilege('anon', 'public.issue_phone_code(text, text, text, boolean)', 'execute'),
   'visitors cannot make sign-up codes themselves');
 select ok(exists (select 1 from cron.job where jobname = 'forget-phone-codes'), 'old sign-up codes are deleted every day');
 

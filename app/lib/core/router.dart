@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../features/business/business_screen.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
+import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_details_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/phone_screen.dart';
@@ -100,6 +101,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: SetupPath.login,
         builder: (context, state) => const LoginScreen(),
         routes: [
+          _route(
+            path: 'forgot',
+            builder: (context, state) =>
+                ForgotPasswordScreen(identifier: state.extra is String ? state.extra! as String : ''),
+          ),
           _route(
             path: 'phone',
             builder: (context, state) => const PhoneScreen(),
@@ -377,8 +383,7 @@ GoRoute _route({
   pageBuilder: builder == null ? null : (context, state) => _page(state, builder(context, state)),
 );
 
-Page<void> _page(GoRouterState state, Widget screen) =>
-    MaterialPage<void>(
+Page<void> _page(GoRouterState state, Widget screen) => MaterialPage<void>(
   key: state.pageKey,
   name: state.name ?? state.path,
   child: PageColumn(child: screen),

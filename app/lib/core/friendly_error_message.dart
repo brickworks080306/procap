@@ -21,6 +21,7 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       'password_invalid' => l10n.errorPasswordShort,
       'sms_not_ready' => l10n.errorSmsNotReady,
       'sms_failed' => l10n.errorSmsFailed,
+      'email_failed' => l10n.errorEmailFailed,
       _ => l10n.errorGeneric,
     };
   }

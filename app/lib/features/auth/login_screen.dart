@@ -43,7 +43,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
     try {
       final account = await ref.read(loginRepositoryProvider).findAccount(_identifier.text.trim(), _password.text);
-      await ref.read(authServiceProvider).signInWithPassword(email: account.email, phone: account.phone, password: _password.text);
+      await ref
+          .read(authServiceProvider)
+          .signInWithPassword(email: account.email, phone: account.phone, password: _password.text);
     } catch (error) {
       if (mounted) setState(() => _error = friendlyErrorMessage(error, AppLocalizations.of(context)));
     } finally {
@@ -81,12 +83,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onChanged: (_) => _clearError(),
                 onSubmitted: (_) => _logIn(),
               ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  onPressed: () => context.push('/login/forgot', extra: _identifier.text.trim()),
+                  child: Text(l10n.forgotPassword),
+                ),
+              ),
               if (_error != null) ...[
                 const SizedBox(height: Spacing.x3),
                 Text(_error!, style: textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
               ],
               const SizedBox(height: Spacing.x6),
-              FilledButton(onPressed: _ready && !_working ? _logIn : null, child: _working ? const ButtonSpinner() : Text(l10n.logIn)),
+              FilledButton(
+                onPressed: _ready && !_working ? _logIn : null,
+                child: _working ? const ButtonSpinner() : Text(l10n.logIn),
+              ),
               const SizedBox(height: Spacing.x2),
               TextButton(onPressed: () => context.push('/login/phone'), child: Text(l10n.loginWithCode)),
               const SizedBox(height: Spacing.x4),

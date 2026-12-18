@@ -135,11 +135,13 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
               onPressed: _secondsUntilResend == 0 ? _resend : null,
               child: Text(_secondsUntilResend == 0 ? l10n.resendCode : l10n.resendIn(_secondsUntilResend)),
             ),
-            TextButton(onPressed: () => context.pop(), child: Text(widget.isEmail ? l10n.changeEmail : l10n.changeNumber)),
+            TextButton(
+              onPressed: () => context.pop(),
+              child: Text(widget.isEmail ? l10n.changeEmail : l10n.changeNumber),
+            ),
           ],
         ),
       ),
     );
   }
-
 }

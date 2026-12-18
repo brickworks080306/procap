@@ -36,3 +36,24 @@ export function readNewAccount(body: Record<string, unknown>): NewAccount | { er
   if (password.length < minPasswordLength || password.length > maxPasswordLength) return { error: "password_invalid" };
   return { phone, code, username, password };
 }
+
+export type Reset = { identifier: string; code: string; password: string; username?: string };
+
+/** The username, phone number or email a reset is for, trimmed, or null if there is none. */
+export function readIdentifier(input: unknown): string | null {
+  const identifier = typeof input === "string" ? input.trim() : "";
+  return identifier.length > 0 && identifier.length <= 254 ? identifier : null;
+}
+
+/** A forgotten-password reset if it is well formed, or the reason it is not. [username] picks one of several
+ * accounts on a number ("" for the one without a username). */
+export function readReset(body: Record<string, unknown>): Reset | { error: string } {
+  const identifier = readIdentifier(body.identifier);
+  if (!identifier) return { error: "bad_request" };
+  const code = typeof body.code === "string" ? body.code.trim() : "";
+  if (!/^[0-9]{6,8}$/.test(code)) return { error: "wrong_code" };
+  const password = typeof body.password === "string" ? body.password : "";
+  if (password.length < minPasswordLength || password.length > maxPasswordLength) return { error: "password_invalid" };
+  const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : undefined;
+  return username === undefined ? { identifier, code, password } : { identifier, code, password, username };
+}

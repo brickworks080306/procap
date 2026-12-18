@@ -60,10 +60,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
           children: [
             Text(l10n.loginTitle, style: textTheme.headlineSmall),
             const SizedBox(height: Spacing.x2),
-            Text(
-              l10n.loginSubtitle,
-              style: textTheme.bodyLarge?.copyWith(color: secondary),
-            ),
+            Text(l10n.loginSubtitle, style: textTheme.bodyLarge?.copyWith(color: secondary)),
             const SizedBox(height: Spacing.x6),
             TextField(
               controller: _phoneController,
@@ -72,7 +69,12 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               autofillHints: const [AutofillHints.telephoneNumberNational],
               inputFormatters: const [IndianMobileInputFormatter()],
               style: textTheme.headlineSmall,
-              decoration: InputDecoration(labelText: l10n.phoneLabel, prefixText: '+91  ', errorText: _error, errorMaxLines: 4),
+              decoration: InputDecoration(
+                labelText: l10n.phoneLabel,
+                prefixText: '+91  ',
+                errorText: _error,
+                errorMaxLines: 4,
+              ),
               onChanged: (_) => setState(() => _error = null),
               onSubmitted: (_) => _sendCode(),
             ),

@@ -122,6 +122,10 @@ void main() {
     await _scrollTo(tester, 'Create new account');
     await tester.tap(find.text('Create new account'));
   }, signedIn: false);
+  _atEverySize('forgot password', (tester) async {
+    await _scrollTo(tester, 'Forgot password?');
+    await tester.tap(find.text('Forgot password?'));
+  }, signedIn: false);
   _atEverySize('the Feed', (tester) async {});
   _atEverySize('comments', (tester) async => tester.tap(find.byTooltip('Comment').first));
   _atEverySize('a post\'s menu', (tester) async => tester.tap(find.byTooltip('More').first));
