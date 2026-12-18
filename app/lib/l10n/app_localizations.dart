@@ -623,18 +623,6 @@ abstract class AppLocalizations {
   /// **'This profile is not available.'**
   String get profileNotFound;
 
-  /// No description provided for @deviceInUseTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'This phone already has a ProCap account'**
-  String get deviceInUseTitle;
-
-  /// No description provided for @deviceInUseBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.'**
-  String get deviceInUseBody;
-
   /// No description provided for @getVerified.
   ///
   /// In en, this message translates to:
@@ -4505,30 +4493,6 @@ abstract class AppLocalizations {
   /// **'or'**
   String get orLabel;
 
-  /// No description provided for @googleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Already on ProCap with your number? Use it above, then connect Google in Settings.'**
-  String get googleHint;
-
-  /// No description provided for @confirmPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your mobile number'**
-  String get confirmPhoneTitle;
-
-  /// No description provided for @confirmPhoneSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'One number for each account. We will send a 6-digit code by SMS.'**
-  String get confirmPhoneSubtitle;
-
-  /// No description provided for @errorPhoneTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'This number already has a ProCap account. Sign out, sign in with this number, then connect Google in Settings.'**
-  String get errorPhoneTaken;
-
   /// No description provided for @errorGoogleTaken.
   ///
   /// In en, this message translates to:
@@ -4552,6 +4516,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google connected'**
   String get googleConnected;
+
+  /// No description provided for @loginWithPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to ProCap'**
+  String get loginWithPasswordTitle;
+
+  /// No description provided for @loginIdentifierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username, phone or email'**
+  String get loginIdentifierLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordHint;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @logIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logIn;
+
+  /// No description provided for @loginWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with a code instead'**
+  String get loginWithCode;
+
+  /// No description provided for @createNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new account'**
+  String get createNewAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Log in'**
+  String get haveAccount;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get signupTitle;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code to check it is you.'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupWithPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get signupWithPhone;
+
+  /// No description provided for @signupWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signupWithEmail;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailCodeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent to {email}'**
+  String emailCodeSentTo(String email);
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @newAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username and password'**
+  String get newAccountTitle;
+
+  /// No description provided for @newAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You will log in with these.'**
+  String get newAccountSubtitle;
+
+  /// No description provided for @loginDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your username and password'**
+  String get loginDetailsTitle;
+
+  /// No description provided for @loginDetailsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next time, log in with these instead of a code.'**
+  String get loginDetailsSubtitle;
+
+  /// No description provided for @usernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get usernameLabel;
+
+  /// No description provided for @usernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3–30 small letters, numbers, . or _'**
+  String get usernameHint;
+
+  /// No description provided for @usernameFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get usernameFree;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountButton;
+
+  /// No description provided for @usernameSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Username saved'**
+  String get usernameSaved;
+
+  /// No description provided for @passwordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get passwordSaved;
+
+  /// No description provided for @errorWrongLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or password. Check them and try again.'**
+  String get errorWrongLogin;
+
+  /// No description provided for @errorUsernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is taken. Try another.'**
+  String get errorUsernameTaken;
+
+  /// No description provided for @errorUsernameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 3–30 small letters, numbers, . or _'**
+  String get errorUsernameInvalid;
+
+  /// No description provided for @errorUsernameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'That username is not allowed. Try another.'**
+  String get errorUsernameReserved;
+
+  /// No description provided for @errorUsernameTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your username once every 14 days.'**
+  String get errorUsernameTooSoon;
+
+  /// No description provided for @errorNumberFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This number already has 3 accounts. Use another number or your email.'**
+  String get errorNumberFull;
+
+  /// No description provided for @errorPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get errorPasswordShort;
+
+  /// No description provided for @errorSmsNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS codes are not ready yet. Sign up with your email or Google.'**
+  String get errorSmsNotReady;
+
+  /// No description provided for @errorEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full email address, like name@gmail.com'**
+  String get errorEmailInvalid;
 }
 
 class _AppLocalizationsDelegate

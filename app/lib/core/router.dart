@@ -7,7 +7,10 @@ import 'package:go_router/go_router.dart';
 import '../features/business/business_screen.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
+import '../features/auth/login_details_screen.dart';
+import '../features/auth/login_screen.dart';
 import '../features/auth/phone_screen.dart';
+import '../features/auth/signup_screen.dart';
 import '../features/companies/company_screen.dart';
 import '../features/companies/contact_requests_screen.dart';
 import '../features/companies/explore_city_screen.dart';
@@ -42,7 +45,6 @@ import '../features/notifications/notifications_screen.dart';
 import '../features/feed/explore_screen.dart';
 import '../features/feed/feed_screen.dart';
 import '../features/feed/new_post_screen.dart';
-import '../features/onboarding/device_in_use_screen.dart';
 import '../features/onboarding/language_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/starting_screen.dart';
@@ -69,14 +71,14 @@ import 'theme/app_theme.dart';
 abstract final class SetupPath {
   static const language = '/language';
   static const login = '/login';
+  static const signup = '/signup';
   static const starting = '/starting';
-  static const deviceInUse = '/device-in-use';
-  static const confirmPhone = '/confirm-phone';
+  static const loginDetails = '/account-setup';
   static const consent = '/consent';
   static const onboarding = '/onboarding';
   static const restoreAccount = '/restore-account';
 
-  static const all = [language, login, confirmPhone, starting, deviceInUse, consent, onboarding, restoreAccount];
+  static const all = [language, login, signup, starting, loginDetails, consent, onboarding, restoreAccount];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -95,29 +97,44 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: SetupPath.language, builder: (context, state) => const LanguageScreen()),
       GoRoute(
         path: SetupPath.login,
-        builder: (context, state) => const PhoneScreen(),
+        builder: (context, state) => const LoginScreen(),
         routes: [
           GoRoute(
-            path: 'code',
-            // Without a phone number (e.g. an old link) there is nothing to verify: back to step 1.
-            redirect: (context, state) => state.extra is String ? null : SetupPath.login,
-            builder: (context, state) => CodeScreen(phoneE164: state.extra! as String),
+            path: 'phone',
+            builder: (context, state) => const PhoneScreen(),
+            routes: [
+              GoRoute(
+                path: 'code',
+                // Without a phone number (e.g. an old link) there is nothing to verify: back to the number.
+                redirect: (context, state) => state.extra is String ? null : '/login/phone',
+                builder: (context, state) => CodeScreen(sentTo: state.extra! as String),
+              ),
+            ],
           ),
         ],
       ),
       GoRoute(
-        path: SetupPath.confirmPhone,
-        builder: (context, state) => const PhoneScreen(confirmingPhone: true),
+        path: SetupPath.signup,
+        builder: (context, state) => const SignupScreen(),
         routes: [
           GoRoute(
-            path: 'code',
-            redirect: (context, state) => state.extra is String ? null : SetupPath.confirmPhone,
-            builder: (context, state) => CodeScreen(phoneE164: state.extra! as String, confirmingPhone: true),
+            path: 'phone',
+            redirect: (context, state) => state.extra is String ? null : SetupPath.signup,
+            builder: (context, state) =>
+                LoginDetailsScreen(mode: LoginDetailsMode.newPhoneAccount, phoneE164: state.extra! as String),
+          ),
+          GoRoute(
+            path: 'email',
+            redirect: (context, state) => state.extra is String ? null : SetupPath.signup,
+            builder: (context, state) => CodeScreen(sentTo: state.extra! as String, isEmail: true),
           ),
         ],
       ),
       GoRoute(path: SetupPath.starting, builder: (context, state) => const StartingScreen()),
-      GoRoute(path: SetupPath.deviceInUse, builder: (context, state) => const DeviceInUseScreen()),
+      GoRoute(
+        path: SetupPath.loginDetails,
+        builder: (context, state) => const LoginDetailsScreen(mode: LoginDetailsMode.firstTime),
+      ),
       GoRoute(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       GoRoute(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: SetupPath.restoreAccount, builder: (context, state) => const RestoreAccountScreen()),
@@ -179,12 +196,14 @@ String? _redirect(Ref ref, String location) {
   }
 
   if (ref.read(languageProvider) == null) return stayOn(SetupPath.language);
-  if (!ref.read(authServiceProvider).isSignedIn) return stayOn(SetupPath.login);
+  if (!ref.read(authServiceProvider).isSignedIn) {
+    final signingUp = location == SetupPath.signup || location.startsWith('${SetupPath.signup}/');
+    return signingUp ? null : stayOn(SetupPath.login);
+  }
 
   final setupStatus = ref.read(setupStatusProvider);
   if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
-  if (setupStatus.value == SetupStatus.needsPhone) return stayOn(SetupPath.confirmPhone);
-  if (setupStatus.value == SetupStatus.deviceInUse) return stayOn(SetupPath.deviceInUse);
+  if (setupStatus.value == SetupStatus.needsLoginDetails) return stayOn(SetupPath.loginDetails);
   if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
   if (setupStatus.value == SetupStatus.accountDeleted) return stayOn(SetupPath.restoreAccount);
   if (setupStatus.value == SetupStatus.needsProfile) return stayOn(SetupPath.onboarding);
@@ -241,6 +260,8 @@ final List<RouteBase> _profileRoutes = [
         builder: (context, state) => NewPostScreen(initialPhotos: state.extra is List<Uint8List> ? state.extra as List<Uint8List> : const []),
       ),
       GoRoute(path: 'appearance', builder: (context, state) => const AppearanceScreen()),
+      GoRoute(path: 'username', builder: (context, state) => const LoginDetailsScreen(mode: LoginDetailsMode.changeUsername)),
+      GoRoute(path: 'password', builder: (context, state) => const LoginDetailsScreen(mode: LoginDetailsMode.changePassword)),
       GoRoute(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
       GoRoute(path: 'insights', builder: (context, state) => const InsightsScreen()),
       GoRoute(path: 'verify', builder: (context, state) => const VerificationScreen()),

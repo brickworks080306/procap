@@ -7,7 +7,7 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService(Supabase.
 /// Emits on every sign-in and sign-out; watch it to react to either.
 final authChangesProvider = StreamProvider<String?>((ref) => ref.watch(authServiceProvider).changes);
 
-/// Phone and OTP sign-in, and Google. Screens and tests use this, never the Supabase SDK directly.
+/// Password log-in, codes by SMS or email, and Google. Screens and tests use this, never the Supabase SDK directly.
 class AuthService {
   AuthService(this._auth);
 
@@ -23,15 +23,26 @@ class AuthService {
   /// drops an update equal to the last one, so the empty signed-out start and a sign-in must differ.
   Stream<String?> get changes => _auth.onAuthStateChange.map((state) => state.session?.user.id).distinct();
 
-  /// Sends a 6-digit code by SMS to [phoneE164], for example +919876543210.
-  Future<void> sendCode(String phoneE164) => _auth.signInWithOtp(phone: phoneE164);
+  /// Sends a 6-digit code by SMS to [phoneE164], for example +919876543210, to log in to the account made with that
+  /// number. It makes no new account: new accounts sign up with a username and password.
+  Future<void> sendCode(String phoneE164) => _auth.signInWithOtp(phone: phoneE164, shouldCreateUser: false);
 
   Future<void> verifyCode({required String phoneE164, required String code}) =>
       _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.sms);
 
-  /// Whether the account has a confirmed phone number. Accounts made with Google confirm one before setup goes on
-  /// (one phone, one account); the server refuses a profile without it.
-  bool get hasPhone => (_auth.currentUser?.phone ?? '').isNotEmpty;
+  /// Sends a 6-digit code to [email] to sign up with it (or log in, if it already has an account).
+  Future<void> sendEmailCode(String email) => _auth.signInWithOtp(email: email);
+
+  Future<void> verifyEmailCode({required String email, required String code}) =>
+      _auth.verifyOTP(email: email, token: code, type: OtpType.email);
+
+  /// Logs in with a password to the account [email] or [phone] (91 and 10 digits) names.
+  Future<void> signInWithPassword({String? email, String? phone, required String password}) => email != null
+      ? _auth.signInWithPassword(email: email, password: password)
+      : _auth.signInWithPassword(phone: '+$phone', password: password);
+
+  /// Sets or changes the signed-in person's password.
+  Future<void> setPassword(String password) => _auth.updateUser(UserAttributes(password: password));
 
   /// Whether Google is connected to the account, so it can sign in with either.
   bool get hasGoogle => _auth.currentUser?.identities?.any((identity) => identity.provider == 'google') ?? false;
@@ -42,12 +53,6 @@ class AuthService {
 
   /// Connects Google to the signed-in account (Settings), so either signs in to it.
   Future<void> connectGoogle() => _auth.linkIdentity(OAuthProvider.google, redirectTo: _googleReturn);
-
-  /// Sends a code to the number a Google account wants to confirm.
-  Future<void> sendPhoneCheckCode(String phoneE164) => _auth.updateUser(UserAttributes(phone: phoneE164));
-
-  Future<void> verifyPhoneCheckCode({required String phoneE164, required String code}) =>
-      _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.phoneChange);
 
   Future<void> signOut() => _auth.signOut();
 

@@ -308,13 +308,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNotFound => 'This profile is not available.';
 
   @override
-  String get deviceInUseTitle => 'This phone already has a ProCap account';
-
-  @override
-  String get deviceInUseBody =>
-      'Each phone can have only one ProCap account. Sign in with the number first used on this phone, or use another phone.';
-
-  @override
   String get getVerified => 'Get verified';
 
   @override
@@ -2690,21 +2683,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orLabel => 'or';
 
   @override
-  String get googleHint =>
-      'Already on ProCap with your number? Use it above, then connect Google in Settings.';
-
-  @override
-  String get confirmPhoneTitle => 'Add your mobile number';
-
-  @override
-  String get confirmPhoneSubtitle =>
-      'One number for each account. We will send a 6-digit code by SMS.';
-
-  @override
-  String get errorPhoneTaken =>
-      'This number already has a ProCap account. Sign out, sign in with this number, then connect Google in Settings.';
-
-  @override
   String get errorGoogleTaken =>
       'This Google account is already used by another ProCap account.';
 
@@ -2716,4 +2694,125 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get googleConnected => 'Google connected';
+
+  @override
+  String get loginWithPasswordTitle => 'Log in to ProCap';
+
+  @override
+  String get loginIdentifierLabel => 'Username, phone or email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get passwordHint => 'At least 8 characters';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get logIn => 'Log in';
+
+  @override
+  String get loginWithCode => 'Log in with a code instead';
+
+  @override
+  String get createNewAccount => 'Create new account';
+
+  @override
+  String get haveAccount => 'Already have an account? Log in';
+
+  @override
+  String get signupTitle => 'Create your account';
+
+  @override
+  String get signupSubtitle =>
+      'We will send a 6-digit code to check it is you.';
+
+  @override
+  String get signupWithPhone => 'Phone';
+
+  @override
+  String get signupWithEmail => 'Email';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String emailCodeSentTo(String email) {
+    return 'Enter the 6-digit code we sent to $email';
+  }
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get newAccountTitle => 'Pick a username and password';
+
+  @override
+  String get newAccountSubtitle => 'You will log in with these.';
+
+  @override
+  String get loginDetailsTitle => 'Set your username and password';
+
+  @override
+  String get loginDetailsSubtitle =>
+      'Next time, log in with these instead of a code.';
+
+  @override
+  String get usernameLabel => 'Username';
+
+  @override
+  String get usernameHint => '3–30 small letters, numbers, . or _';
+
+  @override
+  String get usernameFree => 'Available';
+
+  @override
+  String get createAccountButton => 'Create account';
+
+  @override
+  String get usernameSaved => 'Username saved';
+
+  @override
+  String get passwordSaved => 'Password changed';
+
+  @override
+  String get errorWrongLogin =>
+      'Wrong username or password. Check them and try again.';
+
+  @override
+  String get errorUsernameTaken => 'That username is taken. Try another.';
+
+  @override
+  String get errorUsernameInvalid => 'Use 3–30 small letters, numbers, . or _';
+
+  @override
+  String get errorUsernameReserved =>
+      'That username is not allowed. Try another.';
+
+  @override
+  String get errorUsernameTooSoon =>
+      'You can change your username once every 14 days.';
+
+  @override
+  String get errorNumberFull =>
+      'This number already has 3 accounts. Use another number or your email.';
+
+  @override
+  String get errorPasswordShort => 'Use at least 8 characters.';
+
+  @override
+  String get errorSmsNotReady =>
+      'SMS codes are not ready yet. Sign up with your email or Google.';
+
+  @override
+  String get errorEmailInvalid =>
+      'Enter a full email address, like name@gmail.com';
 }

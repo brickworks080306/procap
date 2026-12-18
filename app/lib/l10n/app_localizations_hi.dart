@@ -307,13 +307,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get profileNotFound => 'यह प्रोफ़ाइल उपलब्ध नहीं है।';
 
   @override
-  String get deviceInUseTitle => 'इस फ़ोन पर पहले से एक ProCap अकाउंट है';
-
-  @override
-  String get deviceInUseBody =>
-      'एक फ़ोन पर सिर्फ़ एक ProCap अकाउंट हो सकता है। इस फ़ोन पर पहली बार इस्तेमाल हुए नंबर से साइन इन करें, या दूसरा फ़ोन इस्तेमाल करें।';
-
-  @override
   String get getVerified => 'वेरिफ़ाई करवाएँ';
 
   @override
@@ -2662,21 +2655,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get orLabel => 'या';
 
   @override
-  String get googleHint =>
-      'आपके नंबर से ProCap पहले से है? ऊपर वही नंबर डालें, फिर सेटिंग्स में Google जोड़ें।';
-
-  @override
-  String get confirmPhoneTitle => 'अपना मोबाइल नंबर जोड़ें';
-
-  @override
-  String get confirmPhoneSubtitle =>
-      'हर अकाउंट के लिए एक नंबर। हम SMS से 6 अंकों का कोड भेजेंगे।';
-
-  @override
-  String get errorPhoneTaken =>
-      'इस नंबर से ProCap अकाउंट पहले से है। साइन आउट करें, इस नंबर से साइन इन करें, फिर सेटिंग्स में Google जोड़ें।';
-
-  @override
   String get errorGoogleTaken =>
       'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है।';
 
@@ -2688,4 +2666,125 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get googleConnected => 'Google जुड़ा है';
+
+  @override
+  String get loginWithPasswordTitle => 'ProCap में लॉग इन करें';
+
+  @override
+  String get loginIdentifierLabel => 'यूज़रनेम, फ़ोन या ईमेल';
+
+  @override
+  String get passwordLabel => 'पासवर्ड';
+
+  @override
+  String get newPasswordLabel => 'नया पासवर्ड';
+
+  @override
+  String get passwordHint => 'कम से कम 8 अक्षर';
+
+  @override
+  String get showPassword => 'पासवर्ड दिखाएँ';
+
+  @override
+  String get hidePassword => 'पासवर्ड छिपाएँ';
+
+  @override
+  String get logIn => 'लॉग इन करें';
+
+  @override
+  String get loginWithCode => 'कोड से लॉग इन करें';
+
+  @override
+  String get createNewAccount => 'नया अकाउंट बनाएँ';
+
+  @override
+  String get haveAccount => 'पहले से अकाउंट है? लॉग इन करें';
+
+  @override
+  String get signupTitle => 'अपना अकाउंट बनाएँ';
+
+  @override
+  String get signupSubtitle =>
+      'आपकी पहचान जाँचने के लिए हम 6 अंकों का कोड भेजेंगे।';
+
+  @override
+  String get signupWithPhone => 'फ़ोन';
+
+  @override
+  String get signupWithEmail => 'ईमेल';
+
+  @override
+  String get emailLabel => 'ईमेल';
+
+  @override
+  String emailCodeSentTo(String email) {
+    return '$email पर भेजा गया 6 अंकों का कोड डालें';
+  }
+
+  @override
+  String get changeEmail => 'ईमेल बदलें';
+
+  @override
+  String get newAccountTitle => 'यूज़रनेम और पासवर्ड चुनें';
+
+  @override
+  String get newAccountSubtitle => 'इनसे आप लॉग इन करेंगे।';
+
+  @override
+  String get loginDetailsTitle => 'अपना यूज़रनेम और पासवर्ड सेट करें';
+
+  @override
+  String get loginDetailsSubtitle => 'अगली बार कोड के बजाय इनसे लॉग इन करें।';
+
+  @override
+  String get usernameLabel => 'यूज़रनेम';
+
+  @override
+  String get usernameHint => '3–30 छोटे अक्षर, अंक, . या _';
+
+  @override
+  String get usernameFree => 'उपलब्ध है';
+
+  @override
+  String get createAccountButton => 'अकाउंट बनाएँ';
+
+  @override
+  String get usernameSaved => 'यूज़रनेम सेव हो गया';
+
+  @override
+  String get passwordSaved => 'पासवर्ड बदल गया';
+
+  @override
+  String get errorWrongLogin =>
+      'यूज़रनेम या पासवर्ड गलत है। जाँचकर फिर कोशिश करें।';
+
+  @override
+  String get errorUsernameTaken =>
+      'यह यूज़रनेम पहले से लिया हुआ है। कोई दूसरा चुनें।';
+
+  @override
+  String get errorUsernameInvalid =>
+      '3–30 छोटे अक्षर, अंक, . या _ इस्तेमाल करें';
+
+  @override
+  String get errorUsernameReserved =>
+      'यह यूज़रनेम नहीं रखा जा सकता। कोई दूसरा चुनें।';
+
+  @override
+  String get errorUsernameTooSoon =>
+      'यूज़रनेम 14 दिन में एक बार ही बदल सकते हैं।';
+
+  @override
+  String get errorNumberFull =>
+      'इस नंबर पर पहले से 3 अकाउंट हैं। दूसरा नंबर या अपना ईमेल इस्तेमाल करें।';
+
+  @override
+  String get errorPasswordShort => 'कम से कम 8 अक्षर इस्तेमाल करें।';
+
+  @override
+  String get errorSmsNotReady =>
+      'SMS कोड अभी तैयार नहीं हैं। ईमेल या Google से साइन अप करें।';
+
+  @override
+  String get errorEmailInvalid => 'पूरा ईमेल पता डालें, जैसे name@gmail.com';
 }

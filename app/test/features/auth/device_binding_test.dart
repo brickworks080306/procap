@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/core/random_uuid.dart';
 import 'package:procap/features/auth/device_repository.dart';
@@ -11,22 +10,6 @@ import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
-  testWidgets('signing in on a phone that belongs to another account explains why and offers sign out', (tester) async {
-    await pumpProCapApp(
-      tester,
-      devices: FakeDeviceRepository(boundToSomeoneElse: true),
-      consents: FakeConsentRepository(),
-      profiles: FakeProfileRepository(),
-    );
-
-    expect(find.text('This phone already has a ProCap account'), findsOneWidget);
-    expect(find.text('Your privacy'), findsNothing, reason: 'no consent or profile steps on a blocked phone');
-
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter your mobile number'), findsOneWidget);
-  });
-
   testWidgets('the phone is registered during first-run setup', (tester) async {
     final devices = FakeDeviceRepository();
     await pumpProCapApp(tester, devices: devices, consents: FakeConsentRepository(), profiles: FakeProfileRepository());
@@ -34,18 +17,6 @@ void main() {
     expect(devices.registerCalls, 1);
     expect(find.text('Your privacy'), findsOneWidget);
   });
-
-  for (final brightness in Brightness.values) {
-    testWidgets('the blocked-phone screen meets the guidelines in ${brightness.name} mode', (tester) async {
-      tester.platformDispatcher.platformBrightnessTestValue = brightness;
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      await pumpProCapApp(tester, devices: FakeDeviceRepository(boundToSomeoneElse: true), profiles: FakeProfileRepository());
-
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    });
-  }
 
   group('device id', () {
     test('is a version-4 UUID that the database accepts', () {

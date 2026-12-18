@@ -1,11 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/login_repository.dart';
 import '../network/connections_repository.dart';
 import '../levels/level_path.dart';
 import '../network/follow_list_screen.dart';
@@ -84,11 +86,7 @@ class ProfileView extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  if (profile.shareCode case final handle?)
-                                    Text(
-                                      '@$handle',
-                                      style: const TextStyle(fontFamily: procapMono, fontSize: 12, color: procapCardLabel),
-                                    ),
+                                  _Handle(profile),
                                   Text(
                                     profile.fullName,
                                     style: const TextStyle(color: Colors.white, fontSize: 22, height: 1.1, fontWeight: FontWeight.w700, letterSpacing: -0.2),
@@ -358,4 +356,18 @@ class _Contours extends CustomPainter {
 
   @override
   bool shouldRepaint(_Contours oldDelegate) => false;
+}
+
+/// @username over the name, like Instagram; the share code until the person picks a username.
+class _Handle extends ConsumerWidget {
+  const _Handle(this.profile);
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final handle = ref.watch(usernameProvider(profile.id)).value ?? profile.shareCode;
+    if (handle == null) return const SizedBox.shrink();
+    return Text('@$handle', style: const TextStyle(fontFamily: procapMono, fontSize: 12, color: procapCardLabel));
+  }
 }

@@ -11,6 +11,7 @@ import 'package:procap/core/preferences.dart';
 import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
+import 'package:procap/features/auth/login_repository.dart';
 import 'package:procap/features/bytes/bytes_repository.dart';
 import 'package:procap/features/stories/stories_repository.dart';
 import 'package:procap/features/chat/chat_repository.dart';
@@ -64,6 +65,7 @@ import 'fake_friends_map.dart';
 import 'fake_portfolio_repository.dart';
 import 'fake_consent_repository.dart';
 import 'fake_device_repository.dart';
+import 'fake_login_repository.dart';
 import 'fake_event_logger.dart';
 import 'fake_feed_repository.dart';
 import 'fake_games_repository.dart';
@@ -137,7 +139,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 
 /// Starts the whole app the way main() does. By default the person has finished setup:
 /// language chosen, signed in, core consent given, profile created.
-/// Pass [savedSettings], [auth], [devices], [consents] or [profiles] to start at an earlier step,
+/// Pass [savedSettings], [auth], [devices], [logins] (username and password), [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [businesses] to preset a business application, [feeds] to preset the Home feed (empty by default),
 /// [comments] to preset comments, [events] to see logged events, [taps] to see recorded taps (none are recorded without it), [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
 /// map (and the Feed's Map pill), [bytes] for the Bytes row, [stories] for the Stories row, [questions] for Q&A, [nearby] for nearby postings, [levels] for points and levels, [search] for the top bar's search, [team] for team trees, [boosts] for boosts of the person's own posts, [videos] for recording or choosing a video and [tours] for the
@@ -147,6 +149,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   Map<String, Object> savedSettings = finishedSetupSettings,
   FakeAuthService? auth,
   FakeDeviceRepository? devices,
+  FakeLoginRepository? logins,
   FakeConsentRepository? consents,
   FakeProfileRepository? profiles,
   FakeVerificationRepository? verifications,
@@ -197,6 +200,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         authServiceProvider.overrideWithValue(authService),
         videoPickerProvider.overrideWithValue(videos ?? FakeVideoPicker()),
         deviceRepositoryProvider.overrideWithValue(devices ?? FakeDeviceRepository()),
+        loginRepositoryProvider.overrideWithValue(logins ?? FakeLoginRepository()),
         consentRepositoryProvider.overrideWithValue(consentRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),

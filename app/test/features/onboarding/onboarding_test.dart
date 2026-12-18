@@ -49,7 +49,7 @@ void main() {
       await tester.tap(find.text('हिन्दी'));
       await tester.pumpAndSettle();
 
-      expect(find.text('अपना मोबाइल नंबर डालें'), findsOneWidget, reason: 'the sign-in screen is now in Hindi');
+      expect(find.text('ProCap में लॉग इन करें'), findsOneWidget, reason: 'the sign-in screen is now in Hindi');
       expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).locale, const Locale('hi'));
       expect((await SharedPreferences.getInstance()).getString('language'), 'hi');
     });
@@ -157,11 +157,11 @@ void main() {
       await fillIn(tester);
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
-      final remembered = (await SharedPreferences.getInstance()).getString('setup_complete_for_user');
+      final remembered = (await SharedPreferences.getInstance()).getString('setup_v2_complete_for_user');
       expect(remembered, FakeAuthService.userId);
 
       final restartProfiles = FakeProfileRepository();
-      await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'setup_complete_for_user': remembered!}, profiles: restartProfiles);
+      await pumpProCapApp(tester, savedSettings: {...finishedSetupSettings, 'setup_v2_complete_for_user': remembered!}, profiles: restartProfiles);
 
       expect(onTabBar('Home'), findsOneWidget);
       expect(restartProfiles.hasProfileCalls, 0);

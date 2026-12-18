@@ -52,8 +52,8 @@ void main() {
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Appearance'), findsWidgets);
     expect(await scrollTo(tester, find.text('Privacy choices')), findsOneWidget);
+    expect(find.text('Appearance'), findsWidgets, reason: 'above Privacy choices');
   });
 
   testWidgets('the card counts your connections, and tapping Connections opens My network', (tester) async {

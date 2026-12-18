@@ -24,7 +24,7 @@ void main() {
 
     expect(profiles.deletedAt, isNotNull);
     expect(app.auth.isSignedIn, isFalse);
-    expect(find.text('Enter your mobile number'), findsOneWidget);
+    expect(find.text('Log in to ProCap'), findsOneWidget);
   });
 
   testWidgets('signing in to an account deleted less than 30 days ago offers to restore it', (tester) async {

@@ -28,3 +28,7 @@ class IndianMobileInputFormatter extends TextInputFormatter {
     return TextEditingValue(text: kept, selection: TextSelection.collapsed(offset: kept.length));
   }
 }
+
+/// +919876543210 → +91 98765 43210
+String readablePhone(String phoneE164) =>
+    '${phoneE164.substring(0, 3)} ${phoneE164.substring(3, 8)} ${phoneE164.substring(8)}';

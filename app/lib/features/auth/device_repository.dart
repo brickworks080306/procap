@@ -7,7 +7,7 @@ import '../../core/random_uuid.dart';
 
 final deviceRepositoryProvider = Provider<DeviceRepository>((ref) => DeviceRepository(Supabase.instance.client));
 
-/// Binds this phone to the signed-in account (one phone, one account).
+/// Records the phones each account signs in on. Several accounts may share a phone (decided 2026-12-18).
 class DeviceRepository {
   DeviceRepository(this._client);
 
@@ -17,19 +17,13 @@ class DeviceRepository {
   static const _deviceIdKey = 'device_id';
 
   /// Registers this phone for the signed-in person.
-  /// Throws [DeviceInUseException] if the phone already belongs to another account.
   Future<void> register() async {
     // The browser demo (README, built with DEMO_BUILD=true) has no phone to bind. Other builds always bind, web too.
     if (const bool.fromEnvironment('DEMO_BUILD')) return;
-    try {
-      await _client.rpc<void>('register_device', params: {
-        'device_id': await _deviceId(),
-        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-      });
-    } on PostgrestException catch (error) {
-      if (error.message == 'device_in_use') throw const DeviceInUseException();
-      rethrow;
-    }
+    await _client.rpc<void>('register_device', params: {
+      'device_id': await _deviceId(),
+      'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+    });
   }
 
   /// This install's id, created on first use and kept in secure storage.
@@ -41,10 +35,6 @@ class DeviceRepository {
     await _storage.write(key: _deviceIdKey, value: created);
     return created;
   }
-}
-
-class DeviceInUseException implements Exception {
-  const DeviceInUseException();
 }
 
 bool isDeviceId(String value) =>

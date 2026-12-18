@@ -2,19 +2,35 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/auth/login_repository.dart';
 import '../l10n/app_localizations.dart';
 
 /// A short, friendly message for a failed network or sign-in step, telling the person what to do next.
 String friendlyErrorMessage(Object error, AppLocalizations l10n) {
   if (error is SocketException || error is AuthRetryableFetchException) return l10n.errorNoInternet;
+  if (error is LoginException) {
+    return switch (error.code) {
+      'wrong_login' => l10n.errorWrongLogin,
+      'wrong_code' || 'expired' => l10n.errorWrongCode,
+      'too_many_tries' || 'too_many_codes' => l10n.errorTooManyTries,
+      'username_taken' => l10n.errorUsernameTaken,
+      'username_invalid' => l10n.errorUsernameInvalid,
+      'username_reserved' => l10n.errorUsernameReserved,
+      'username_too_soon' => l10n.errorUsernameTooSoon,
+      'number_full' => l10n.errorNumberFull,
+      'password_invalid' => l10n.errorPasswordShort,
+      'sms_not_ready' => l10n.errorSmsNotReady,
+      _ => l10n.errorGeneric,
+    };
+  }
   if (error is AuthException) {
     return switch (error.code) {
       'otp_expired' || 'invalid_credentials' => l10n.errorWrongCode,
       'over_sms_send_rate_limit' || 'over_request_rate_limit' => l10n.errorTooManyTries,
       // Set on the third confirmed violation (resolve_reports in the database).
       'user_banned' => l10n.errorAccountClosed,
-      // A Google account tried to confirm a number that another account already uses (one phone, one account).
-      'phone_exists' => l10n.errorPhoneTaken,
+      // Supabase's own password rule, if it is stricter than the app's 8 characters.
+      'weak_password' => l10n.errorPasswordShort,
       'identity_already_exists' => l10n.errorGoogleTaken,
       _ => l10n.errorGeneric,
     };

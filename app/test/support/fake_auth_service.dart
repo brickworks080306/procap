@@ -44,10 +44,6 @@ class FakeAuthService implements AuthService {
     _changes.add(userId);
   }
 
-  /// Whether the account has a confirmed phone: false for a new Google account.
-  @override
-  bool hasPhone = true;
-
   @override
   bool hasGoogle = false;
 
@@ -55,17 +51,19 @@ class FakeAuthService implements AuthService {
   int googleSignIns = 0;
   int googleConnects = 0;
 
-  /// Numbers a phone-check code was sent to, in order.
-  final List<String> phoneChecksSentTo = [];
+  /// Email addresses a sign-up code was sent to, in order.
+  final List<String> emailCodesSentTo = [];
 
-  /// When set, the next sendPhoneCheckCode call fails with this error.
-  Object? phoneCheckError;
+  /// Password sign-ins: the email or phone and password used.
+  final List<({String? email, String? phone, String password})> passwordSignIns = [];
+
+  /// Passwords set or changed, in order.
+  final List<String> passwordsSet = [];
 
   @override
   Future<void> signInWithGoogle() async {
     googleSignIns++;
     isSignedIn = true;
-    hasPhone = false;
     hasGoogle = true;
     _changes.add(userId);
   }
@@ -77,20 +75,24 @@ class FakeAuthService implements AuthService {
   }
 
   @override
-  Future<void> sendPhoneCheckCode(String phoneE164) async {
-    final error = phoneCheckError;
-    if (error != null) {
-      phoneCheckError = null;
-      throw error;
-    }
-    phoneChecksSentTo.add(phoneE164);
+  Future<void> sendEmailCode(String email) async => emailCodesSentTo.add(email);
+
+  @override
+  Future<void> verifyEmailCode({required String email, required String code}) async {
+    if (code != correctCode) throw const AuthApiException('Token has expired or is invalid', code: 'otp_expired');
+    isSignedIn = true;
+    _changes.add(userId);
   }
 
   @override
-  Future<void> verifyPhoneCheckCode({required String phoneE164, required String code}) async {
-    if (code != correctCode) throw const AuthApiException('Token has expired or is invalid', code: 'otp_expired');
-    hasPhone = true;
+  Future<void> signInWithPassword({String? email, String? phone, required String password}) async {
+    passwordSignIns.add((email: email, phone: phone, password: password));
+    isSignedIn = true;
+    _changes.add(userId);
   }
+
+  @override
+  Future<void> setPassword(String password) async => passwordsSet.add(password);
 
   @override
   Future<void> signOut() async {
