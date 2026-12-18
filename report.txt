@@ -89,3 +89,4 @@ ProCap work report
 2026-12-18: Passwords and usernames deployed live (database, phone-signup function with test numbers 00004-00006, app and website from Brick's Vercel account).
 2026-12-18: Fixed phone sign-up failing ('That didn't go through'): server function can now check usernames; applied live.
 2026-12-18: Fixed new accounts on the web demo failing at 'Tell us about you' (demo now registers its device); app redeployed.
+2026-12-18: Real SMS through MSG91 built (sign-up codes and log-in codes via Send SMS hook); waits for MSG91 account, DLT template and keys. Not deployed yet.
