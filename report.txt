@@ -97,3 +97,4 @@ ProCap work report
 2026-12-18: Responsive Profile and Chat deployed live (Vercel, Brick's account).
 2026-12-18: Responsive Explore, Tours, Games, Notifications, Settings, Insights and Search deployed live (Vercel, Brick's account).
 2026-12-18: Responsive work finished: Business, Groups, network, maps, levels, settings pages, stories and bytes deployed live (Vercel, Brick's account).
+2026-12-18: Notifications built: push notifications on phones and in the browser (Firebase, send-push function, chat messages show name and text), in-app list shows 8 with Show more, keeps the last 30 days, and a Follow requests card for private accounts; live.
