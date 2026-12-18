@@ -86,3 +86,4 @@ ProCap work report
 2026-12-17: Google sign-in deployed live (database, website and app; Vercel, Brick's account). Google provider settings still to be added in Supabase.
 2026-12-17: Google return address fix deployed live (app, Vercel, Brick's account).
 2026-12-18: Passwords and usernames built (log in with username/phone/email + password, sign up by phone or email code or Google, up to 3 accounts per number); not deployed yet.
+2026-12-18: Passwords and usernames deployed live (database, phone-signup function with test numbers 00004-00006, app and website from Brick's Vercel account).
