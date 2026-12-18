@@ -35,12 +35,10 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!-- The app is made for phones: on a wide screen it stays phone-sized in the middle instead of stretching. -->
+  <!-- The app fills the window and lays itself out for it: phone menu on phones, side menu on tablets and computers. -->
   <style>
-    html, body { margin: 0; height: 100%; background: #1b1b1b; }
-    body { display: flex; justify-content: center; }
-    #app { width: 100%; max-width: 440px; height: 100%; }
-    @media (min-width: 600px) { #app { box-shadow: 0 0 0 1px #333, 0 24px 64px rgba(0, 0, 0, 0.5); } }
+    html, body { margin: 0; height: 100%; }
+    #app { width: 100%; height: 100%; }
   </style>
   <div id="app"></div>
   <script src="flutter_bootstrap.js" async></script>
