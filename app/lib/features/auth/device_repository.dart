@@ -18,8 +18,7 @@ class DeviceRepository {
 
   /// Registers this phone for the signed-in person.
   Future<void> register() async {
-    // The browser demo (README, built with DEMO_BUILD=true) has no phone to bind. Other builds always bind, web too.
-    if (const bool.fromEnvironment('DEMO_BUILD')) return;
+    // Every build registers, the browser demo too: a profile can only be made on a registered device.
     await _client.rpc<void>('register_device', params: {
       'device_id': await _deviceId(),
       'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
