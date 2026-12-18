@@ -6,7 +6,7 @@
 
 | Setting | Production value | Local value | Why |
 |---|---|---|---|
-| Phone sign-in | Phone provider on, **Confirm phone on** | Phone sign-up off, confirmations on | Log in with a code. New phone accounts are made only by the `phone-signup` function, which keeps the 3-accounts-per-number limit; with Confirm phone off, anyone could sign up with someone else's number without a code (security review 2026-12-18) |
+| Phone sign-in | Phone provider on, **Confirm phone on** | Phone provider on, confirmations on | Log in with a code. New phone accounts are made only by the `phone-signup` function, which keeps the 3-accounts-per-number limit; with Confirm phone off, anyone could sign up with someone else's number without a code (security review 2026-12-18) |
 | SMS provider | Authentication > Hooks > Send SMS → HTTPS, URL `https://<ref>.supabase.co/functions/v1/send-sms`; copy the hook secret into the function secret `SEND_SMS_HOOK_SECRET` | Placeholder Twilio values | Codes go through MSG91 (`_shared/msg91.ts`) |
 | MSG91 | Function secrets `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` (a DLT-approved template whose variable is `otp`, e.g. "##otp## is your ProCap code. Do not share it.") | None | Used by `send-sms` and `phone-signup` |
 | Sign-up test numbers | **None**: remove the function secret `TEST_PHONE_CODES` | `TEST_PHONE_CODES` | They get a fixed code without an SMS |

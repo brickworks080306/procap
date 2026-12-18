@@ -257,10 +257,11 @@ otp_expiry = 3600
 # content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
-# Allow/disallow new user signups via SMS to your project. Off: new phone accounts are made only by the phone-signup
-# function, which keeps the limit of 3 accounts per number; "log in with a code" is for existing accounts.
-enable_signup = false
-# If enabled, users need to confirm their phone number before signing in.
+# Allow/disallow new user signups via SMS to your project. (In the CLI this switches the whole phone provider, so it
+# stays on for "log in with a code"; new phone accounts come from the phone-signup function.)
+enable_signup = true
+# If enabled, users need to confirm their phone number before signing in. On: otherwise anyone could sign up with
+# someone else's number without a code (production must match: docs/production-settings.md).
 enable_confirmations = true
 # Template for sending OTP to users
 template = "Your code is {{ .Code }}"
