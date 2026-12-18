@@ -8,7 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../features/feed/create_sheet.dart';
 import 'app_tab.dart';
 import 'theme/app_theme.dart';
-import 'wide_layout.dart';
+import 'breakpoints.dart';
 
 /// The frame around every tab: the tab's screen plus the floating bottom menu. Shown once setup is done, so it is
 /// also where app-open work starts (sharing the friends map area, turning on push notifications).
