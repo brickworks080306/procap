@@ -4738,6 +4738,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a full email address, like name@gmail.com'**
   String get errorEmailInvalid;
+
+  /// No description provided for @errorSmsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send the SMS. Check the number and try again.'**
+  String get errorSmsFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -6,12 +6,15 @@
 
 | Setting | Production value | Local value | Why |
 |---|---|---|---|
-| Phone sign-up | On | On | Phone and OTP is the only sign-in (PRD) |
-| SMS provider | Send SMS hook → Edge Function calling WhatsApp OTP, with MSG91 SMS as fallback (Task 11.4) | Placeholder Twilio values | Cheapest delivery in India |
+| Phone sign-up | On | On | Log in with a code; new phone accounts are made by the `phone-signup` function (ADR 0018) |
+| SMS provider | Authentication > Hooks > Send SMS → HTTPS, URL `https://<ref>.supabase.co/functions/v1/send-sms`; copy the hook secret into the function secret `SEND_SMS_HOOK_SECRET` | Placeholder Twilio values | Codes go through MSG91 (`_shared/msg91.ts`) |
+| MSG91 | Function secrets `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID` (a DLT-approved template whose variable is `otp`, e.g. "##otp## is your ProCap code. Do not share it.") | None | Used by `send-sms` and `phone-signup` |
+| Sign-up test numbers | **None**: remove the function secret `TEST_PHONE_CODES` | `TEST_PHONE_CODES` | They get a fixed code without an SMS |
 | Test OTP numbers | **None** | `919999900001`–`03` with code `123456` | Test numbers bypass SMS; never ship them |
 | SMS max frequency | 60 seconds | 60 seconds | Matches the app's "Send again" timer |
 | Codes per number | At most 5 in 10 minutes, enforced in the Send SMS hook | Not enforced locally | Supabase has no per-number counter; the hook must keep one |
-| Email sign-in | Off | Default | Not used |
+| Email sign-in | On; minimum password length 8; "Magic Link" template shows the code with `{{ .Token }}` | Default | Sign-up by email code and password log-in (ADR 0018) |
+| Email sending | Custom SMTP: Resend (`smtp.resend.com`, port 465, user `resend`, password = Resend API key), sender on a verified domain | Inbucket | Supabase's own mail sends only a few an hour |
 
 ## Database and storage
 

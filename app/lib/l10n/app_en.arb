@@ -1158,5 +1158,6 @@
   "errorNumberFull": "This number already has 3 accounts. Use another number or your email.",
   "errorPasswordShort": "Use at least 8 characters.",
   "errorSmsNotReady": "SMS codes are not ready yet. Sign up with your email or Google.",
-  "errorEmailInvalid": "Enter a full email address, like name@gmail.com"
+  "errorEmailInvalid": "Enter a full email address, like name@gmail.com",
+  "errorSmsFailed": "We could not send the SMS. Check the number and try again."
 }

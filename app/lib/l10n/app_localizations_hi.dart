@@ -2787,4 +2787,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorEmailInvalid => 'पूरा ईमेल पता डालें, जैसे name@gmail.com';
+
+  @override
+  String get errorSmsFailed => 'SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।';
 }

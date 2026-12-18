@@ -28,7 +28,7 @@ more than one account (for example a personal and a business one) on one number 
 
 - Fake accounts are slowed by the per-number limit and by codes, not stopped outright; team points still count only
   verified, active members.
-- Until an SMS provider is set up, only test numbers (server setting `TEST_PHONE_CODES`) get a sign-up code.
+- SMS goes through MSG91 (decided 2026-12-18): sign-up codes from `phone-signup`, log-in codes through Supabase's Send SMS hook (`send-sms`). Until its keys are set, only test numbers (`TEST_PHONE_CODES`) get a code.
 - Email codes need Supabase's email templates to include the code (`{{ .Token }}`), and real volume needs a mail
   service (Resend).
 - Not built yet: "Forgot password" for accounts made by phone. Accounts made by email or Google, and older phone

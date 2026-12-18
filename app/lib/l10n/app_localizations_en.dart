@@ -2815,4 +2815,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorEmailInvalid =>
       'Enter a full email address, like name@gmail.com';
+
+  @override
+  String get errorSmsFailed =>
+      'We could not send the SMS. Check the number and try again.';
 }

@@ -779,5 +779,6 @@
   "errorNumberFull": "इस नंबर पर पहले से 3 अकाउंट हैं। दूसरा नंबर या अपना ईमेल इस्तेमाल करें।",
   "errorPasswordShort": "कम से कम 8 अक्षर इस्तेमाल करें।",
   "errorSmsNotReady": "SMS कोड अभी तैयार नहीं हैं। ईमेल या Google से साइन अप करें।",
-  "errorEmailInvalid": "पूरा ईमेल पता डालें, जैसे name@gmail.com"
+  "errorEmailInvalid": "पूरा ईमेल पता डालें, जैसे name@gmail.com",
+  "errorSmsFailed": "SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।"
 }

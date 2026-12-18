@@ -425,3 +425,7 @@ enabled = true
 # Anyone may sign up, so the function checks no token; its limits live in the database.
 [functions.phone-signup]
 verify_jwt = false
+
+# Called by Supabase Auth (Send SMS hook), which signs each call; the function checks that signature itself.
+[functions.send-sms]
+verify_jwt = false

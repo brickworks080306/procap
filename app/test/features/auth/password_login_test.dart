@@ -148,6 +148,18 @@ void main() {
       expect(find.text('This number already has 3 accounts. Use another number or your email.'), findsOneWidget);
     });
 
+    testWidgets('an SMS that could not be sent says to check the number', (tester) async {
+      final logins = FakeLoginRepository()..nextError = const LoginException('sms_failed');
+      await pumpProCapApp(tester, auth: FakeAuthService(), logins: logins);
+      await openSignup(tester);
+      await tester.enterText(field('Mobile number'), '9876543210');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Get code'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('We could not send the SMS. Check the number and try again.'), findsOneWidget);
+    });
+
     testWidgets('by email: the code signs in, then a username and password are set', (tester) async {
       final auth = FakeAuthService();
       final logins = FakeLoginRepository(hasUsername: false, hasPassword: false, auth: auth);
