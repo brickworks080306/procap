@@ -6,9 +6,14 @@ import 'package:procap/core/file_sharer.dart';
 class FakeFileSharer implements FileSharer {
   final List<({Uint8List bytes, String fileName, String mimeType, String? text})> shared = [];
 
+  /// False acts like a computer's browser, which downloads the file instead of opening a share sheet.
+  bool hasShareSheet = true;
+
   @override
-  Future<void> share({required Uint8List bytes, required String fileName, required String mimeType, String? text}) async =>
-      shared.add((bytes: bytes, fileName: fileName, mimeType: mimeType, text: text));
+  Future<bool> share({required Uint8List bytes, required String fileName, required String mimeType, String? text}) async {
+    shared.add((bytes: bytes, fileName: fileName, mimeType: mimeType, text: text));
+    return hasShareSheet;
+  }
 
   final List<String> sharedTexts = [];
 

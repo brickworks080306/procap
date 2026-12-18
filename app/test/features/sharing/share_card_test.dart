@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/sharing/share_card.dart';
 import 'package:procap/l10n/app_localizations.dart';
@@ -36,6 +37,33 @@ void main() {
     final image = await tester.runAsync(() => decodeImageFromList(sharer.shared.single.bytes));
     expect((image!.width, image.height), (1080, 1920));
     expect(events.single, containsPair('name', 'share'));
+  });
+
+  testWidgets('with no share sheet (a computer browser) the card downloads and the link is copied', (tester) async {
+    usePhoneScreen(tester);
+    final sharer = FakeFileSharer()..hasShareSheet = false;
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await pumpProCapApp(tester, fileSharer: sharer);
+    await tester.tap(navButton('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Share my profile'));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      await tester.tap(find.widgetWithText(FilledButton, 'Share'));
+      for (var tries = 0; copied == null && tries < 100; tries++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    });
+    await tester.pumpAndSettle();
+
+    expect(copied, 'https://procap.brickbytes.in/u/ab3cd4ef');
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('a certificate card links to its check page, still carrying the invite code', (tester) async {

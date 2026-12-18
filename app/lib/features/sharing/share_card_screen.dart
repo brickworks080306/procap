@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/event_logger.dart';
@@ -42,12 +43,17 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
       image.dispose();
       final card = widget.card;
       ref.read(eventLoggerProvider).log('share', subjectType: card.kind.name, subjectId: card.subjectId ?? card.shareCode);
-      await ref.read(fileSharerProvider).share(
+      final opened = await ref.read(fileSharerProvider).share(
         bytes: png,
         fileName: 'procap-card-${DateTime.now().millisecondsSinceEpoch}.png',
         mimeType: 'image/png',
         text: '${l10n.shareCardMessage} ${card.url}',
       );
+      if (!opened) {
+        // A computer's browser has no share sheet: the card was downloaded, so hand over the link too.
+        await Clipboard.setData(ClipboardData(text: card.url));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.linkCopied)));
+      }
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
     } finally {
