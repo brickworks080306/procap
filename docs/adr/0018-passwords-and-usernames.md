@@ -33,3 +33,12 @@ more than one account (for example a personal and a business one) on one number 
   service (Resend).
 - Not built yet: "Forgot password" for accounts made by phone. Accounts made by email or Google, and older phone
   accounts, can log in with a code and change the password in Settings.
+
+## Security review, 2026-12-18
+
+Hardened in `20261218113749_login_hardening.sql`:
+- Password log-in is limited per network address (30 per 15 minutes), per name from one address (10) and per name overall (50), so a stranger cannot lock someone out from one address; an unknown name costs the same password check, so the answer time does not reveal who is on ProCap.
+- Sign-up codes are limited per network address (5 an hour, 20 a day), per number (5 an hour, 10 a day) and for all of ProCap (3,000 a day, raise as sign-ups grow), so strangers cannot run up the SMS bill. A number that already has 3 accounts gets the same "sent" answer and no SMS. Codes are deleted a day after the last one.
+- Names containing procap or brickbytes (also with 0 or 1) are reserved; a name someone changes away from stays theirs for 14 days.
+- Test sign-up numbers stop working once MSG91 is set up; the website's Google sign-in never deletes an account.
+- Production must have Confirm phone and Confirm email on (docs/production-settings.md), or anyone could sign up with someone else's number or address.

@@ -35,10 +35,13 @@ function isRateLimited(error: AuthError) {
  * per phone in 10 minutes). This server calls Supabase Auth for everyone, so Auth's own per-address limits would
  * count the server, not the person. The address comes from x-forwarded-for, which Vercel sets itself; behind any
  * other host, make sure the proxy overwrites it. */
+async function callerIp(): Promise<string> {
+  return (
+    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
+  );
+}
+
 async function allowSignInTry(phone: string | null): Promise<boolean> {
-  const callerIp =
-    (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
   const { url } = supabaseEnv();
   const serviceKey = supabaseServiceKey();
   const response = await fetch(`${url}/rest/v1/rpc/allow_staff_sign_in`, {
@@ -48,7 +51,7 @@ async function allowSignInTry(phone: string | null): Promise<boolean> {
       Authorization: `Bearer ${serviceKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ caller_ip: callerIp, phone }),
+    body: JSON.stringify({ caller_ip: await callerIp(), phone }),
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok)
@@ -112,8 +115,8 @@ export async function verifyCode(
 }
 
 /** Signs in with a username, phone number or email and the password, like the app: login_handle finds the account
- * the password belongs to (10 tries per name in 15 minutes), then Supabase signs in to it. A wrong name and a wrong
- * password give the same answer. */
+ * the password belongs to, then Supabase signs in to it. A wrong name and a wrong password give the same answer.
+ * This server asks on the person's behalf, so it passes their address for login_handle's per-address limits. */
 export async function signInWithPassword(
   destination: SignInDestination,
   _previous: PasswordState,
@@ -124,16 +127,45 @@ export async function signInWithPassword(
   if (!identifier || !password) return { error: m.wrongLogin };
   if (!(await allowSignInTry(null))) return { error: m.tooManyTries };
   const supabase = await createStaffClient();
-  const found = await supabase.rpc("login_handle", { identifier, password });
-  if (found.error)
-    return { error: found.error.message === "too_many_tries" ? m.tooManyTries : m.failed };
-  const account = (found.data as { email: string | null; phone: string | null }[])[0];
+  const found = await findLogin(identifier, password);
+  if (found === "too_many_tries") return { error: m.tooManyTries };
+  if (found === "failed") return { error: m.failed };
+  const account = found[0];
   if (!account) return { error: m.wrongLogin };
   const { error } = account.email
     ? await supabase.auth.signInWithPassword({ email: account.email, password })
-    : await supabase.auth.signInWithPassword({ phone: `+${account.phone}`, password });
-  if (error) return { error: isRateLimited(error) ? m.tooManyTries : m.wrongLogin };
+    : await supabase.auth.signInWithPassword({
+        phone: `+${account.phone}`,
+        password,
+      });
+  if (error)
+    return { error: isRateLimited(error) ? m.tooManyTries : m.wrongLogin };
   redirect(destinationOrAdmin(destination));
+}
+
+type LoginHandle = { email: string | null; phone: string | null };
+
+async function findLogin(
+  identifier: string,
+  password: string,
+): Promise<LoginHandle[] | "too_many_tries" | "failed"> {
+  const { url } = supabaseEnv();
+  const serviceKey = supabaseServiceKey();
+  const response = await fetch(`${url}/rest/v1/rpc/login_handle`, {
+    method: "POST",
+    headers: {
+      apikey: serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ identifier, password, caller_ip: await callerIp() }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (response.ok) return (await response.json()) as LoginHandle[];
+  const error = (await response.json().catch(() => null)) as {
+    message?: string;
+  } | null;
+  return error?.message === "too_many_tries" ? "too_many_tries" : "failed";
 }
 
 /** Starts Google sign-in: Google sends the person back to /auth/callback, which opens [destination] only for an
