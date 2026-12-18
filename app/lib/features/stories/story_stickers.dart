@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/emoji_button.dart';
 import '../../l10n/app_localizations.dart';
 import 'story_text.dart';
@@ -19,7 +20,7 @@ final storyBadges = <(String emoji, String Function(AppLocalizations) label, Col
 
 /// The sticker sheet, like Instagram's: emoji on one tab, property labels on the other. Returns the picked one, to be
 /// placed in the middle of the photo, or null when closed.
-Future<StoryText?> pickStorySticker(BuildContext context) => showModalBottomSheet<StoryText>(
+Future<StoryText?> pickStorySticker(BuildContext context) => showAppSheet<StoryText>(
       context: context,
       showDragHandle: true,
       builder: (context) => const _StickerSheet(),

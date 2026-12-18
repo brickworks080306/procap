@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
@@ -148,4 +149,29 @@ void main() {
   _atEverySize('Search', (tester) async => tester.tap(find.byTooltip('Search')));
   _atEverySize('Settings', (tester) async => _openFromProfile(tester, 'Settings'));
   _atEverySize('Insights', (tester) async => _openFromProfile(tester, 'Insights'));
+  // Pages reached from Settings and Profile, opened by address. Not awaited: push finishes only when the page closes.
+  for (final page in [
+    'business',
+    'groups',
+    'network',
+    'friends-map',
+    'verify',
+    'levels',
+    'boosts',
+    'saved',
+    'privacy',
+    'appearance',
+    'username',
+    'password',
+    'edit',
+  ]) {
+    _atEverySize('/profile/$page', (tester) async {
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).push('/profile/$page');
+    });
+  }
+  _atEverySize('the Add a story menu', (tester) async {
+    await tester.tap(find.byTooltip('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a story'));
+  });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/friendly_error_message.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/choice_tiles.dart';
@@ -237,7 +238,7 @@ Future<void> dropByte(BuildContext context, WidgetRef ref, {ImageSource? source,
   try {
     final photos = await pickPhotos(context, maxDimension: 1600, limit: maxBytesAtOnce, source: source);
     if (photos.isEmpty || !context.mounted) return;
-    final shape = await showModalBottomSheet<ByteShape>(context: context, showDragHandle: true, builder: (context) => _ShapePicker());
+    final shape = await showAppSheet<ByteShape>(context: context, showDragHandle: true, builder: (context) => _ShapePicker());
     if (shape == null) return;
     final repository = ref.read(bytesRepositoryProvider);
     final userId = ref.read(authServiceProvider).currentUserId!;

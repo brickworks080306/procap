@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/decode_width.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../levels/person_level.dart';
@@ -116,7 +117,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
   /// Your own story: who viewed it, in a sheet. The story waits while the sheet is open.
   Future<void> _showViewers(Story story) async {
     _timer.stop();
-    await showModalBottomSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (_) => StoryViewersSheet(story: story));
+    await showAppSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (_) => StoryViewersSheet(story: story));
     if (mounted && _timer.value > 0) unawaited(_timer.forward());
   }
 

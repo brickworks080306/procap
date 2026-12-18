@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/decode_width.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/photo_picker.dart';
 import '../../core/theme/app_theme.dart';
@@ -138,7 +139,7 @@ enum _StoryMedia {
 
 Future<_StoryMedia?> _chooseStoryMedia(BuildContext context) {
   final l10n = AppLocalizations.of(context);
-  return showModalBottomSheet<_StoryMedia>(
+  return showAppSheet<_StoryMedia>(
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
