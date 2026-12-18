@@ -4,7 +4,7 @@
 //   {action: "create", phone, code, username, password}   → makes the account; the app then signs in with `email`
 // Each account gets its own internal login address, so several accounts can share one number. Until an SMS provider
 // is set up, only test numbers in the TEST_PHONE_CODES setting get a code. No numbers or codes are logged.
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { normalisePhone, readNewAccount, testPhoneCodes } from "./rules.ts";
 
 const loginDomain = "accounts.procap.brickbytes.in";
@@ -36,7 +36,7 @@ Deno.serve(async (request) => {
   }
 });
 
-type Client = ReturnType<typeof createClient>;
+type Client = SupabaseClient;
 
 async function sendCode(supabase: Client, input: unknown): Promise<Response> {
   const phone = normalisePhone(input);
