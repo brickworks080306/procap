@@ -1,4 +1,4 @@
--- One phone, one account.
+-- Phones (devices) people sign in on. Several accounts may share one phone (decided 2026-12-18: switch accounts).
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(8);
@@ -30,17 +30,16 @@ select throws_ok(
 select throws_ok($$select * from public.devices$$, '42501', null, 'the app cannot read the devices table');
 
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
-select throws_ok(
+select lives_ok(
   $$select public.register_device('11111111-1111-4111-8111-111111111111', 'android')$$,
-  'P0001', 'device_in_use',
-  'a second account cannot sign in on a phone bound to someone else'
+  'a second account can sign in on the same phone'
 );
 
 reset role;
 select is(
-  (select user_id from public.devices where device_id = '11111111-1111-4111-8111-111111111111'),
-  'a0000000-0000-0000-0000-000000000001'::uuid,
-  'the phone stays bound to the first account'
+  (select count(*)::int from public.devices where device_id = '11111111-1111-4111-8111-111111111111'),
+  2,
+  'the phone is listed once for each account on it'
 );
 
 set local role anon;

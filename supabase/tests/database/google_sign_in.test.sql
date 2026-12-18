@@ -1,10 +1,10 @@
--- Google sign-in: an account made with Google gets a profile only once it has confirmed a phone number (one phone,
--- one account), with the core notice agreed and a registered phone, like every account.
+-- Google sign-in: an account gets a profile only once it has a checked phone number or a checked email (Google checks
+-- the email), with the core notice agreed and a registered phone, like every account.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(3);
 
--- A Google account: an email, no phone yet.
+-- An account with an email that is not checked yet, and no phone.
 insert into auth.users (id, email, aud, role)
 values ('9009e000-0000-0000-0000-000000000001', 'asha@example.com', 'authenticated', 'authenticated');
 insert into public.devices (device_id, user_id, platform)
@@ -17,20 +17,20 @@ set local request.jwt.claims = '{"sub": "9009e000-0000-0000-0000-000000000001", 
 select throws_ok(
   $$insert into public.profiles (id, full_name, city, confirmed_adult)
     values ('9009e000-0000-0000-0000-000000000001', 'Asha', 'jaipur', true)$$,
-  '42501', null, 'a Google account cannot create a profile before confirming a phone number');
+  '42501', null, 'an account with no checked phone or email cannot create a profile');
 
 reset role;
--- What Supabase Auth does once the code sent to the new number is confirmed.
-update auth.users set phone = '919000000001', phone_confirmed_at = now() where id = '9009e000-0000-0000-0000-000000000001';
+-- What Supabase Auth records once Google (or an email code) confirms the address.
+update auth.users set email_confirmed_at = now() where id = '9009e000-0000-0000-0000-000000000001';
 set local role authenticated;
 select lives_ok(
   $$insert into public.profiles (id, full_name, city, confirmed_adult)
     values ('9009e000-0000-0000-0000-000000000001', 'Asha', 'jaipur', true)$$,
-  'with its phone confirmed, it creates its profile');
+  'with its email checked, it creates its profile');
 
 reset role;
-select ok(not has_function_privilege('anon', 'private.has_confirmed_phone(uuid)', 'execute'),
-  'visitors cannot ask whether an account has a phone');
+select ok(not has_function_privilege('anon', 'private.has_checked_contact(uuid)', 'execute'),
+  'visitors cannot ask whether an account has a checked contact');
 
 select * from finish();
 rollback;
