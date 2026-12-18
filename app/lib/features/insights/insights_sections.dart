@@ -40,7 +40,8 @@ Widget _section<T>(BuildContext context, String title, AsyncValue<T> value, Widg
     child: Padding(
       padding: const EdgeInsets.all(Spacing.x4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // Full width even when the body is one short line, so the cards line up on a wide screen.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: Spacing.x3),

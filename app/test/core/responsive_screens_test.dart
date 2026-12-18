@@ -96,6 +96,19 @@ Future<void> _scrollTo(WidgetTester tester, String text) =>
 // The page's own list: on wide screens the side menu is the first vertical Scrollable, so take the last.
 final _page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
 
+Future<void> _openTab(WidgetTester tester, String tab) async {
+  final inSideMenu = find.descendant(of: find.byType(NavigationRail), matching: find.text(tab));
+  await tester.tap(inSideMenu.evaluate().isEmpty ? find.byTooltip(tab) : inSideMenu);
+}
+
+Future<void> _openFromProfile(WidgetTester tester, String button) async {
+  await tester.tap(find.byTooltip('Profile'));
+  await tester.pumpAndSettle();
+  final page = find.ancestor(of: find.text('Add a story'), matching: find.byType(Scrollable)).first;
+  await tester.scrollUntilVisible(find.text(button), 100, scrollable: page);
+  await tester.tap(find.text(button).first);
+}
+
 Future<void> _openRavi(WidgetTester tester) async {
   final ravi = find.text('Ravi Meena Sharma Jaipurwale Associates');
   await tester.scrollUntilVisible(ravi, 100, scrollable: _page);
@@ -123,4 +136,16 @@ void main() {
     await tester.pumpAndSettle();
     await _openRavi(tester);
   });
+  _atEverySize('Explore', (tester) async => _openTab(tester, 'Explore'));
+  _atEverySize('Q&A', (tester) async {
+    await _openTab(tester, 'Explore');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Q&A').first);
+  });
+  _atEverySize('Tours', (tester) async => _openTab(tester, 'Tours'));
+  _atEverySize('Games', (tester) async => _openTab(tester, 'Games'));
+  _atEverySize('Notifications', (tester) async => tester.tap(find.byTooltip('Notifications')));
+  _atEverySize('Search', (tester) async => tester.tap(find.byTooltip('Search')));
+  _atEverySize('Settings', (tester) async => _openFromProfile(tester, 'Settings'));
+  _atEverySize('Insights', (tester) async => _openFromProfile(tester, 'Insights'));
 }
