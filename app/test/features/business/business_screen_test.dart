@@ -50,6 +50,8 @@ void main() {
     await type(tester, 'GST number', '08abcde1234f1z5');
     await type(tester, 'RERA registration number', 'raj/p/2019/1234');
     await scrollTo(tester, find.text('Add photo'));
+    await tester.ensureVisible(find.text('Add photo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Add photo'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Take a photo'));

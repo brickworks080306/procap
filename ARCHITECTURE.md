@@ -27,6 +27,7 @@ Both clients talk to Supabase directly. Access is controlled by row-level securi
 | `lib/core/app_tab.dart` | The five bottom tabs; the router and the tab bar both read from it |
 | `lib/core/router.dart` | All routes. Each tab is a branch with its own navigation stack |
 | `lib/core/home_shell.dart` | The frame around every tab: screen plus bottom navigation bar |
+| `lib/core/wide_layout.dart` | One app for every screen: from 600 px wide (tablets, laptops) a side menu replaces the bottom menu and screens sit in a centred column |
 | `lib/core/theme/` | Colours, spacing, radii and text styles (ported from Astryx neutral), and the light/dark setting |
 | `lib/core/preferences.dart` | Device-local settings |
 | `lib/core/paged_list.dart` | `PagedListController`: a list loaded a page at a time with a cursor (used by groups; older lists predate it) |

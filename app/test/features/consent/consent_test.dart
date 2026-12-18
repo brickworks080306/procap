@@ -85,6 +85,10 @@ void main() {
 
   group('privacy choices in Profile', () {
     Future<FakeConsentRepository> openPrivacyChoices(WidgetTester tester, Map<ConsentKind, bool> current) async {
+      // A tall phone, so the whole list of choices is on screen at once.
+      tester.view.physicalSize = const Size(1080, 4800);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
       final consents = (await pumpProCapApp(tester, consents: FakeConsentRepository(current: current))).consents;
       await tapInSettings(tester, 'Privacy choices');
       return consents;

@@ -9,6 +9,7 @@ import 'core/router.dart';
 import 'core/tap_recorder.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode.dart';
+import 'core/wide_layout.dart';
 import 'features/auth/secure_session_storage.dart';
 import 'features/levels/badge_celebration.dart';
 import 'l10n/app_localizations.dart';
@@ -55,7 +56,8 @@ class ProCapApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
       // New badges are celebrated on top of every screen; taps on every screen can feed the tap heatmaps.
-      builder: (context, child) => TapRecorder(child: BadgeCelebrations(child: child!)),
+      // One app for every screen: phones as designed, tablets and computers with a side menu and a centred column.
+      builder: (context, child) => TapRecorder(child: ResponsiveFrame(child: BadgeCelebrations(child: child!))),
     );
   }
 }

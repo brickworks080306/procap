@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../features/feed/create_sheet.dart';
 import 'app_tab.dart';
 import 'theme/app_theme.dart';
+import 'wide_layout.dart';
 
 /// The frame around every tab: the tab's screen plus the floating bottom menu. Shown once setup is done, so it is
 /// also where app-open work starts (sharing the friends map area, turning on push notifications).
@@ -24,7 +25,8 @@ class HomeShell extends ConsumerWidget {
       // Screens scroll under the floating menu.
       extendBody: true,
       body: shell,
-      bottomNavigationBar: ProcapDock(
+      // On wide screens the side menu takes the bottom menu's place.
+      bottomNavigationBar: hasSideMenu(context) ? null : ProcapDock(
         currentIndex: shell.currentIndex,
         // Tapping the current tab again returns to its first screen, as in Instagram.
         onTabSelected: (index) =>

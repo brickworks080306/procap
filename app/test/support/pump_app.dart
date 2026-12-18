@@ -185,6 +185,9 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakePushMessaging? push,
   FakeVideoPicker? videos,
 }) async {
+  // ProCap is built for phones first: a test that did not choose a screen runs on a phone-sized one, not on the test
+  // runner's 800 × 600 window, which counts as a tablet and gets the side menu.
+  if (tester.view.physicalSize == const Size(2400, 1800)) usePhoneScreen(tester);
   // Report post visibility every frame instead of on a timer the test would have to wait for.
   VisibilityDetectorController.instance.updateInterval = Duration.zero;
   SharedPreferences.setMockInitialValues(savedSettings);
