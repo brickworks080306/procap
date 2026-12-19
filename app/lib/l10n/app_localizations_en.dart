@@ -2867,4 +2867,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lensCompanies => 'Companies';
+
+  @override
+  String get workWithUs => 'Work with us';
+
+  @override
+  String get associateRequested => 'Request sent';
+
+  @override
+  String get acceptInvite => 'Accept invite';
+
+  @override
+  String get declineInvite => 'Decline';
+
+  @override
+  String get youWorkHere => 'You work here';
+
+  @override
+  String get leaveCompanyTitle => 'Leave this company?';
+
+  @override
+  String get leaveCompanyBody =>
+      'You will no longer be able to join its offers and targets.';
+
+  @override
+  String get leaveCompanyButton => 'Leave';
+
+  @override
+  String get associateJoined => 'You are now an associate';
+
+  @override
+  String get associateRequestSent => 'Request sent. The company will reply.';
+
+  @override
+  String get offerAssociatesOnly => 'Only for this company\'s associates';
+
+  @override
+  String notifyCompanyInvite(String name) {
+    return '$name invited you to work with their company. Tap to see it';
+  }
 }

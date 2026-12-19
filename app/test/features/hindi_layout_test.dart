@@ -172,7 +172,9 @@ void main() {
     await tester.scrollUntilVisible(find.text('श्री होम्स'), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('श्री होम्स'));
     await tester.pumpAndSettle();
-    expect(find.text('मैं शामिल हूँ'), findsOneWidget);
+    // Not hired by the company: the offer shows, locked, with Work with us next to Follow.
+    expect(find.text('सिर्फ़ इस कंपनी के एसोसिएट के लिए'), findsOneWidget);
+    expect(find.text('हमारे साथ काम करें'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('शहर देखें'), 200, scrollable: find.byType(Scrollable).last);

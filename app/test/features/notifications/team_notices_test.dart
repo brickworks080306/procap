@@ -18,6 +18,18 @@ void main() {
     expect(notice('contact_request').route, '/chats/company-requests');
   });
 
+  test('a company\'s invite to work with it opens the company\'s page', () {
+    final invite = AppNotification(
+      id: 2,
+      kindCode: 'company_invite',
+      createdAt: DateTime.utc(2026, 12, 19),
+      actorName: 'Ravi',
+      subjectId: 'c1',
+    );
+    expect(invite.text(l10n), 'Ravi invited you to work with their company. Tap to see it');
+    expect(invite.route, '/home/companies/c1');
+  });
+
   test('a kind the app does not know yet shows a general line', () {
     expect(notice('badge_earned').text(l10n), 'You have a new update');
   });

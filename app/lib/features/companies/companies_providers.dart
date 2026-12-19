@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/paged_list.dart';
 import '../profile/city.dart';
 
+import '../auth/auth_service.dart';
 import '../profile/profile_providers.dart';
 import 'companies_repository.dart';
 
@@ -24,6 +25,12 @@ final companyOffersProvider = FutureProvider.autoDispose.family<List<CompanyOffe
 
 final contactRequestsProvider =
     FutureProvider.autoDispose<List<ContactRequest>>((ref) => ref.watch(companiesRepositoryProvider).myContactRequests());
+
+final myAssociateStatusProvider = FutureProvider.autoDispose.family<AssociateStatus?, String>((ref, companyId) async {
+  final userId = ref.watch(authServiceProvider).currentUserId;
+  if (userId == null) return null;
+  return ref.watch(companiesRepositoryProvider).myAssociateStatus(companyId, userId);
+});
 
 final isFollowingCompanyProvider = FutureProvider.autoDispose.family<bool, String>(
     (ref, companyId) => ref.watch(companiesRepositoryProvider).isFollowing(companyId));

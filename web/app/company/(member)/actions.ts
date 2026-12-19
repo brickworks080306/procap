@@ -22,6 +22,7 @@ function failure(error: PostgrestError | { message: string; code?: string }): Ac
   if (error.message === "person_not_found") return { error: messages.admin.shareCodeInvalid };
   if (error.message === "monthly_limit") return { error: m.monthlyLimit };
   if (error.message === "request_open") return { error: m.requestOpen };
+  if (error.message === "too_many_tries") return { error: messages.admin.tooManyTries };
   return { error: messages.admin.failed };
 }
 
@@ -158,6 +159,37 @@ export async function addMember(companyId: string, _previous: ActionState, form:
   if (error) return failure(error);
   refresh();
   return done;
+}
+
+/** Invites a person by their profile code, or approves them if they already asked to join. */
+export async function inviteAssociate(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
+  if (!uuidPattern.test(companyId)) return { error: messages.admin.failed };
+  const supabase = await createCompanyClient();
+  const person = await personIdByShareCode(supabase, String(form.get("shareCode") ?? ""));
+  if (!person) return { error: messages.admin.shareCodeInvalid };
+  return associateStatus(await supabase.rpc("invite_associate", { company: companyId, person }));
+}
+
+export async function approveAssociate(companyId: string, person: string): Promise<ActionState> {
+  if (!uuidPattern.test(companyId) || !uuidPattern.test(person)) return { error: messages.admin.failed };
+  const supabase = await createCompanyClient();
+  return associateStatus(await supabase.rpc("invite_associate", { company: companyId, person }));
+}
+
+/** Removes an associate, declines a request to join or cancels an invite; the database keeps the history. */
+export async function removeAssociate(companyId: string, person: string): Promise<ActionState> {
+  if (!uuidPattern.test(companyId) || !uuidPattern.test(person)) return { error: messages.admin.failed };
+  const supabase = await createCompanyClient();
+  const { error } = await supabase.rpc("remove_associate", { company: companyId, person });
+  if (error) return failure(error);
+  refresh();
+  return { error: null, done: m.associateRemoved };
+}
+
+function associateStatus({ data, error }: { data: unknown; error: PostgrestError | null }): ActionState {
+  if (error) return failure(error);
+  refresh();
+  return { error: null, done: data === "active" ? m.associateAdded : m.associateInvited };
 }
 
 export async function removeMember(companyId: string, person: string): Promise<ActionState> {

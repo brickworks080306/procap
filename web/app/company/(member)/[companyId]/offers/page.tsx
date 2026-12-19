@@ -16,7 +16,7 @@ type Offer = { id: string; kind: keyof typeof m.offerKinds; title: string; start
 // Counts come from company_offer_counts(): only the company's staff may read them.
 type OfferCounts = { offer_id: string; view_count: number; opt_in_count: number };
 
-/** Incentives and targets the company gives associates, with how many saw and opted in. */
+/** Incentives and targets the company gives associates, with how many saw and opted in; each opens who opted in. */
 export default async function CompanyOffersPage({ params }: PageProps<"/company/[companyId]/offers">) {
   const { companyId } = await params;
   const access = await companyAccess(companyId);
@@ -48,6 +48,7 @@ export default async function CompanyOffersPage({ params }: PageProps<"/company/
             {offers.data.map((offer) => (
               <ListItem
                 key={offer.id}
+                href={`/company/${companyId}/offers/${offer.id}`}
                 label={`${m.offerKinds[offer.kind]}: ${offer.title}`}
                 description={`${offer.starts_on} – ${offer.ends_on} · ${countsByOffer.get(offer.id)?.view_count ?? 0} / ${countsByOffer.get(offer.id)?.opt_in_count ?? 0} ${m.offerCounts}`}
                 endContent={

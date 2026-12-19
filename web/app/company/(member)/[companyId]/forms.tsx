@@ -13,7 +13,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
 import { ActionForm, useDoneToast } from "../../../_components/action-form";
-import { addMember, addOffer, addProject, saveAbout, uploadLogo } from "../actions";
+import { addMember, addOffer, addProject, inviteAssociate, saveAbout, uploadLogo } from "../actions";
 import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.company;
@@ -82,6 +82,16 @@ export function AddMemberForm({ companyId }: { companyId: string }) {
           <SubmitButton key={role} name="role" value={role} label={`${m.addMember}: ${m.roles[role]}`} />
         ))}
       </HStack>
+    </ActionForm>
+  );
+}
+
+export function InviteAssociateForm({ companyId }: { companyId: string }) {
+  const [shareCode, setShareCode] = useState("");
+  return (
+    <ActionForm action={inviteAssociate.bind(null, companyId)} onDone={() => setShareCode("")}>
+      <TextInput label={m.shareCodeLabel} htmlName="shareCode" value={shareCode} onChange={setShareCode} />
+      <SubmitButton label={m.inviteAssociate} isDisabled={shareCode.trim() === ""} />
     </ActionForm>
   );
 }

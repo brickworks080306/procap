@@ -395,6 +395,26 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await page.getByRole("button", { name: "Post" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Incentive: Diwali bonus" })).toContainText("0 / 0 views · opted in");
 
+  // Our associates: invite Editor Kabir by his code; Meera asked to join, and approving her lets her opt in.
+  await insertRows("company_associates", { company_id: company.id, user_id: meera.id, status: "applied" });
+  await menuLink(page, "Our associates").click();
+  await page.getByLabel(/Their profile code/).fill(editor.shareCode);
+  await page.getByRole("button", { name: "Invite" }).click();
+  await expect(page.getByText("Invite sent").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Invited, waiting for them (1)" })).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "Meera Findable" }).getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Added as an associate").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Associates (1)" })).toBeVisible();
+  // Meera opts in from the app; the offer then shows who opted in.
+  const [offer] = await fetch(`${supabaseUrl}/rest/v1/company_offers?company_id=eq.${company.id}&select=id`, {
+    headers: admin,
+  }).then((response) => response.json() as Promise<{ id: string }[]>);
+  await insertRows("offer_opt_ins", { offer_id: offer.id, user_id: meera.id });
+  await menuLink(page, "Offers and targets").click();
+  await page.getByRole("link", { name: /Incentive: Diwali bonus/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Diwali bonus" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toBeVisible();
+
   // City insights: totals only, small numbers hidden (a row three weeks back, which the daily job leaves alone).
   const monday = new Date(Date.now() - 21 * 24 * 60 * 60 * 1000);
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));

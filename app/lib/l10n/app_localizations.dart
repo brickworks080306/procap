@@ -4828,6 +4828,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Companies'**
   String get lensCompanies;
+
+  /// No description provided for @workWithUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Work with us'**
+  String get workWithUs;
+
+  /// No description provided for @associateRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get associateRequested;
+
+  /// No description provided for @acceptInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept invite'**
+  String get acceptInvite;
+
+  /// No description provided for @declineInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get declineInvite;
+
+  /// No description provided for @youWorkHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You work here'**
+  String get youWorkHere;
+
+  /// No description provided for @leaveCompanyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this company?'**
+  String get leaveCompanyTitle;
+
+  /// No description provided for @leaveCompanyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will no longer be able to join its offers and targets.'**
+  String get leaveCompanyBody;
+
+  /// No description provided for @leaveCompanyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveCompanyButton;
+
+  /// No description provided for @associateJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now an associate'**
+  String get associateJoined;
+
+  /// No description provided for @associateRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. The company will reply.'**
+  String get associateRequestSent;
+
+  /// No description provided for @offerAssociatesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for this company\'s associates'**
+  String get offerAssociatesOnly;
+
+  /// No description provided for @notifyCompanyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to work with their company. Tap to see it'**
+  String notifyCompanyInvite(String name);
 }
 
 class _AppLocalizationsDelegate

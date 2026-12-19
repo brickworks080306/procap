@@ -2837,4 +2837,43 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lensCompanies => 'कंपनियाँ';
+
+  @override
+  String get workWithUs => 'हमारे साथ काम करें';
+
+  @override
+  String get associateRequested => 'अनुरोध भेजा';
+
+  @override
+  String get acceptInvite => 'न्योता मानें';
+
+  @override
+  String get declineInvite => 'मना करें';
+
+  @override
+  String get youWorkHere => 'आप यहाँ काम करते हैं';
+
+  @override
+  String get leaveCompanyTitle => 'यह कंपनी छोड़ें?';
+
+  @override
+  String get leaveCompanyBody =>
+      'आप इसके ऑफ़र और टारगेट में हिस्सा नहीं ले पाएंगे।';
+
+  @override
+  String get leaveCompanyButton => 'छोड़ें';
+
+  @override
+  String get associateJoined => 'अब आप एसोसिएट हैं';
+
+  @override
+  String get associateRequestSent => 'अनुरोध भेजा गया। कंपनी जवाब देगी।';
+
+  @override
+  String get offerAssociatesOnly => 'सिर्फ़ इस कंपनी के एसोसिएट के लिए';
+
+  @override
+  String notifyCompanyInvite(String name) {
+    return '$name ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें';
+  }
 }

@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets('a running offer shows on the company page, counts as seen, and I\'m in opts in', (tester) async {
-    final repository = companies();
+    final repository = companies()..associateStatus[shree] = AssociateStatus.active;
     await openShreeHomes(tester, repository);
 
     expect(find.text('Offers and targets'), findsOneWidget);
@@ -80,6 +80,44 @@ void main() {
     await tester.tap(find.text("You're in"));
     await tester.pumpAndSettle();
     expect(repository.optedIn, isEmpty);
+  });
+
+  testWidgets('someone not hired sees the offer but cannot opt in, and Work with us asks to join', (tester) async {
+    final repository = companies();
+    await openShreeHomes(tester, repository);
+
+    expect(find.text('Diwali bonus'), findsOneWidget, reason: 'everyone sees a company\'s offers');
+    expect(find.text("I'm in"), findsNothing);
+    final locked = find.widgetWithText(OutlinedButton, "Only for this company's associates");
+    expect(locked, findsOneWidget);
+    expect(tester.widget<OutlinedButton>(locked).onPressed, isNull);
+
+    await tester.tap(find.text('Work with us'));
+    await tester.pumpAndSettle();
+    expect(repository.associateStatus[shree], AssociateStatus.applied);
+    expect(find.text('Request sent'), findsOneWidget);
+    expect(find.text('Request sent. The company will reply.'), findsOneWidget);
+    expect(find.text("I'm in"), findsNothing, reason: 'a request is not yet a job');
+  });
+
+  testWidgets('accepting a company\'s invite makes me an associate who can opt in', (tester) async {
+    final repository = companies()..associateStatus[shree] = AssociateStatus.invited;
+    await openShreeHomes(tester, repository);
+
+    await tester.tap(find.text('Accept invite'));
+    await tester.pumpAndSettle();
+    expect(repository.associateStatus[shree], AssociateStatus.active);
+    expect(find.text('You work here'), findsOneWidget);
+    await tester.tap(find.text("I'm in"));
+    await tester.pumpAndSettle();
+    expect(repository.optedIn, {'o1'});
+
+    await tester.tap(find.text('You work here'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
+    expect(repository.associateStatus[shree], AssociateStatus.ended);
+    expect(find.text('Work with us'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

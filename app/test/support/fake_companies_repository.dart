@@ -19,6 +19,7 @@ class FakeCompaniesRepository implements CompaniesRepository {
   final Set<String> following = {};
   final Set<String> viewedOffers = {};
   final Set<String> optedIn = {};
+  final Map<String, AssociateStatus> associateStatus = {};
   final List<ContactRequest> contactRequestList;
   final List<String> accepted = [];
   final List<String> declined = [];
@@ -80,6 +81,20 @@ class FakeCompaniesRepository implements CompaniesRepository {
 
   @override
   Future<void> optOut(String offerId, String userId) async => optedIn.remove(offerId);
+
+  @override
+  Future<AssociateStatus?> myAssociateStatus(String companyId, String userId) async => associateStatus[companyId];
+
+  /// Like the database: accepting an invite makes an associate; otherwise it is a request to join.
+  @override
+  Future<AssociateStatus> joinCompany(String companyId) async => associateStatus[companyId] =
+      switch (associateStatus[companyId]) {
+        AssociateStatus.invited || AssociateStatus.active => AssociateStatus.active,
+        _ => AssociateStatus.applied,
+      };
+
+  @override
+  Future<void> leaveCompany(String companyId) async => associateStatus[companyId] = AssociateStatus.ended;
 
   @override
   Future<List<ContactRequest>> myContactRequests() async =>

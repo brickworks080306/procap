@@ -62,6 +62,9 @@ class CityProject {
 /// What an offer asks of associates.
 enum OfferKind { incentive, target }
 
+/// The reader's link with a company as its hired associate. Only [active] associates opt in to its offers.
+enum AssociateStatus { invited, applied, active, ended }
+
 /// An incentive scheme or a target a company is running; [optedIn] says whether the reader said "I'm in".
 class CompanyOffer {
   const CompanyOffer({
@@ -208,6 +211,28 @@ class CompaniesRepository {
 
   Future<void> optOut(String offerId, String userId) =>
       _client.from('offer_opt_ins').delete().eq('offer_id', offerId).eq('user_id', userId);
+
+  /// The reader's link with [companyId], or null if there has never been one. Staff read other people's links too,
+  /// so the query names the reader.
+  Future<AssociateStatus?> myAssociateStatus(String companyId, String userId) async {
+    final row = await _client
+        .from('company_associates')
+        .select('status')
+        .eq('company_id', companyId)
+        .eq('user_id', userId)
+        .maybeSingle();
+    return switch (row?['status']) {
+      final String status => AssociateStatus.values.byName(status),
+      _ => null,
+    };
+  }
+
+  /// Asks to work with the company, or accepts its invite. Returns the new status.
+  Future<AssociateStatus> joinCompany(String companyId) async =>
+      AssociateStatus.values.byName(await _client.rpc<String>('join_company', params: {'company': companyId}));
+
+  /// Leaves the company, takes back a request or declines an invite.
+  Future<void> leaveCompany(String companyId) => _client.rpc<void>('leave_company', params: {'company': companyId});
 
   /// Companies' open requests to contact the reader, newest first.
   Future<List<ContactRequest>> myContactRequests() async {

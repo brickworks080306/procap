@@ -9,9 +9,10 @@ import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import 'companies_providers.dart';
 import 'companies_repository.dart';
+import 'work_with_us_button.dart';
 
-/// A developer company's page, like a Facebook page: logo, name, followers, Follow, about, its running offers and
-/// targets, then its projects.
+/// A developer company's page, like a Facebook page: logo, name, followers, Follow and Work with us, about, its
+/// running offers and targets (everyone sees them, only its associates join), then its projects.
 class CompanyScreen extends ConsumerWidget {
   const CompanyScreen({super.key, required this.companyId});
 
@@ -29,6 +30,7 @@ class CompanyScreen extends ConsumerWidget {
             onRefresh: () async {
               ref.invalidate(companyProjectsProvider(companyId));
               ref.invalidate(companyOffersProvider(companyId));
+              ref.invalidate(myAssociateStatusProvider(companyId));
               await ref.refresh(companyProvider(companyId).future).then((_) {}, onError: (_) {});
             },
             child: ListView(
@@ -44,7 +46,12 @@ class CompanyScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: Spacing.x4),
-                Center(child: _FollowCompanyButton(companyId: companyId)),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: Spacing.x2,
+                  runSpacing: Spacing.x2,
+                  children: [_FollowCompanyButton(companyId: companyId), WorkWithUsButton(companyId: companyId)],
+                ),
                 if (value.about case final about?) ...[
                   const SizedBox(height: Spacing.x4),
                   Text(about, style: theme.textTheme.bodyLarge),
@@ -54,7 +61,12 @@ class CompanyScreen extends ConsumerWidget {
                   AsyncValue(:final value?) => [
                       const SizedBox(height: Spacing.x6),
                       Text(l10n.companyOffers, style: theme.textTheme.titleMedium),
-                      for (final offer in value) _OfferCard(companyId: companyId, offer: offer),
+                      for (final offer in value)
+                        _OfferCard(
+                          companyId: companyId,
+                          offer: offer,
+                          isAssociate: ref.watch(myAssociateStatusProvider(companyId)).value == AssociateStatus.active,
+                        ),
                     ],
                   AsyncValue(:final error?) => [const SizedBox(height: Spacing.x6), Text(friendlyErrorMessage(error, l10n))],
                   _ => const [],
@@ -156,12 +168,13 @@ class _FollowCompanyButtonState extends ConsumerState<_FollowCompanyButton> {
   }
 }
 
-/// One running incentive or target, with "I'm in" as its action.
+/// One running incentive or target, with "I'm in" as its action for the company's associates.
 class _OfferCard extends ConsumerStatefulWidget {
-  const _OfferCard({required this.companyId, required this.offer});
+  const _OfferCard({required this.companyId, required this.offer, required this.isAssociate});
 
   final String companyId;
   final CompanyOffer offer;
+  final bool isAssociate;
 
   @override
   ConsumerState<_OfferCard> createState() => _OfferCardState();
@@ -208,9 +221,16 @@ class _OfferCardState extends ConsumerState<_OfferCard> {
             Text(offer.title, style: theme.textTheme.titleMedium),
             if (offer.details case final details?) ...[const SizedBox(height: Spacing.x1), Text(details)],
             const SizedBox(height: Spacing.x3),
-            offer.optedIn
-                ? OutlinedButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label)
-                : FilledButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label),
+            if (offer.optedIn)
+              OutlinedButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label)
+            else if (widget.isAssociate)
+              FilledButton.icon(onPressed: _busy ? null : _toggle, icon: icon, label: label)
+            else
+              OutlinedButton.icon(
+                onPressed: null,
+                icon: const Icon(Icons.lock_outline),
+                label: Text(l10n.offerAssociatesOnly),
+              ),
           ],
         ),
       ),

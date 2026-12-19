@@ -1173,5 +1173,24 @@
   "errorPasswordsDontMatch": "Passwords do not match",
   "currentPasswordLabel": "Current password",
   "errorWrongCurrentPassword": "That isn't your current password. Try again, or tap Forgot password?",
-  "lensCompanies": "Companies"
+  "lensCompanies": "Companies",
+  "workWithUs": "Work with us",
+  "associateRequested": "Request sent",
+  "acceptInvite": "Accept invite",
+  "declineInvite": "Decline",
+  "youWorkHere": "You work here",
+  "leaveCompanyTitle": "Leave this company?",
+  "leaveCompanyBody": "You will no longer be able to join its offers and targets.",
+  "leaveCompanyButton": "Leave",
+  "associateJoined": "You are now an associate",
+  "associateRequestSent": "Request sent. The company will reply.",
+  "offerAssociatesOnly": "Only for this company's associates",
+  "notifyCompanyInvite": "{name} invited you to work with their company. Tap to see it",
+  "@notifyCompanyInvite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

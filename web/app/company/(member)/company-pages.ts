@@ -5,6 +5,7 @@ import {
   ChartBarIcon,
   GiftIcon,
   HomeIcon,
+  IdentificationIcon,
   MegaphoneIcon,
   PaperAirplaneIcon,
   UserGroupIcon,
@@ -15,12 +16,13 @@ import {
   ChartBarIcon as ChartBarSolid,
   GiftIcon as GiftSolid,
   HomeIcon as HomeSolid,
+  IdentificationIcon as IdentificationSolid,
   MegaphoneIcon as MegaphoneSolid,
   PaperAirplaneIcon as PaperAirplaneSolid,
   UserGroupIcon as UserGroupSolid,
 } from "@heroicons/react/24/solid";
 
-export type CompanyPage = "overview" | "profile" | "offers" | "team" | "recruit" | "requests" | "ads" | "insights";
+export type CompanyPage = "overview" | "profile" | "offers" | "team" | "associates" | "recruit" | "requests" | "ads" | "insights";
 
 type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -30,6 +32,7 @@ export const companyPageIcons: Record<CompanyPage, { outline: HeroIcon; filled: 
   profile: { outline: BuildingStorefrontIcon, filled: BuildingStorefrontSolid },
   offers: { outline: GiftIcon, filled: GiftSolid },
   team: { outline: UserGroupIcon, filled: UserGroupSolid },
+  associates: { outline: IdentificationIcon, filled: IdentificationSolid },
   recruit: { outline: BriefcaseIcon, filled: BriefcaseSolid },
   requests: { outline: PaperAirplaneIcon, filled: PaperAirplaneSolid },
   ads: { outline: MegaphoneIcon, filled: MegaphoneSolid },
@@ -38,7 +41,7 @@ export const companyPageIcons: Record<CompanyPage, { outline: HeroIcon; filled: 
 
 /** The side menu's groups. */
 export const companyMenu = [
-  { title: "company", pages: ["overview", "profile", "offers", "team"] },
+  { title: "company", pages: ["overview", "profile", "offers", "team", "associates"] },
   { title: "grow", pages: ["recruit", "requests", "ads"] },
   { title: "market", pages: ["insights"] },
 ] as const satisfies readonly { title: string; pages: readonly CompanyPage[] }[];

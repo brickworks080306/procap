@@ -118,6 +118,7 @@ class AppNotification {
           'business_approved' => l10n.notifyBusinessApproved,
           'business_rejected' => l10n.notifyBusinessRejected,
           'contact_request' => l10n.notifyContactRequest(name),
+          'company_invite' => l10n.notifyCompanyInvite(name),
           _ => l10n.notifyGeneral,
         },
     };
@@ -139,6 +140,7 @@ class AppNotification {
             'verification_rejected' => '/profile/verify',
             'business_approved' || 'business_rejected' => '/profile/business',
             'contact_request' => '/chats/company-requests',
+            'company_invite' => subjectId == null ? null : '/home/companies/$subjectId',
             _ => null,
           },
       };

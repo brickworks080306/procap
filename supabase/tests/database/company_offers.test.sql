@@ -13,6 +13,9 @@ insert into public.profiles (id, full_name, city, confirmed_adult)
 -- Person 1 edits Shree Homes; 2 and 3 are associates.
 insert into public.companies (id, name, city) values ('c0000000-0000-0000-0000-000000000001', 'Shree Homes', 'jaipur');
 insert into public.company_members (company_id, user_id, role) values ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001', 'editor');
+insert into public.company_associates (company_id, user_id, status) values
+  ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'active'),
+  ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'active');
 
 -- One offer running now and one starting next month.
 insert into public.company_offers (id, company_id, kind, title, details, starts_on, ends_on) values
