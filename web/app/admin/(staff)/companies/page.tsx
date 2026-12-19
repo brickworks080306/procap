@@ -10,7 +10,7 @@ const m = messages.admin;
 
 type Company = { id: string; name: string; city: string; follower_count: number };
 
-/** Companies on ProCap, newest first, and the form to add one. Admins only. */
+/** Companies on ProCap, newest first, and the form to add one; each opens its company dashboard. Admins only. */
 export default async function CompaniesPage() {
   const { supabase, role } = await staffSession();
   if (role !== "admin") return <Text>{m.notAllowed}</Text>;
@@ -34,6 +34,7 @@ export default async function CompaniesPage() {
             key={company.id}
             label={company.name}
             description={`${cityName(company.city) ?? m.otherCity} · ${company.follower_count} ${m.followers}`}
+            href={`/company/${company.id}`}
           />
         ))}
       </List>

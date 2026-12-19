@@ -130,6 +130,11 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   await page.getByLabel(/Owner's profile code/).fill(owner.shareCode);
   await page.getByRole("button", { name: "Add company" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: companyName })).toContainText("Jaipur · 0 followers");
+  // Opening it shows its company dashboard, which an admin can run like its owner.
+  await page.getByRole("link", { name: new RegExp(companyName) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: companyName })).toBeVisible();
+  await expect(page.getByText("You are seeing this company as a ProCap admin.")).toBeVisible();
+  await page.goBack();
   await fetch(`${supabaseUrl}/rest/v1/companies?name=eq.${encodeURIComponent(companyName)}`, { method: "DELETE", headers: admin });
 
   // Growth: the hourly roll-up, three weeks back (the job rewrites only the last two).

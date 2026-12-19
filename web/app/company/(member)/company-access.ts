@@ -13,8 +13,9 @@ export type Company = {
   follower_count: number;
 };
 
-/** The signed-in person's client, the company and their role in it, or null when it is not their company. Cached per
- * request, because the layout and the page both ask. */
+/** The signed-in person's client, the company and their role in it, or null when it is not their company. A ProCap
+ * admin may open every company as its owner (`asAdmin`); the database gives them the same rights. Cached per request,
+ * because the layout and the page both ask. */
 export const companyAccess = cache(async (companyId: string) => {
   const { supabase, userId } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return null;
@@ -30,6 +31,10 @@ export const companyAccess = cache(async (companyId: string) => {
   ]);
   if (company.error) throw company.error;
   if (membership.error) throw membership.error;
-  if (!company.data || !membership.data) return null;
-  return { supabase, userId, company: company.data, role: membership.data.role };
+  if (!company.data) return null;
+  if (membership.data) return { supabase, userId, company: company.data, role: membership.data.role, asAdmin: false };
+  const { data: staffRole, error } = await supabase.rpc("my_staff_role");
+  if (error) throw error;
+  if (staffRole !== "admin") return null;
+  return { supabase, userId, company: company.data, role: "owner" as CompanyRole, asAdmin: true };
 });
