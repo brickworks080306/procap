@@ -27,6 +27,7 @@ const pageColors: Record<StaffPage, CardVariant & ("blue" | "purple" | "green" |
   experiments: "purple",
   heatmaps: "red",
   companies: "blue",
+  export: "green",
 };
 
 /** One card per queue: how much waits, in large type, or "All clear" when nothing does. */

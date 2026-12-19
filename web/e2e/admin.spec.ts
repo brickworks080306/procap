@@ -207,6 +207,35 @@ test("staff raise two people's visibility, undo it, save again, read the history
   expect(problems).toEqual([]);
 });
 
+test("an admin starts an export, contacts need a reason, and a finished export downloads", async ({ page }) => {
+  const psql = (sql: string) =>
+    execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:57322/postgres", "-qtAc", sql]).toString().trim();
+
+  // Admin Asha from the first test.
+  const problems = await signIn(page, staffPhone);
+  await menuLink(page, "Export data").click();
+  await expect(page).toHaveURL(/\/admin\/export$/);
+  await page.getByRole("checkbox", { name: "Include phone numbers and emails" }).check();
+  await page.getByRole("button", { name: "Start export" }).click();
+  await expect(page.getByText("Write why you need phone numbers and emails (3 to 300 letters).")).toBeVisible();
+  await page.getByLabel("Why you need phone numbers and emails, kept in the log").fill("Calling new members");
+  await page.getByRole("button", { name: "Start export" }).click();
+  await expect(page.getByText("Export started. It shows below; refresh in a minute.")).toBeVisible();
+  const row = page.getByRole("listitem").filter({ hasText: "with phones and emails" }).first();
+  await expect(row.getByText(/Waiting|Building/)).toBeVisible();
+
+  // The background builder's part, done by hand: one file, then the export marked ready.
+  const id = psql("select id from public.admin_exports order by created_at desc limit 1");
+  await uploadTestImage("exports", `${id}/part-1.csv`, "text/csv");
+  psql(`update public.admin_exports set status = 'ready', parts = 1, row_count = 1 where id = '${id}'`);
+  await page.reload();
+  const download = page.waitForEvent("download");
+  await row.getByRole("button", { name: "Download" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^procap-export-.*-part-1\.csv$/);
+  expect(psql(`select count(*) from public.audit_log where action = 'export.downloaded' and target_id = '${id}'`)).toBe("1");
+  expect(problems).toEqual([]);
+});
+
 test("a signed-in person who is not staff sees nothing from the queues", async ({ page }) => {
   await makePerson("Regular Rita", {}, { phone: notStaffPhone });
 

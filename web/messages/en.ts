@@ -6,7 +6,12 @@ export const messages = {
   getYourOwn: "Get your own on ProCap",
   profileNotPublic: "This profile is not public",
   verified: "RERA verified",
-  themeSwitch: { label: "Colour mode", light: "Light", dark: "Dark", auto: "Auto" },
+  themeSwitch: {
+    label: "Colour mode",
+    light: "Light",
+    dark: "Dark",
+    auto: "Auto",
+  },
   // Staff panel (/admin): moderators, verifiers and admins.
   admin: {
     title: "ProCap staff",
@@ -32,7 +37,8 @@ export const messages = {
     tooManyTries: "Too many tries. Wait a minute and try again.",
     notStaff: "This account is not on the staff list.",
     notAllowed: "Your role cannot open this page.",
-    ownBoost: "You sent this boost, or work for its company, so you cannot review it. Another moderator must.",
+    ownBoost:
+      "You sent this boost, or work for its company, so you cannot review it. Another moderator must.",
     failed: "That did not work. Refresh the page and try again.",
     overview: "Overview",
     hello: "Hello",
@@ -42,7 +48,12 @@ export const messages = {
     waitingNow: "Waiting",
     waitingTitle: "Needs you",
     moreTools: "Your other tools",
-    menuSections: { review: "Review", reach: "Reach", insights: "Insights", manage: "Manage" },
+    menuSections: {
+      review: "Review",
+      reach: "Reach",
+      insights: "Insights",
+      manage: "Manage",
+    },
     pageBlurbs: {
       reports: "Reported posts, comments and messages",
       approvals: "Boosts waiting before they run",
@@ -54,9 +65,11 @@ export const messages = {
       staff: "Who can open this panel",
       companies: "Developer companies and their owners",
       businesses: "Companies asking to be verified",
+      export: "Download data as spreadsheets",
     },
     reportsHint: "Most-reported first. Remove, warn or dismiss each one.",
-    verificationsHint: "Oldest first. Open the certificate, then approve or reject.",
+    verificationsHint:
+      "Oldest first. Open the certificate, then approve or reject.",
     businessesHint:
       "Oldest first. Check the GST and RERA numbers on the government sites, open the RERA registration, and check the registered address matches GST. Approving creates the company with this person as owner and emails them.",
     businessesEmpty: "No companies waiting.",
@@ -70,8 +83,44 @@ export const messages = {
     experiments: "Experiments",
     heatmaps: "Heatmaps",
     companies: "Companies",
+    export: "Export data",
+    exportHint:
+      "Pick what to download and the dates (up to a year). Big exports are built in the background; come back here for the file. Every export and download is kept in the log.",
+    exportDatasets: {
+      people: "People",
+      posts: "Posts",
+      boosts: "Boosts",
+      companies: "Companies",
+      activity: "Daily activity by city",
+    },
+    exportDatasetLabel: "What to export",
+    exportFrom: "From",
+    exportTo: "To",
+    exportContacts: "Include phone numbers and emails",
+    exportContactsHint:
+      "Only for People and Companies. The file then holds private data: do not forward it.",
+    exportReasonLabel: "Why you need phone numbers and emails, kept in the log",
+    exportReasonNeeded:
+      "Write why you need phone numbers and emails (3 to 300 letters).",
+    exportBadRange: "Pick dates up to a year apart, not in the future.",
+    exportTooMany: "You have asked for 20 exports today. Try again tomorrow.",
+    exportStart: "Start export",
+    exportStarted: "Export started. It shows below; refresh in a minute.",
+    exportRecent: "Recent exports",
+    exportEmpty: "No exports yet.",
+    exportStatus: {
+      queued: "Waiting",
+      building: "Building",
+      ready: "Ready",
+      failed: "Failed",
+    },
+    exportRows: "rows",
+    exportWithContacts: "with phones and emails",
+    exportDownload: "Download",
+    exportPart: "Part",
     approvals: "Ad approvals",
-    approvalsHint: "Boosts wait here until approved. Check the post and the audience; a rejection note is shown to whoever sent it.",
+    approvalsHint:
+      "Boosts wait here until approved. Check the post and the audience; a rejection note is shown to whoever sent it.",
     ownPostBoost: "boosting their own post",
     approvalsEmpty: "No boosts waiting.",
     boostAudience: "Audience",
@@ -135,7 +184,13 @@ export const messages = {
     dismiss: "Dismiss",
     alreadyDecided: "Someone already decided this. The list is refreshed.",
     subjectTypes: { post: "Post", comment: "Comment", message: "Message" },
-    reasons: { spam: "Spam", scam: "Scam or fraud", abuse: "Abuse", adult: "Adult content", other: "Other" },
+    reasons: {
+      spam: "Spam",
+      scam: "Scam or fraud",
+      abuse: "Abuse",
+      adult: "Adult content",
+      other: "Other",
+    },
     verificationsEmpty: "No RERA checks waiting.",
     business: {
       city: "City",
@@ -146,8 +201,10 @@ export const messages = {
       sentBy: "Sent by ProCap account",
       openRera: "Open RERA registration",
       gstTaken: "Another company with this GST number is already verified.",
-      emailNotSetUp: "Approved. No email was sent: the email service is not set up yet. They were told in the app.",
-      emailFailed: "Approved, but the email did not go through. They were told in the app.",
+      emailNotSetUp:
+        "Approved. No email was sent: the email service is not set up yet. They were told in the app.",
+      emailFailed:
+        "Approved, but the email did not go through. They were told in the app.",
       welcomeEmail: {
         subject: "Your company is verified on ProCap",
         body: (ownerName: string, companyName: string) =>
@@ -173,7 +230,12 @@ export const messages = {
     visibility: "Visibility",
     visibilityHint:
       "Level 3 is normal. Each level up shows their posts and tours as if a day newer; each level down, a day older. A team's level covers everyone under the leader, not the leader. Feeds follow within 5 minutes.",
-    visibilityKinds: { person: "People", company: "Companies", team: "Teams", group: "Groups" },
+    visibilityKinds: {
+      person: "People",
+      company: "Companies",
+      team: "Teams",
+      group: "Groups",
+    },
     visibilitySearchLabel: "Name or profile code",
     visibilitySearchTeamLabel: "Team leader's name or profile code",
     search: "Search",
@@ -181,7 +243,13 @@ export const messages = {
     visibilityPick: "Tick who to change",
     levelLabel: "New level",
     levelNow: "Level",
-    levels: { "1": "1 · least reach", "2": "2 · less reach", "3": "3 · normal", "4": "4 · more reach", "5": "5 · most reach" },
+    levels: {
+      "1": "1 · least reach",
+      "2": "2 · less reach",
+      "3": "3 · normal",
+      "4": "4 · more reach",
+      "5": "5 · most reach",
+    },
     visibilityReasonLabel: "Reason, kept in the log",
     visibilityReasonNeeded: "Write a short reason (3 to 300 letters).",
     visibilityNothingTicked: "Tick at least one.",
@@ -232,7 +300,8 @@ export const messages = {
     runningAds: "ads running",
     projectsCount: "projects on your page",
     gettingStarted: "Get your company ready",
-    gettingStartedHint: "Associates trust a complete page. Finish these to get noticed.",
+    gettingStartedHint:
+      "Associates trust a complete page. Finish these to get noticed.",
     allSet: "Your page is complete. Nice work.",
     steps: {
       logo: "Upload your logo",
@@ -245,13 +314,26 @@ export const messages = {
     stepsDone: "steps done",
     quickActions: "What do you want to do?",
     actions: {
-      hire: { label: "Hire associates", hint: "Search by city and experience, then send an offer" },
-      advertise: { label: "Run an ad", hint: "Post as your company and boost it to the right people" },
-      offer: { label: "Post an offer", hint: "Give associates an incentive or a target" },
-      project: { label: "Show a project", hint: "Add a project so associates know what you sell" },
+      hire: {
+        label: "Hire associates",
+        hint: "Search by city and experience, then send an offer",
+      },
+      advertise: {
+        label: "Run an ad",
+        hint: "Post as your company and boost it to the right people",
+      },
+      offer: {
+        label: "Post an offer",
+        hint: "Give associates an incentive or a target",
+      },
+      project: {
+        label: "Show a project",
+        hint: "Add a project so associates know what you sell",
+      },
     },
     signInTitle: "Company sign in",
-    notMember: "This account does not run a company on ProCap. Ask the ProCap team to add you.",
+    notMember:
+      "This account does not run a company on ProCap. Ask the ProCap team to add you.",
     chooseCompany: "Your companies",
     pageSection: "Company page",
     aboutLabel: "About the company",
@@ -286,7 +368,8 @@ export const messages = {
     requestsEmpty: "No requests sent yet.",
     requestsUsed: "requests sent this month, out of",
     answers: { accepted: "Accepted: a chat is open", waiting: "No answer yet" },
-    recruitHint: "Only associates who chose to let companies find them appear here. Phone numbers are never shown.",
+    recruitHint:
+      "Only associates who chose to let companies find them appear here. Phone numbers are never shown.",
     recruitCityLabel: "City",
     recruitExperienceLabel: "Years of experience, at least",
     search: "Search",
@@ -307,19 +390,31 @@ export const messages = {
     removeOffer: "Remove",
     offerCounts: "views · opted in",
     insights: "City insights",
-    insightsHint: "Associates on ProCap in each city, week by week. Totals only: a number under 5 is not shown, so no one can be picked out. Updated every morning.",
-    insightsEmpty: "No numbers yet. They appear the morning after the first week.",
+    insightsHint:
+      "Associates on ProCap in each city, week by week. Totals only: a number under 5 is not shown, so no one can be picked out. Updated every morning.",
+    insightsEmpty:
+      "No numbers yet. They appear the morning after the first week.",
     fewerThanFive: "Under 5",
-    insightsColumns: { week: "Week of", city: "City", associates: "Associates", joined: "Joined that week", verified: "RERA verified" },
+    insightsColumns: {
+      week: "Week of",
+      city: "City",
+      associates: "Associates",
+      joined: "Joined that week",
+      verified: "RERA verified",
+    },
     ads: "Ads",
-    adsHint: "Post as your company, then boost a post to show it in associates' Home feeds. A boost runs after the ProCap team approves it. Numbers update every few minutes.",
+    adsHint:
+      "Post as your company, then boost a post to show it in associates' Home feeds. A boost runs after the ProCap team approves it. Numbers update every few minutes.",
     newPost: "New post",
     postBodyLabel: "What's new",
     postPhotoLabel: "Photo (optional)",
-    postInvalid: "Write something or add a photo (text up to 2,000 characters).",
-    photoInvalid: "That photo could not be used. Try a JPEG or PNG under 10 MB.",
+    postInvalid:
+      "Write something or add a photo (text up to 2,000 characters).",
+    photoInvalid:
+      "That photo could not be used. Try a JPEG or PNG under 10 MB.",
     publish: "Post",
-    posted: "Posted. Associates see it in their feeds, and you can boost it below.",
+    posted:
+      "Posted. Associates see it in their feeds, and you can boost it below.",
     boostPost: "Boost a post",
     boostPostLabel: "Post",
     photoPost: "Photo post",
@@ -327,28 +422,62 @@ export const messages = {
     boostCitiesLabel: "Cities",
     boostCitiesHint: "Leave empty for every city.",
     boostRankLabel: "Lowest rank",
-    ranks: { 1: "Everyone", 2: "Bronze and up", 3: "Silver and up", 4: "Gold and up", 5: "Platinum and up", 6: "Diamond" },
+    ranks: {
+      1: "Everyone",
+      2: "Bronze and up",
+      3: "Silver and up",
+      4: "Gold and up",
+      5: "Platinum and up",
+      6: "Diamond",
+    },
     boostTypesLabel: "Interested in",
     boostTypesHint: "Leave empty for any property.",
-    propertyTypes: { plot: "Plots", flat: "Flats", house: "Houses", villa: "Villas", commercial: "Shops and offices" },
+    propertyTypes: {
+      plot: "Plots",
+      flat: "Flats",
+      house: "Houses",
+      villa: "Villas",
+      commercial: "Shops and offices",
+    },
     boostLocalitiesLabel: "Localities they follow (comma separated)",
-    boostAudienceHint: "Associates who turned off ad targeting only see boosts sent to everyone.",
+    boostAudienceHint:
+      "Associates who turned off ad targeting only see boosts sent to everyone.",
     boostBudgetLabel: "Budget (₹, 100 to 10,00,000)",
-    boostPriceHint: "Each view costs ₹0.10. A person sees a boost at most once a day.",
+    boostPriceHint:
+      "Each view costs ₹0.10. A person sees a boost at most once a day.",
     boostStartsLabel: "Starts",
     boostEndsLabel: "Ends",
-    boostInvalid: "Check the boost: a start date from today, an end date within 90 days, a budget from ₹100 to ₹10,00,000, and at most 20 localities and types.",
+    boostInvalid:
+      "Check the boost: a start date from today, an end date within 90 days, a budget from ₹100 to ₹10,00,000, and at most 20 localities and types.",
     sendForReview: "Send for review",
     boostSent: "Sent for review. It runs once the ProCap team approves it.",
     adsRateLimited: "That is the limit for today. Try again tomorrow.",
-    boostDuplicate: "This post already has a boost waiting or running. Stop it first to send a new one.",
+    boostDuplicate:
+      "This post already has a boost waiting or running. Stop it first to send a new one.",
     boosts: "Your boosts",
     boostsEmpty: "No boosts yet.",
-    boostColumns: { post: "Post", status: "Status", days: "Days", budget: "Budget", spend: "Spent", views: "Views", reach: "People reached", clicks: "Clicks", leads: "Interested" },
-    boostStatus: { pending: "Waiting for review", approved: "Running", rejected: "Not approved", stopped: "Stopped", finished: "Finished" },
+    boostColumns: {
+      post: "Post",
+      status: "Status",
+      days: "Days",
+      budget: "Budget",
+      spend: "Spent",
+      views: "Views",
+      reach: "People reached",
+      clicks: "Clicks",
+      leads: "Interested",
+    },
+    boostStatus: {
+      pending: "Waiting for review",
+      approved: "Running",
+      rejected: "Not approved",
+      stopped: "Stopped",
+      finished: "Finished",
+    },
     stopBoost: "Stop",
     leads: "Interested people",
-    leadsHint: "These associates tapped \"I'm interested\" on your boost. You can send each one a request; phone numbers are never shown.",
+    leadsHint:
+      'These associates tapped "I\'m interested" on your boost. You can send each one a request; phone numbers are never shown.',
     leadsEmpty: "No one yet.",
     moreLeads: "More",
     backToAds: "Back to ads",
@@ -366,5 +495,7 @@ export const messages = {
 
 /** The name of a city in the cities list, or null for any other city. */
 export function cityName(city: string): string | null {
-  return Object.hasOwn(messages.cities, city) ? messages.cities[city as keyof typeof messages.cities] : null;
+  return Object.hasOwn(messages.cities, city)
+    ? messages.cities[city as keyof typeof messages.cities]
+    : null;
 }
