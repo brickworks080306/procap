@@ -20,6 +20,7 @@ void main() {
   Future<void> enterCodeAndPassword(WidgetTester tester, String code) async {
     await tester.enterText(field('6-digit code'), code);
     await tester.enterText(field('New password'), 'brand new pass');
+    await tester.enterText(field('Confirm password'), 'brand new pass');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save new password'));
     await tester.pumpAndSettle();
@@ -92,6 +93,23 @@ void main() {
 
     expect(logins.reset?.username, 'kiran.work');
     expect(find.byType(ProcapDock), findsOneWidget);
+  });
+
+  testWidgets('the new password must be typed the same twice', (tester) async {
+    final logins = FakeLoginRepository();
+    await pumpProCapApp(tester, auth: FakeAuthService(), logins: logins);
+
+    await openForgotPassword(tester, typed: 'asha.meena');
+    await tester.tap(find.widgetWithText(FilledButton, 'Get code'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('6-digit code'), FakeAuthService.correctCode);
+    await tester.enterText(field('New password'), 'brand new pass');
+    await tester.enterText(field('Confirm password'), 'brand new past');
+    await tester.pump();
+
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save new password')).onPressed, isNull);
+    expect(logins.reset, isNull);
   });
 
   testWidgets('too many tries asks the person to wait', (tester) async {

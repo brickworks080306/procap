@@ -2821,4 +2821,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get errorEmailFailed =>
       'ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।';
+
+  @override
+  String get confirmPasswordLabel => 'पासवर्ड दोबारा डालें';
+
+  @override
+  String get errorPasswordsDontMatch => 'दोनों पासवर्ड एक जैसे नहीं हैं';
 }

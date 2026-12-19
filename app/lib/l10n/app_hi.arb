@@ -789,5 +789,7 @@
   "saveNewPassword": "नया पासवर्ड सेव करें",
   "resetChooseAccount": "इस नंबर पर एक से ज़्यादा अकाउंट हैं। कौन सा?",
   "resetAccountWithoutUsername": "बिना यूज़रनेम वाला अकाउंट",
-  "errorEmailFailed": "ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।"
+  "errorEmailFailed": "ईमेल नहीं भेज पाए। कुछ मिनट बाद फिर कोशिश करें।",
+  "confirmPasswordLabel": "पासवर्ड दोबारा डालें",
+  "errorPasswordsDontMatch": "दोनों पासवर्ड एक जैसे नहीं हैं"
 }

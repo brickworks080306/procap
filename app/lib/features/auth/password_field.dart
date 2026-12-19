@@ -10,6 +10,7 @@ class PasswordField extends StatefulWidget {
     required this.label,
     this.helper,
     this.newPassword = false,
+    this.mustMatch,
     this.onChanged,
     this.onSubmitted,
   });
@@ -20,6 +21,9 @@ class PasswordField extends StatefulWidget {
 
   /// A new password: the phone offers to make and save one instead of filling a saved one.
   final bool newPassword;
+
+  /// For "Confirm password": the new password this box must repeat; a mismatch shows under the box.
+  final TextEditingController? mustMatch;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -33,6 +37,8 @@ class _PasswordFieldState extends State<PasswordField> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final typed = widget.controller.text;
+    final mismatch = widget.mustMatch != null && typed.isNotEmpty && typed != widget.mustMatch!.text;
     return TextField(
       controller: widget.controller,
       obscureText: !_shown,
@@ -42,6 +48,7 @@ class _PasswordFieldState extends State<PasswordField> {
       decoration: InputDecoration(
         labelText: widget.label,
         helperText: widget.helper,
+        errorText: mismatch ? l10n.errorPasswordsDontMatch : null,
         suffixIcon: IconButton(
           tooltip: _shown ? l10n.hidePassword : l10n.showPassword,
           icon: Icon(_shown ? Icons.visibility_off_outlined : Icons.visibility_outlined),

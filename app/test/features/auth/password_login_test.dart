@@ -28,7 +28,11 @@ void main() {
 
   group('log in', () {
     testWidgets('a username and the right password open Home', (tester) async {
-      final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
+      final auth = (await pumpProCapApp(
+        tester,
+        auth: FakeAuthService(),
+        profiles: FakeProfileRepository(profileExists: true),
+      )).auth;
 
       await logIn(tester, 'asha.meena', FakeLoginRepository.password);
 
@@ -66,7 +70,8 @@ void main() {
       await tester.pump();
       expect(mainButton(tester).onPressed, isNotNull);
 
-      TextField password() => tester.widget<TextField>(find.descendant(of: find.byType(PasswordField), matching: find.byType(TextField)));
+      TextField password() =>
+          tester.widget<TextField>(find.descendant(of: find.byType(PasswordField), matching: find.byType(TextField)));
       expect(password().obscureText, isTrue);
       await tester.tap(find.byTooltip('Show password'));
       await tester.pump();
@@ -91,6 +96,7 @@ void main() {
       await tester.enterText(field('6-digit code'), FakeAuthService.correctCode);
       await tester.enterText(field('Username'), 'Ravi_Sharma');
       await tester.enterText(field('Password'), 'long enough');
+      await tester.enterText(field('Confirm password'), 'long enough');
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
       expect(find.text('Available'), findsOneWidget);
@@ -113,6 +119,7 @@ void main() {
       await tester.enterText(field('6-digit code'), FakeAuthService.correctCode);
       await tester.enterText(field('Username'), 'taken.name');
       await tester.enterText(field('Password'), 'long enough');
+      await tester.enterText(field('Confirm password'), 'long enough');
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pumpAndSettle();
 
@@ -196,12 +203,31 @@ void main() {
     await tapInSettings(tester, 'Password');
 
     await tester.enterText(field('New password'), 'another long one');
+    await tester.enterText(field('Confirm password'), 'another long one');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();
 
     expect(auth.passwordsSet, ['another long one']);
     expect(find.text('Password changed'), findsOneWidget);
+  });
+
+  testWidgets('a confirmation that does not match says so and keeps Save off', (tester) async {
+    final auth = (await pumpProCapApp(tester)).auth;
+    await tapInSettings(tester, 'Password');
+
+    await tester.enterText(field('New password'), 'another long one');
+    await tester.enterText(field('Confirm password'), 'another long on');
+    await tester.pump();
+
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
+    expect(auth.passwordsSet, isEmpty);
+
+    await tester.enterText(field('Confirm password'), 'another long one');
+    await tester.pump();
+    expect(find.text('Passwords do not match'), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNotNull);
   });
 
   testWidgets('Settings changes the username, and too soon a second time says when', (tester) async {
@@ -237,7 +263,11 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       usePhoneScreen(tester);
-      await pumpProCapApp(tester, auth: FakeAuthService(), logins: FakeLoginRepository(hasUsername: false, hasPassword: false));
+      await pumpProCapApp(
+        tester,
+        auth: FakeAuthService(),
+        logins: FakeLoginRepository(hasUsername: false, hasPassword: false),
+      );
 
       Future<void> check() async {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

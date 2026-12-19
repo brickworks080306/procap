@@ -2851,4 +2851,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorEmailFailed =>
       'We could not send the email. Try again in a few minutes.';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get errorPasswordsDontMatch => 'Passwords do not match';
 }

@@ -4798,6 +4798,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not send the email. Try again in a few minutes.'**
   String get errorEmailFailed;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @errorPasswordsDontMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get errorPasswordsDontMatch;
 }
 
 class _AppLocalizationsDelegate

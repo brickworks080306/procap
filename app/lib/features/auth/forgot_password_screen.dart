@@ -26,6 +26,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   late final _identifier = TextEditingController(text: widget.identifier);
   final _code = TextEditingController();
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
 
   /// `sms` or `email` once a code is sent.
   String? _sentBy;
@@ -38,6 +39,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     _identifier.dispose();
     _code.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -132,6 +134,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 newPassword: true,
                 onChanged: (_) => setState(_clearError),
               ),
+              const SizedBox(height: Spacing.x4),
+              PasswordField(
+                controller: _confirm,
+                label: l10n.confirmPasswordLabel,
+                newPassword: true,
+                mustMatch: _password,
+                onChanged: (_) => setState(_clearError),
+              ),
             ],
             if (_error != null) ...[
               const SizedBox(height: Spacing.x3),
@@ -155,7 +165,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               )
             else ...[
               FilledButton(
-                onPressed: _code.text.trim().length >= 6 && _password.text.length >= 8 && !_working
+                onPressed:
+                    _code.text.trim().length >= 6 &&
+                        isGoodPassword(_password.text) &&
+                        _confirm.text == _password.text &&
+                        !_working
                     ? () => _savePassword()
                     : null,
                 child: _working ? const ButtonSpinner() : Text(l10n.saveNewPassword),

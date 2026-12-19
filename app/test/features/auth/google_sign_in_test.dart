@@ -25,6 +25,7 @@ void main() {
 
     await tester.enterText(find.widgetWithText(TextField, 'Username'), 'Asha.Meena');
     await tester.enterText(find.widgetWithText(TextField, 'Password'), 'long enough');
+    await tester.enterText(find.widgetWithText(TextField, 'Confirm password'), 'long enough');
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await tester.pumpAndSettle();

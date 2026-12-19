@@ -1168,5 +1168,7 @@
   "saveNewPassword": "Save new password",
   "resetChooseAccount": "This number has more than one account. Which one?",
   "resetAccountWithoutUsername": "The account without a username",
-  "errorEmailFailed": "We could not send the email. Try again in a few minutes."
+  "errorEmailFailed": "We could not send the email. Try again in a few minutes.",
+  "confirmPasswordLabel": "Confirm password",
+  "errorPasswordsDontMatch": "Passwords do not match"
 }

@@ -47,6 +47,7 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
   final _code = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
   Timer? _checkSoon;
   bool? _usernameFree;
   bool _saving = false;
@@ -60,7 +61,7 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
   bool get _ready =>
       (!_asksCode || _code.text.length == 6) &&
       (!_asksUsername || (isGoodUsername(_wantedUsername) && _usernameFree != false)) &&
-      (!_asksPassword || isGoodPassword(_password.text));
+      (!_asksPassword || (isGoodPassword(_password.text) && _confirm.text == _password.text));
 
   @override
   void dispose() {
@@ -68,6 +69,7 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
     _code.dispose();
     _username.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
@@ -199,8 +201,18 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
                   helper: l10n.passwordHint,
                   newPassword: true,
                   onChanged: (_) => setState(() => _error = null),
+                ),
+              if (_asksPassword) ...[
+                const SizedBox(height: Spacing.x4),
+                PasswordField(
+                  controller: _confirm,
+                  label: l10n.confirmPasswordLabel,
+                  newPassword: true,
+                  mustMatch: _password,
+                  onChanged: (_) => setState(() => _error = null),
                   onSubmitted: (_) => _save(),
                 ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: Spacing.x3),
                 Text(_error!, style: textTheme.bodyMedium?.copyWith(color: colors.error)),

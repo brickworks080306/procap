@@ -16,10 +16,16 @@ class _ScriptedAuthClient extends GoTrueClient {
 }
 
 Session _sessionFor(String userId) => Session(
-      accessToken: 'token',
-      tokenType: 'bearer',
-      user: User(id: userId, appMetadata: const {}, userMetadata: const {}, aud: 'authenticated', createdAt: '2026-11-14T00:00:00Z'),
-    );
+  accessToken: 'token',
+  tokenType: 'bearer',
+  user: User(
+    id: userId,
+    appMetadata: const {},
+    userMetadata: const {},
+    aud: 'authenticated',
+    createdAt: '2026-11-14T00:00:00Z',
+  ),
+);
 
 void main() {
   test('changes fires on sign-in and sign-out, not on hourly token refreshes', () async {

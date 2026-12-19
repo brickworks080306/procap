@@ -36,7 +36,13 @@ void main() {
     });
 
     test('rejects anything else', () {
-      for (final value in ['', 'not-an-id', '11111111-1111-1111-8111-111111111111', '11111111-1111-4111-c111-111111111111', 'AAAAAAAA-1111-4111-8111-111111111111']) {
+      for (final value in [
+        '',
+        'not-an-id',
+        '11111111-1111-1111-8111-111111111111',
+        '11111111-1111-4111-c111-111111111111',
+        'AAAAAAAA-1111-4111-8111-111111111111',
+      ]) {
         expect(isDeviceId(value), isFalse, reason: value);
       }
     });

@@ -46,7 +46,11 @@ void main() {
   });
 
   testWidgets('a pasted or autofilled number with +91 keeps the right 10 digits', (tester) async {
-    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
+    final auth = (await pumpProCapApp(
+      tester,
+      auth: FakeAuthService(),
+      profiles: FakeProfileRepository(profileExists: true),
+    )).auth;
     await openCodeLogin(tester);
 
     await tester.enterText(find.byType(TextField), '+91 98765 43210');
@@ -59,7 +63,11 @@ void main() {
   });
 
   testWidgets('the right code signs the person in and opens Home', (tester) async {
-    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
+    final auth = (await pumpProCapApp(
+      tester,
+      auth: FakeAuthService(),
+      profiles: FakeProfileRepository(profileExists: true),
+    )).auth;
     await openCodeLogin(tester);
 
     await enterPhoneAndGetCode(tester, '9876543210');
@@ -98,7 +106,11 @@ void main() {
   });
 
   testWidgets('send again unlocks after 60 seconds and sends a new code', (tester) async {
-    final auth = (await pumpProCapApp(tester, auth: FakeAuthService(), profiles: FakeProfileRepository(profileExists: true))).auth;
+    final auth = (await pumpProCapApp(
+      tester,
+      auth: FakeAuthService(),
+      profiles: FakeProfileRepository(profileExists: true),
+    )).auth;
     await openCodeLogin(tester);
     await enterPhoneAndGetCode(tester, '9876543210');
 
@@ -130,7 +142,9 @@ void main() {
   });
 
   for (final brightness in Brightness.values) {
-    testWidgets('sign-in screens meet touch-target, label and contrast guidelines in ${brightness.name} mode', (tester) async {
+    testWidgets('sign-in screens meet touch-target, label and contrast guidelines in ${brightness.name} mode', (
+      tester,
+    ) async {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await pumpProCapApp(tester, auth: FakeAuthService());
