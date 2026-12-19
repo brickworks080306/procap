@@ -403,8 +403,9 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await expect(page.getByText("Invite sent").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Invited, waiting for them (1)" })).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: "Meera Findable" }).getByRole("button", { name: "Approve" }).click();
-  await expect(page.getByText("Added as an associate").first()).toBeVisible();
+  // Approved, she moves from "Asked to join" to the associates.
   await expect(page.getByRole("heading", { name: "Associates (1)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Asked to join/ })).toHaveCount(0);
   // Meera opts in from the app; the offer then shows who opted in.
   const [offer] = await fetch(`${supabaseUrl}/rest/v1/company_offers?company_id=eq.${company.id}&select=id`, {
     headers: admin,
