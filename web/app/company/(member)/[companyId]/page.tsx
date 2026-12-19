@@ -10,7 +10,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { publicFileUrl } from "../../../../lib/supabase/server";
 import { cityName, messages } from "../../../../messages/en";
 import { companyAccess } from "../company-access";
-import { companyPageHref } from "../company-pages";
+import { companyPageHref, type CompanyPageProps } from "../company-pages";
 import { ActionCard, ReadySteps, StatCard } from "../overview-parts";
 
 const m = messages.company;
@@ -22,8 +22,9 @@ function todayInIndia() {
 }
 
 /** The company's home: how it is doing, what is running, what to finish, and shortcuts to its main jobs. */
-export default async function CompanyOverview({ params }: PageProps<"/company/[companyId]">) {
+export default async function CompanyOverview({ params, base }: CompanyPageProps<PageProps<"/company/[companyId]">>) {
   const { companyId } = await params;
+  const home = base ?? `/company/${companyId}`;
   const access = await companyAccess(companyId);
   if (!access) return null; // The layout already says why.
   const { supabase, company, role } = access;
@@ -51,7 +52,7 @@ export default async function CompanyOverview({ params }: PageProps<"/company/[c
   const leads = allBoosts.reduce((sum, boost) => sum + boost.lead_count, 0);
   const runningAds = allBoosts.filter((boost) => boost.status === "approved" && boost.ends_on >= today).length;
   const projectCount = projects.count ?? 0;
-  const href = (page: Parameters<typeof companyPageHref>[1]) => companyPageHref(companyId, page);
+  const href = (page: Parameters<typeof companyPageHref>[1]) => companyPageHref(home, page);
   const steps = [
     { label: m.steps.logo, isDone: company.logo_path !== null, href: href("profile") },
     { label: m.steps.about, isDone: (company.about ?? "").trim() !== "", href: href("profile") },

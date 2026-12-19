@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import type { CompanyPageProps } from "../../company-pages";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -11,8 +12,9 @@ const m = messages.company;
 type SentRequest = { request_id: string; person_name: string; message: string; created_at: string; answer: keyof typeof m.answers };
 
 /** The company's contact requests, newest first, with this month's count. A decline shows as no answer. */
-export default async function RequestsPage({ params, searchParams }: PageProps<"/company/[companyId]/requests">) {
+export default async function RequestsPage({ params, searchParams, base }: CompanyPageProps<PageProps<"/company/[companyId]/requests">>) {
   const { companyId } = await params;
+  const home = base ?? `/company/${companyId}`;
   const { beforeAt, beforeId } = await searchParams;
   const { supabase } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return <Text>{m.notMember}</Text>;
@@ -32,7 +34,7 @@ export default async function RequestsPage({ params, searchParams }: PageProps<"
   const last = sent.at(-1);
   const next =
     sent.length === 20 && last
-      ? `/company/${companyId}/requests?${new URLSearchParams({ beforeAt: last.created_at, beforeId: last.request_id })}`
+      ? `${home}/requests?${new URLSearchParams({ beforeAt: last.created_at, beforeId: last.request_id })}`
       : null;
   return (
     <VStack gap={4}>

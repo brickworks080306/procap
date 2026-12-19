@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import type { CompanyPageProps } from "../../company-pages";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -27,8 +28,9 @@ function single(value: string | string[] | undefined) {
 }
 
 /** Search associates who let companies find them, by city and experience, 20 at a time. */
-export default async function RecruitPage({ params, searchParams }: PageProps<"/company/[companyId]/recruit">) {
+export default async function RecruitPage({ params, searchParams, base }: CompanyPageProps<PageProps<"/company/[companyId]/recruit">>) {
   const { companyId } = await params;
+  const home = base ?? `/company/${companyId}`;
   const query = await searchParams;
   const { supabase } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return <Text>{m.notMember}</Text>;
@@ -49,13 +51,13 @@ export default async function RecruitPage({ params, searchParams }: PageProps<"/
   const last = associates.at(-1);
   const next =
     associates.length === 20 && last
-      ? `/company/${companyId}/recruit?${new URLSearchParams({ city, experience, afterName: last.full_name, afterId: last.person_id })}`
+      ? `${home}/recruit?${new URLSearchParams({ city, experience, afterName: last.full_name, afterId: last.person_id })}`
       : null;
   return (
     <VStack gap={4}>
       <Heading level={1}>{m.recruit}</Heading>
       <Text color="secondary">{m.recruitHint}</Text>
-      <RecruitFilters action={`/company/${companyId}/recruit`} city={city} experience={experience} />
+      <RecruitFilters action={`${home}/recruit`} city={city} experience={experience} />
       {associates.length === 0 ? <Text>{m.noAssociates}</Text> : null}
       <List hasDividers>
         {associates.map((person) => (

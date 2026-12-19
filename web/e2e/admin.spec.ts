@@ -130,11 +130,23 @@ test("an admin signs in, decides reports, approves a RERA check, adds a moderato
   await page.getByLabel(/Owner's profile code/).fill(owner.shareCode);
   await page.getByRole("button", { name: "Add company" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: companyName })).toContainText("Jaipur · 0 followers");
-  // Opening it shows its company dashboard, which an admin can run like its owner.
+  // Opening it shows its pages inside the admin panel, where an admin changes them like its owner.
   await page.getByRole("link", { name: new RegExp(companyName) }).click();
+  await expect(page).toHaveURL(/\/admin\/companies\/[0-9a-f-]+$/);
   await expect(page.getByRole("heading", { level: 1, name: companyName })).toBeVisible();
-  await expect(page.getByText("You are seeing this company as a ProCap admin.")).toBeVisible();
-  await page.goBack();
+  await page.getByRole("link", { name: "Company page", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/companies\/[0-9a-f-]+\/profile$/);
+  await page.getByLabel("About the company").fill("Set by a ProCap admin");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved").first()).toBeVisible();
+  const [saved] = await fetch(`${supabaseUrl}/rest/v1/companies?name=eq.${encodeURIComponent(companyName)}&select=id,about`, {
+    headers: admin,
+  }).then((response) => response.json() as Promise<{ id: string; about: string }[]>);
+  expect(saved.about).toBe("Set by a ProCap admin");
+  // The company's own dashboard sends an admin back here.
+  await page.goto(`/company/${saved.id}/offers`);
+  await expect(page).toHaveURL(new RegExp(`/admin/companies/${saved.id}$`));
+  await page.getByRole("link", { name: "All companies" }).click();
   await fetch(`${supabaseUrl}/rest/v1/companies?name=eq.${encodeURIComponent(companyName)}`, { method: "DELETE", headers: admin });
 
   // Growth: the hourly roll-up, three weeks back (the job rewrites only the last two).

@@ -1,4 +1,5 @@
 import { Heading } from "@astryxdesign/core/Heading";
+import type { CompanyPageProps } from "../../company-pages";
 import { Link } from "@astryxdesign/core/Link";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
@@ -50,8 +51,9 @@ function postLabel(post: CompanyPost | undefined) {
 }
 
 /** The company's ads: post as the company, boost a post, and each boost's results. */
-export default async function AdsPage({ params }: PageProps<"/company/[companyId]/ads">) {
+export default async function AdsPage({ params, base }: CompanyPageProps<PageProps<"/company/[companyId]/ads">>) {
   const { companyId } = await params;
+  const home = base ?? `/company/${companyId}`;
   const { supabase, userId } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId)) return <Text>{m.notMember}</Text>;
   const [membership, posts, boosts] = await Promise.all([
@@ -119,7 +121,7 @@ export default async function AdsPage({ params }: PageProps<"/company/[companyId
     {
       key: "leads",
       header: header.leads,
-      renderCell: (row: Row) => <Link href={`/company/${companyId}/ads/${row.id}`}>{String(row.leads)}</Link>,
+      renderCell: (row: Row) => <Link href={`${home}/ads/${row.id}`}>{String(row.leads)}</Link>,
     },
   ];
   return (

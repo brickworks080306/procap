@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import type { CompanyPageProps } from "../../../company-pages";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -16,8 +17,9 @@ function single(value: string | string[] | undefined) {
 }
 
 /** The people who said they are interested in one boost, 20 at a time, each with a contact request form. */
-export default async function LeadsPage({ params, searchParams }: PageProps<"/company/[companyId]/ads/[boostId]">) {
+export default async function LeadsPage({ params, searchParams, base }: CompanyPageProps<PageProps<"/company/[companyId]/ads/[boostId]">>) {
   const { companyId, boostId } = await params;
+  const home = base ?? `/company/${companyId}`;
   const query = await searchParams;
   const { supabase } = await signedInClient("/company/login");
   if (!uuidPattern.test(companyId) || !uuidPattern.test(boostId)) return <Text>{m.notMember}</Text>;
@@ -35,11 +37,11 @@ export default async function LeadsPage({ params, searchParams }: PageProps<"/co
   const last = leads.at(-1);
   const next =
     leads.length === 20 && last
-      ? `/company/${companyId}/ads/${boostId}?${new URLSearchParams({ beforeAt: last.interested_at, beforeId: last.person_id })}`
+      ? `${home}/ads/${boostId}?${new URLSearchParams({ beforeAt: last.interested_at, beforeId: last.person_id })}`
       : null;
   return (
     <VStack gap={4}>
-      <Button href={`/company/${companyId}/ads`} variant="ghost" label={m.backToAds} />
+      <Button href={`${home}/ads`} variant="ghost" label={m.backToAds} />
       <Heading level={1}>{m.leads}</Heading>
       <Text color="secondary">{m.leadsHint}</Text>
       {leads.length === 0 ? <Text>{m.leadsEmpty}</Text> : null}

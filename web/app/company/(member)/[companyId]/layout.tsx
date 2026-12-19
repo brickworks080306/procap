@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { Banner } from "@astryxdesign/core/Banner";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
+import { redirect } from "next/navigation";
 import { messages } from "../../../../messages/en";
 import { companyAccess } from "../company-access";
 import { CompanyMenu } from "../company-menu";
@@ -32,16 +31,7 @@ async function CompanyArea({ children, params }: { children: React.ReactNode; pa
       </CompanyShell>
     );
   }
-  return (
-    <CompanyShell sideNav={<CompanyMenu companyId={companyId} />}>
-      {access.asAdmin ? (
-        <VStack gap={4}>
-          <Banner status="info" title={messages.company.viewingAsAdmin} />
-          {children}
-        </VStack>
-      ) : (
-        children
-      )}
-    </CompanyShell>
-  );
+  // ProCap admins manage companies from the admin panel, not from the company's own dashboard.
+  if (access.asAdmin) redirect(`/admin/companies/${companyId}`);
+  return <CompanyShell sideNav={<CompanyMenu companyId={companyId} />}>{children}</CompanyShell>;
 }

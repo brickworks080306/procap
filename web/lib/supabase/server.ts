@@ -29,9 +29,13 @@ export function supabaseServiceKey() {
 export type SignInArea = "admin" | "company";
 
 /** The session cookies of ProCap staff and company staff: unreadable by page scripts, so a script slipped into any page
- * of the site could not take a session. (Supabase's defaults suit browser clients; this site has none.) */
+ * of the site could not take a session. (Supabase's defaults suit browser clients; this site has none.) The company
+ * sign-in is sent only to /company pages, so the admin panel always acts as the admin, even in a browser that is also
+ * signed in to a company. */
 export function staffCookieOptions(area: SignInArea) {
-  return { name: `sb-procap-${area}`, httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
+  return area === "company"
+    ? ({ name: "sb-procap-co", httpOnly: true, secure: true, sameSite: "lax", path: "/company" } as const)
+    : ({ name: "sb-procap-admin", httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const);
 }
 
 /** A Supabase client acting as the signed-in staff member, whose session lives in cookies. It holds no secret key:
@@ -58,9 +62,9 @@ export async function createStaffClient(area: SignInArea) {
   });
 }
 
-/** The client for company pages and actions: the company sign-in if there is one, otherwise the admin panel's, so a
- * ProCap admin opens any company from the admin panel without signing in again. The database decides what either may
- * do there (an admin counts as an owner; other staff count as nobody). */
+/** The client for company pages and actions: the company sign-in if there is one (only on /company pages), otherwise
+ * the admin panel's, which is how the admin panel shows and edits a company's pages. The database decides what either
+ * may do there (an admin counts as an owner; other staff count as nobody). */
 export async function createCompanyClient() {
   const company = await createStaffClient("company");
   const { data } = await company.auth.getClaims();

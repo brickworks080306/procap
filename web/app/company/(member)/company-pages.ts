@@ -46,6 +46,11 @@ export const companyMenu = [
   { title: "market", pages: ["insights"] },
 ] as const satisfies readonly { title: string; pages: readonly CompanyPage[] }[];
 
-export function companyPageHref(companyId: string, page: CompanyPage) {
-  return page === "overview" ? `/company/${companyId}` : `/company/${companyId}/${page}`;
+/** A company page's address under [home]: `/company/<id>` in the company dashboard, `/admin/companies/<id>` in the
+ * admin panel, which shows the same pages. */
+export function companyPageHref(home: string, page: CompanyPage) {
+  return page === "overview" ? home : `${home}/${page}`;
 }
+
+/** A company page's props. The admin panel passes [base] so the page's links stay inside the admin panel. */
+export type CompanyPageProps<Props> = Props & { base?: string };

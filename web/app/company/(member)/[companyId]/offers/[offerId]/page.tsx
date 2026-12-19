@@ -1,4 +1,5 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
+import type { CompanyPageProps } from "../../../company-pages";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
@@ -15,8 +16,9 @@ const m = messages.company;
 type OptIn = { user_id: string; full_name: string; opted_in_at: string };
 
 /** One offer and the associates who opted in to it, newest first. Only the company's staff may see who. */
-export default async function OfferOptInsPage({ params }: PageProps<"/company/[companyId]/offers/[offerId]">) {
+export default async function OfferOptInsPage({ params, base }: CompanyPageProps<PageProps<"/company/[companyId]/offers/[offerId]">>) {
   const { companyId, offerId } = await params;
+  const home = base ?? `/company/${companyId}`;
   if (!uuidPattern.test(offerId)) notFound();
   const access = await companyAccess(companyId);
   if (!access) return null; // The layout already says why.
@@ -30,7 +32,7 @@ export default async function OfferOptInsPage({ params }: PageProps<"/company/[c
   const optIns = people.data as OptIn[];
   return (
     <VStack gap={6}>
-      <Link href={`/company/${companyId}/offers`}>{m.backToOffers}</Link>
+      <Link href={`${home}/offers`}>{m.backToOffers}</Link>
       <VStack gap={2}>
         <Heading level={1}>{offer.data.title}</Heading>
         <Text color="secondary">{m.optedIn}</Text>

@@ -21,7 +21,7 @@ export function CompanyMenu({ companyId }: { companyId: string }) {
       {companyMenu.map((section) => (
         <SideNavSection key={section.title} title={m.menuSections[section.title]}>
           {section.pages.map((page) => {
-            const href = companyPageHref(companyId, page);
+            const href = companyPageHref(`/company/${companyId}`, page);
             return (
               <SideNavItem
                 key={page}
