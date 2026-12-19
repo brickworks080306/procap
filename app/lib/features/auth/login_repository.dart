@@ -56,6 +56,15 @@ class LoginRepository {
     }
   }
 
+  /// Whether [password] is the signed-in person's current password; the server allows 5 tries per 15 minutes.
+  Future<bool> checkMyPassword(String password) async {
+    try {
+      return await _client.rpc<bool>('check_my_password', params: {'current_password': password});
+    } on PostgrestException catch (error) {
+      throw _refused(error);
+    }
+  }
+
   Future<bool> usernameAvailable(String username) =>
       _client.rpc<bool>('username_available', params: {'wanted': username});
 

@@ -45,6 +45,7 @@ class LoginDetailsScreen extends ConsumerStatefulWidget {
 
 class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
   final _code = TextEditingController();
+  final _current = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
@@ -54,12 +55,14 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
   String? _error;
 
   bool get _asksCode => widget.mode == LoginDetailsMode.newPhoneAccount;
+  bool get _asksCurrent => widget.mode == LoginDetailsMode.changePassword;
   bool get _asksUsername => widget.mode != LoginDetailsMode.changePassword;
   bool get _asksPassword => widget.mode != LoginDetailsMode.changeUsername;
   String get _wantedUsername => _username.text.trim().toLowerCase();
 
   bool get _ready =>
       (!_asksCode || _code.text.length == 6) &&
+      (!_asksCurrent || _current.text.isNotEmpty) &&
       (!_asksUsername || (isGoodUsername(_wantedUsername) && _usernameFree != false)) &&
       (!_asksPassword || (isGoodPassword(_password.text) && _confirm.text == _password.text));
 
@@ -67,6 +70,7 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
   void dispose() {
     _checkSoon?.cancel();
     _code.dispose();
+    _current.dispose();
     _username.dispose();
     _password.dispose();
     _confirm.dispose();
@@ -90,6 +94,12 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
         // Saving checks again; a failed check only hides the hint.
       }
     });
+  }
+
+  /// The signed-in person's username, to fill in on Forgot password (empty if not known yet).
+  String _myUsername() {
+    final userId = ref.read(authServiceProvider).currentUserId;
+    return userId == null ? '' : ref.read(usernameProvider(userId)).value ?? '';
   }
 
   Future<void> _save() async {
@@ -121,6 +131,7 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
           messenger.showSnackBar(SnackBar(content: Text(l10n.usernameSaved)));
           if (mounted) context.pop();
         case LoginDetailsMode.changePassword:
+          if (!await logins.checkMyPassword(_current.text)) throw const LoginException('wrong_current_password');
           await auth.setPassword(_password.text);
           messenger.showSnackBar(SnackBar(content: Text(l10n.passwordSaved)));
           if (mounted) context.pop();
@@ -193,6 +204,21 @@ class _LoginDetailsScreenState extends ConsumerState<LoginDetailsScreen> {
                   onChanged: _usernameChanged,
                 ),
                 const SizedBox(height: Spacing.x4),
+              ],
+              if (_asksCurrent) ...[
+                PasswordField(
+                  controller: _current,
+                  label: l10n.currentPasswordLabel,
+                  onChanged: (_) => setState(() => _error = null),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: () => context.push('/profile/password/forgot', extra: _myUsername()),
+                    child: Text(l10n.forgotPassword),
+                  ),
+                ),
+                const SizedBox(height: Spacing.x2),
               ],
               if (_asksPassword)
                 PasswordField(

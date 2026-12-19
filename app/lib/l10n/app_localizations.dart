@@ -4810,6 +4810,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Passwords do not match'**
   String get errorPasswordsDontMatch;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @errorWrongCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t your current password. Try again, or tap Forgot password?'**
+  String get errorWrongCurrentPassword;
 }
 
 class _AppLocalizationsDelegate

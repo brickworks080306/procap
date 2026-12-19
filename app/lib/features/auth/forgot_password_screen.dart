@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
@@ -13,10 +14,13 @@ import 'password_field.dart';
 /// Forgot password: username, phone or email → a code to the account's phone (or email) → a new password, then
 /// straight in. A number with several accounts asks which one first.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
-  const ForgotPasswordScreen({super.key, this.identifier = ''});
+  const ForgotPasswordScreen({super.key, this.identifier = '', this.signedIn = false});
 
-  /// What the person had typed on the login screen, so they need not type it again.
+  /// What the person had typed on the login screen (or their username, from Settings), so they need not type it again.
   final String identifier;
+
+  /// Opened from Settings → Password: after the reset it goes back to Settings instead of signing in.
+  final bool signedIn;
 
   @override
   ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -76,6 +80,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       password: _password.text,
       username: username,
     );
+    if (widget.signedIn) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).passwordSaved)));
+      context.go('/profile/settings');
+      return;
+    }
     // Straight in with the new password; the router then leaves the login screens.
     final account = await repository.findAccount(
       name ?? (username == null || username.isEmpty ? _identifier.text.trim() : username),

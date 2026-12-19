@@ -198,10 +198,11 @@ void main() {
     expect(find.text('Log in to ProCap'), findsOneWidget);
   });
 
-  testWidgets('Settings changes the password', (tester) async {
+  testWidgets('Settings changes the password once the current one is right', (tester) async {
     final auth = (await pumpProCapApp(tester)).auth;
     await tapInSettings(tester, 'Password');
 
+    await tester.enterText(field('Current password'), FakeLoginRepository.password);
     await tester.enterText(field('New password'), 'another long one');
     await tester.enterText(field('Confirm password'), 'another long one');
     await tester.pump();
@@ -212,9 +213,51 @@ void main() {
     expect(find.text('Password changed'), findsOneWidget);
   });
 
+  testWidgets('a wrong current password changes nothing and says what to do', (tester) async {
+    final auth = (await pumpProCapApp(tester)).auth;
+    await tapInSettings(tester, 'Password');
+
+    await tester.enterText(field('New password'), 'another long one');
+    await tester.enterText(field('Confirm password'), 'another long one');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Save')).onPressed, isNull);
+
+    await tester.enterText(field('Current password'), 'not my password');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pumpAndSettle();
+
+    expect(auth.passwordsSet, isEmpty);
+    expect(find.textContaining("That isn't your current password"), findsOneWidget);
+  });
+
+  testWidgets('a forgotten current password is changed with a code and ends back in Settings', (tester) async {
+    final logins = FakeLoginRepository();
+    await pumpProCapApp(tester, logins: logins);
+    await tapInSettings(tester, 'Password');
+
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Username, phone or email'), 'ravi.meena');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Get code'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('6-digit code'), '123456');
+    await tester.enterText(field('New password'), 'brand new one');
+    await tester.enterText(field('Confirm password'), 'brand new one');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Save new password'));
+    await tester.pumpAndSettle();
+
+    expect(logins.reset?.password, 'brand new one');
+    expect(find.text('Password changed'), findsOneWidget);
+    expect(find.text('Settings'), findsWidgets);
+  });
+
   testWidgets('a confirmation that does not match says so and keeps Save off', (tester) async {
     final auth = (await pumpProCapApp(tester)).auth;
     await tapInSettings(tester, 'Password');
+    await tester.enterText(field('Current password'), FakeLoginRepository.password);
 
     await tester.enterText(field('New password'), 'another long one');
     await tester.enterText(field('Confirm password'), 'another long on');

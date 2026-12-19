@@ -55,6 +55,12 @@ class FakeLoginRepository implements LoginRepository {
   }
 
   @override
+  Future<bool> checkMyPassword(String password) async {
+    _failIfAsked();
+    return password == FakeLoginRepository.password || password == reset?.password;
+  }
+
+  @override
   Future<bool> usernameAvailable(String username) async => !taken.contains(username);
 
   @override

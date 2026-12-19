@@ -8,6 +8,7 @@ import '../features/business/business_screen.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
+import '../features/auth/sign_in_return.dart';
 import '../features/auth/login_details_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/phone_screen.dart';
@@ -207,6 +208,8 @@ String? _redirect(Ref ref, String location) {
     ref.read(inviteRepositoryProvider).rememberLink(inviteCode);
   }
 
+  // A failed Google sign-in comes back with its error where the page name goes; SignInReturnMessage says why.
+  if (isSignInErrorLocation(location)) return AppTab.home.path;
   if (ref.read(languageProvider) == null) return stayOn(SetupPath.language);
   if (!ref.read(authServiceProvider).isSignedIn) {
     final signingUp = location == SetupPath.signup || location.startsWith('${SetupPath.signup}/');
@@ -293,6 +296,12 @@ final List<RouteBase> _profileRoutes = [
   _route(
     path: 'password',
     builder: (context, state) => const LoginDetailsScreen(mode: LoginDetailsMode.changePassword),
+    routes: [
+      _route(
+        path: 'forgot',
+        builder: (context, state) => ForgotPasswordScreen(identifier: state.extra as String? ?? '', signedIn: true),
+      ),
+    ],
   ),
   _route(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
   _route(path: 'insights', builder: (context, state) => const InsightsScreen()),

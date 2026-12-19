@@ -2827,4 +2827,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorPasswordsDontMatch => 'दोनों पासवर्ड एक जैसे नहीं हैं';
+
+  @override
+  String get currentPasswordLabel => 'अभी का पासवर्ड';
+
+  @override
+  String get errorWrongCurrentPassword =>
+      'यह आपका अभी का पासवर्ड नहीं है। फिर कोशिश करें, या \"पासवर्ड भूल गए?\" दबाएँ।';
 }

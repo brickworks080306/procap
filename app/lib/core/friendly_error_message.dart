@@ -11,6 +11,7 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
   if (error is LoginException) {
     return switch (error.code) {
       'wrong_login' => l10n.errorWrongLogin,
+      'wrong_current_password' => l10n.errorWrongCurrentPassword,
       'wrong_code' || 'expired' => l10n.errorWrongCode,
       'too_many_tries' || 'too_many_codes' => l10n.errorTooManyTries,
       'username_taken' => l10n.errorUsernameTaken,

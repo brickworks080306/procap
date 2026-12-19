@@ -2857,4 +2857,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorPasswordsDontMatch => 'Passwords do not match';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get errorWrongCurrentPassword =>
+      'That isn\'t your current password. Try again, or tap Forgot password?';
 }
