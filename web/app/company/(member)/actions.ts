@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
-import { createStaffClient, personIdByShareCode, uuidPattern } from "../../../lib/supabase/server";
+import { createCompanyClient, personIdByShareCode, uuidPattern } from "../../../lib/supabase/server";
 import { messages } from "../../../messages/en";
 import type { ActionState } from "../../_components/action-form";
 
@@ -26,7 +26,7 @@ function failure(error: PostgrestError | { message: string; code?: string }): Ac
 }
 
 export async function signOut() {
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   await supabase.auth.signOut();
   redirect("/company/login");
 }
@@ -34,7 +34,7 @@ export async function signOut() {
 export async function saveAbout(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
   const about = String(form.get("about") ?? "").trim();
   if (!uuidPattern.test(companyId) || about.length > 2000) return { error: messages.admin.failed };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { data, error } = await supabase
     .from("companies")
     .update({ about: about === "" ? null : about })
@@ -51,7 +51,7 @@ export async function uploadLogo(companyId: string, _previous: ActionState, form
   if (!uuidPattern.test(companyId) || !(logo instanceof File)) return { error: m.logoInvalid };
   const extension = logoTypes[logo.type];
   if (!extension || logo.size > maxLogoBytes) return { error: m.logoInvalid };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { data: company, error: readError } = await supabase
     .from("companies")
     .select("logo_path")
@@ -75,7 +75,7 @@ export async function addProject(companyId: string, _previous: ActionState, form
   const locality = String(form.get("locality") ?? "").trim();
   if (!uuidPattern.test(companyId)) return { error: messages.admin.failed };
   if (name === "" || name.length > 120 || locality.length > 120) return { error: m.projectNameInvalid };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { error } = await supabase
     .from("company_projects")
     .insert({ company_id: companyId, name, locality: locality === "" ? null : locality });
@@ -86,7 +86,7 @@ export async function addProject(companyId: string, _previous: ActionState, form
 
 export async function removeProject(projectId: string): Promise<ActionState> {
   if (!uuidPattern.test(projectId)) return { error: messages.admin.failed };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { data, error } = await supabase.from("company_projects").delete().eq("id", projectId).select("id");
   if (error) return failure(error);
   refresh();
@@ -107,7 +107,7 @@ export async function addOffer(companyId: string, _previous: ActionState, form: 
   // ISO dates compare correctly as text.
   const datesValid = isoDate.test(startsOn) && isoDate.test(endsOn) && endsOn >= startsOn;
   if (title === "" || title.length > 120 || details.length > 2000 || !datesValid) return { error: m.offerInvalid };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { error } = await supabase.from("company_offers").insert({
     company_id: companyId,
     kind,
@@ -123,7 +123,7 @@ export async function addOffer(companyId: string, _previous: ActionState, form: 
 
 export async function removeOffer(offerId: string): Promise<ActionState> {
   if (!uuidPattern.test(offerId)) return { error: messages.admin.failed };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { error } = await supabase.from("company_offers").delete().eq("id", offerId);
   if (error) return failure(error);
   refresh();
@@ -139,7 +139,7 @@ export async function sendContactRequest(
   const message = String(form.get("message") ?? "").trim();
   if (!uuidPattern.test(companyId) || !uuidPattern.test(personId)) return { error: messages.admin.failed };
   if (message === "" || message.length > 1000) return { error: m.contactInvalid };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { error } = await supabase.rpc("send_contact_request", { company: companyId, person: personId, message });
   // Here a missing person means they turned off "Let companies find me" since the search.
   if (error?.message === "person_not_found") return { error: m.notFindable };
@@ -151,7 +151,7 @@ export async function sendContactRequest(
 export async function addMember(companyId: string, _previous: ActionState, form: FormData): Promise<ActionState> {
   const role = String(form.get("role") ?? "");
   if (!uuidPattern.test(companyId) || !Object.hasOwn(m.roles, role)) return { error: messages.admin.failed };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const person = await personIdByShareCode(supabase, String(form.get("shareCode") ?? ""));
   if (!person) return { error: messages.admin.shareCodeInvalid };
   const { error } = await supabase.rpc("add_company_member", { company: companyId, person, new_role: role });
@@ -162,7 +162,7 @@ export async function addMember(companyId: string, _previous: ActionState, form:
 
 export async function removeMember(companyId: string, person: string): Promise<ActionState> {
   if (!uuidPattern.test(companyId) || !uuidPattern.test(person)) return { error: messages.admin.failed };
-  const supabase = await createStaffClient("company");
+  const supabase = await createCompanyClient();
   const { error } = await supabase.rpc("remove_company_member", { company: companyId, person });
   if (error) return failure(error);
   refresh();

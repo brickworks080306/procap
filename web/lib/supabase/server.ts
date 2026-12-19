@@ -58,10 +58,19 @@ export async function createStaffClient(area: SignInArea) {
   });
 }
 
+/** The client for company pages and actions: the company sign-in if there is one, otherwise the admin panel's, so a
+ * ProCap admin opens any company from the admin panel without signing in again. The database decides what either may
+ * do there (an admin counts as an owner; other staff count as nobody). */
+export async function createCompanyClient() {
+  const company = await createStaffClient("company");
+  const { data } = await company.auth.getClaims();
+  return data ? company : createStaffClient("admin");
+}
+
 /** The signed-in person's client and id, for staff and company pages; anyone not signed in goes to [signInPath].
  * Cached per request, because a layout and its page both ask. */
 export const signedInClient = cache(async (signInPath: "/admin/login" | "/company/login") => {
-  const supabase = await createStaffClient(signInPath === "/company/login" ? "company" : "admin");
+  const supabase = signInPath === "/company/login" ? await createCompanyClient() : await createStaffClient("admin");
   const { data } = await supabase.auth.getClaims();
   if (!data) redirect(signInPath);
   return { supabase, userId: data.claims.sub };
