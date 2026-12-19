@@ -1,7 +1,5 @@
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { uuidPattern } from "../../../../../lib/supabase/server";
 import { messages } from "../../../../../messages/en";
@@ -16,9 +14,6 @@ export default async function AdminCompanyLayout({ children, params }: LayoutPro
   if (role !== "admin") return <Text>{messages.admin.notAllowed}</Text>;
   return (
     <VStack gap={5}>
-      <Link as={NextLink} href="/admin/companies">
-        {messages.admin.backToCompanies}
-      </Link>
       <CompanyTabs companyId={companyId} />
       {children}
     </VStack>
