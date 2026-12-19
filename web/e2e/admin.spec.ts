@@ -320,12 +320,12 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await expect(save).toBeDisabled();
   await page.getByLabel("About the company").fill("Villas on Tonk Road since 2010");
   await save.click();
-  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.getByText("Saved").first()).toBeVisible();
   await expect(save).toBeDisabled();
   // A project is added once: the boxes empty and "Add project" turns off until a new name is typed.
   await page.getByLabel("Project name").fill("Priya Greens");
   await page.getByRole("button", { name: "Add project" }).click();
-  await expect(page.getByText("Project added")).toBeVisible();
+  await expect(page.getByText("Project added").first()).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Priya Greens" })).toHaveCount(1);
   await expect(page.getByLabel("Project name")).toHaveValue("");
   await expect(page.getByRole("button", { name: "Add project" })).toBeDisabled();
