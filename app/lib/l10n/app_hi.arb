@@ -793,5 +793,6 @@
   "confirmPasswordLabel": "पासवर्ड दोबारा डालें",
   "errorPasswordsDontMatch": "दोनों पासवर्ड एक जैसे नहीं हैं",
   "currentPasswordLabel": "अभी का पासवर्ड",
-  "errorWrongCurrentPassword": "यह आपका अभी का पासवर्ड नहीं है। फिर कोशिश करें, या \"पासवर्ड भूल गए?\" दबाएँ।"
+  "errorWrongCurrentPassword": "यह आपका अभी का पासवर्ड नहीं है। फिर कोशिश करें, या \"पासवर्ड भूल गए?\" दबाएँ।",
+  "lensCompanies": "कंपनियाँ"
 }

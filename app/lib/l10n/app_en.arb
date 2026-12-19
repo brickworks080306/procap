@@ -1172,5 +1172,6 @@
   "confirmPasswordLabel": "Confirm password",
   "errorPasswordsDontMatch": "Passwords do not match",
   "currentPasswordLabel": "Current password",
-  "errorWrongCurrentPassword": "That isn't your current password. Try again, or tap Forgot password?"
+  "errorWrongCurrentPassword": "That isn't your current password. Try again, or tap Forgot password?",
+  "lensCompanies": "Companies"
 }

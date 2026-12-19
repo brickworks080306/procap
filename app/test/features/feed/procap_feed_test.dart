@@ -5,6 +5,7 @@ import 'package:procap/features/bytes/bytes_repository.dart';
 import 'package:procap/features/feed/post_viewer_screen.dart';
 import 'package:procap/features/nearby/nearby_repository.dart';
 import 'package:procap/features/questions/question.dart';
+import 'package:procap/features/companies/explore_city_screen.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_bytes_repository.dart';
@@ -19,28 +20,34 @@ void main() {
   const ravi = 'b0000000-0000-0000-0000-000000000002';
 
   ByteSummary byte(String id, {bool opened = false}) => ByteSummary(
-        id: id,
-        authorId: ravi,
-        authorName: 'Ravi Meena',
-        shape: ByteShape.star,
-        caption: 'Site visit today',
-        createdAt: DateTime.now(),
-        opened: opened,
-      );
+    id: id,
+    authorId: ravi,
+    authorName: 'Ravi Meena',
+    shape: ByteShape.star,
+    caption: 'Site visit today',
+    createdAt: DateTime.now(),
+    opened: opened,
+  );
 
-  Question question(String id, String title, {int upvotes = 0, String? accepted, QaTopic topic = QaTopic.reraLegal, String author = ravi}) =>
-      Question(
-        id: id,
-        authorId: author,
-        authorName: author == ravi ? 'Ravi Meena' : 'Asha Sharma',
-        topic: topic,
-        title: title,
-        upvoteCount: upvotes,
-        answerCount: 0,
-        acceptedAnswerId: accepted,
-        createdAt: DateTime.now(),
-        upvotedByMe: false,
-      );
+  Question question(
+    String id,
+    String title, {
+    int upvotes = 0,
+    String? accepted,
+    QaTopic topic = QaTopic.reraLegal,
+    String author = ravi,
+  }) => Question(
+    id: id,
+    authorId: author,
+    authorName: author == ravi ? 'Ravi Meena' : 'Asha Sharma',
+    topic: topic,
+    title: title,
+    upvoteCount: upvotes,
+    answerCount: 0,
+    acceptedAnswerId: accepted,
+    createdAt: DateTime.now(),
+    upvotedByMe: false,
+  );
 
   /// Opens Explore and taps its [label] pill (Map, Communities or Q&A).
   Future<void> tapPill(WidgetTester tester, String label) async {
@@ -58,11 +65,13 @@ void main() {
     testWidgets('shows only posts with photos, and a tile opens them full screen', (tester) async {
       await pumpProCapApp(
         tester,
-        feeds: FakeFeedRepository(posts: [
-          samplePost(id: 'p1', body: 'Plot in Mansarovar', photoCount: 2),
-          samplePost(id: 'p2', body: 'Just a thought'),
-          samplePost(id: 'p3', body: 'Villa in Vaishali', photoCount: 1),
-        ]),
+        feeds: FakeFeedRepository(
+          posts: [
+            samplePost(id: 'p1', body: 'Plot in Mansarovar', photoCount: 2),
+            samplePost(id: 'p2', body: 'Just a thought'),
+            samplePost(id: 'p3', body: 'Villa in Vaishali', photoCount: 1),
+          ],
+        ),
       );
       await openExplore(tester);
 
@@ -79,7 +88,9 @@ void main() {
     });
 
     testWidgets('a like in the viewer is saved and counted', (tester) async {
-      final feeds = FakeFeedRepository(posts: [samplePost(id: 'p1', body: 'Plot', photoCount: 1, likeCount: 4)]);
+      final feeds = FakeFeedRepository(
+        posts: [samplePost(id: 'p1', body: 'Plot', photoCount: 1, likeCount: 4)],
+      );
       await pumpProCapApp(tester, feeds: feeds);
       await openExplore(tester);
       await scrollToPhotos(tester);
@@ -102,7 +113,9 @@ void main() {
       usePhoneScreen(tester);
       await pumpProCapApp(
         tester,
-        feeds: FakeFeedRepository(posts: [for (var i = 1; i <= 4; i++) samplePost(id: 'p$i', body: 'Photo $i', photoCount: 1)]),
+        feeds: FakeFeedRepository(
+          posts: [for (var i = 1; i <= 4; i++) samplePost(id: 'p$i', body: 'Photo $i', photoCount: 1)],
+        ),
       );
       await openExplore(tester);
 
@@ -110,7 +123,11 @@ void main() {
       final small = tester.getRect(find.bySemanticsLabel('Photo 2'));
       expect(big.width, greaterThan(small.width * 1.8));
       expect(small.left, greaterThan(big.right), reason: 'the small ones sit beside the big one');
-      expect(tester.getRect(find.bySemanticsLabel('Photo 3')).top, greaterThan(small.bottom), reason: 'stacked under each other');
+      expect(
+        tester.getRect(find.bySemanticsLabel('Photo 3')).top,
+        greaterThan(small.bottom),
+        reason: 'stacked under each other',
+      );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     });
@@ -148,14 +165,16 @@ void main() {
 
     testWidgets('Your bytes stays after your bytes expire, and lists the earlier ones for you', (tester) async {
       final bytes = FakeBytesRepository()
-        ..history.add(MyByte(
-          id: 'old',
-          shape: ByteShape.star,
-          caption: 'Last week site',
-          createdAt: DateTime(2026, 11, 20, 10),
-          expiresAt: DateTime(2026, 11, 21, 10),
-          photoUrl: 'https://example.test/old.jpg',
-        ));
+        ..history.add(
+          MyByte(
+            id: 'old',
+            shape: ByteShape.star,
+            caption: 'Last week site',
+            createdAt: DateTime(2026, 11, 20, 10),
+            expiresAt: DateTime(2026, 11, 21, 10),
+            photoUrl: 'https://example.test/old.jpg',
+          ),
+        );
       await pumpProCapApp(tester, bytes: bytes);
       await openMessages(tester);
 
@@ -169,41 +188,60 @@ void main() {
   });
 
   group('Explore tiles', () {
-    testWidgets('Explore opens Map, Communities and Q&A, and Back returns to Explore; the Feed has no menu', (tester) async {
-      await pumpProCapApp(tester);
-      expect(find.byTooltip('Menu'), findsNothing);
-      expect(find.text('Map'), findsNothing);
+    testWidgets(
+      'Explore opens Map, Communities, Q&A and Companies, and Back returns to Explore; the Feed has no menu',
+      (tester) async {
+        await pumpProCapApp(tester);
+        expect(find.byTooltip('Menu'), findsNothing);
+        expect(find.text('Map'), findsNothing);
 
-      await openExplore(tester);
-      for (final text in ['Map', 'Communities', 'Q&A']) {
-        expect(find.text(text), findsOneWidget);
-      }
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await openExplore(tester);
+        for (final text in ['Map', 'Communities', 'Q&A', 'Companies']) {
+          expect(find.text(text), findsOneWidget);
+        }
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-      await tester.tap(find.text('Communities'));
-      await tester.pumpAndSettle();
-      expect(find.text('Create a community'), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Communities'));
+        await tester.pumpAndSettle();
+        expect(find.text('Create a community'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Q&A'));
-      await tester.pumpAndSettle();
-      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Q&A')), findsOneWidget);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.text('Communities'), findsOneWidget, reason: 'back on Explore');
-    });
+        await tester.tap(find.text('Q&A'));
+        await tester.pumpAndSettle();
+        expect(find.descendant(of: find.byType(AppBar), matching: find.text('Q&A')), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(find.text('Communities'), findsOneWidget, reason: 'back on Explore');
+
+        await tester.tap(find.text('Companies'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ExploreCityScreen), findsOneWidget, reason: 'companies and projects by city');
+      },
+    );
   });
 
   group('Map', () {
     testWidgets('asks for location first, then lists postings within the chosen distance', (tester) async {
       final area = FakeDeviceArea();
-      final nearby = FakeNearbyRepository(postings: [
-        NearbyPost(post: samplePost(id: 'n1', body: '2 BHK for rent'), distanceMetres: 800, kind: ListingKind.rental, pricePaise: 1500000, locality: 'Malviya Nagar'),
-        NearbyPost(post: samplePost(id: 'n2', body: 'Plot on Ajmer Road'), distanceMetres: 4200, kind: ListingKind.listing),
-      ]);
+      final nearby = FakeNearbyRepository(
+        postings: [
+          NearbyPost(
+            post: samplePost(id: 'n1', body: '2 BHK for rent'),
+            distanceMetres: 800,
+            kind: ListingKind.rental,
+            pricePaise: 1500000,
+            locality: 'Malviya Nagar',
+          ),
+          NearbyPost(
+            post: samplePost(id: 'n2', body: 'Plot on Ajmer Road'),
+            distanceMetres: 4200,
+            kind: ListingKind.listing,
+          ),
+        ],
+      );
       await pumpProCapApp(tester, deviceArea: area, nearby: nearby);
 
       await tapPill(tester, 'Map');
@@ -232,15 +270,21 @@ void main() {
     testWidgets('lists questions by Top, and Unsolved hides solved ones', (tester) async {
       await pumpProCapApp(
         tester,
-        questions: FakeQuestionsRepository(questions: [
-          question('q1', 'Is RERA needed for a small plot?', upvotes: 2),
-          question('q2', 'How much stamp duty in Jaipur?', upvotes: 9, accepted: 'a1', topic: QaTopic.taxesFees),
-        ]),
+        questions: FakeQuestionsRepository(
+          questions: [
+            question('q1', 'Is RERA needed for a small plot?', upvotes: 2),
+            question('q2', 'How much stamp duty in Jaipur?', upvotes: 9, accepted: 'a1', topic: QaTopic.taxesFees),
+          ],
+        ),
       );
       await tapPill(tester, 'Q&A');
 
       final top = tester.getTopLeft(find.text('How much stamp duty in Jaipur?')).dy;
-      expect(top < tester.getTopLeft(find.text('Is RERA needed for a small plot?')).dy, isTrue, reason: 'most upvoted first');
+      expect(
+        top < tester.getTopLeft(find.text('Is RERA needed for a small plot?')).dy,
+        isTrue,
+        reason: 'most upvoted first',
+      );
       expect(find.text('Solved'), findsOneWidget);
 
       await tester.tap(find.text('Unsolved'));
@@ -264,7 +308,10 @@ void main() {
       expect(find.text('Write at least 10 letters'), findsOneWidget);
       expect(questions.stored, isEmpty);
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Your question'), 'Which bank gives the best home loan?');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Your question'),
+        'Which bank gives the best home loan?',
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Ask'));
       await tester.pumpAndSettle();
 
@@ -274,10 +321,12 @@ void main() {
     });
 
     testWidgets('the asker marks an answer as solved; nobody else sees that button', (tester) async {
-      final questions = FakeQuestionsRepository(questions: [
-        question('q1', 'Is RERA needed for a small plot?', author: FakeAuthService.userId),
-        question('q2', 'Someone else\'s question here?'),
-      ]);
+      final questions = FakeQuestionsRepository(
+        questions: [
+          question('q1', 'Is RERA needed for a small plot?', author: FakeAuthService.userId),
+          question('q2', 'Someone else\'s question here?'),
+        ],
+      );
       await pumpProCapApp(tester, questions: questions);
       await tapPill(tester, 'Q&A');
 

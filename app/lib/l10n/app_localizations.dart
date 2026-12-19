@@ -4822,6 +4822,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That isn\'t your current password. Try again, or tap Forgot password?'**
   String get errorWrongCurrentPassword;
+
+  /// No description provided for @lensCompanies.
+  ///
+  /// In en, this message translates to:
+  /// **'Companies'**
+  String get lensCompanies;
 }
 
 class _AppLocalizationsDelegate

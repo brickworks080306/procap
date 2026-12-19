@@ -2834,4 +2834,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get errorWrongCurrentPassword =>
       'यह आपका अभी का पासवर्ड नहीं है। फिर कोशिश करें, या \"पासवर्ड भूल गए?\" दबाएँ।';
+
+  @override
+  String get lensCompanies => 'कंपनियाँ';
 }

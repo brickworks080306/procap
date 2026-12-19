@@ -2864,4 +2864,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorWrongCurrentPassword =>
       'That isn\'t your current password. Try again, or tap Forgot password?';
+
+  @override
+  String get lensCompanies => 'Companies';
 }

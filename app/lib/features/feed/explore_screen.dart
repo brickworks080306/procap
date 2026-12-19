@@ -12,7 +12,7 @@ import 'feed_repository.dart';
 import 'photo_feed_controller.dart';
 import 'photo_grid.dart';
 
-/// The Explore tab, as the design: the big "Explore" heading, three pills for Map, Communities and Q&A, then
+/// The Explore tab, as the design: the big "Explore" heading, pills for Map, Communities, Q&A and Companies, then
 /// everyone's photo posts as a bento grid of big and small tiles. Tapping a photo opens it full screen.
 class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
@@ -26,7 +26,9 @@ class ExploreScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(photoFeedProvider(everyonesPhotos).future).then((_) {}, onError: (_) {}),
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: PageTitle(title: l10n.tabExplore, subtitle: l10n.exploreSubtitle)),
+            SliverToBoxAdapter(
+              child: PageTitle(title: l10n.tabExplore, subtitle: l10n.exploreSubtitle),
+            ),
             const SliverToBoxAdapter(child: _Shortcuts()),
             ...photoGridSlivers(context, ref, everyonesPhotos, emptyText: l10n.gridEmpty, bento: true),
             // Room to scroll the last row above the floating menu.
@@ -38,8 +40,8 @@ class ExploreScreen extends ConsumerWidget {
   }
 }
 
-/// Map (postings nearby), Communities (the groups) and Q&A, side by side as slim pills with an icon and the name.
-/// Each opens on its own page, and Back returns to Explore.
+/// Map (postings nearby), Communities (the groups), Q&A and Companies (by city), as slim pills with an icon and the
+/// name: in one row where there is room, two rows of two on a phone. Each opens on its own page; Back returns here.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
@@ -47,17 +49,31 @@ class _Shortcuts extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     void open(String title, Widget view) => Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (context) => Scaffold(appBar: AppBar(title: Text(title)), body: view)),
-        );
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: view,
+        ),
+      ),
+    );
+    final pills = [
+      _Pill(icon: Icons.map_outlined, label: l10n.lensMap, onTap: () => open(l10n.lensMap, const NearbyView())),
+      _Pill(icon: Icons.groups_outlined, label: l10n.lensCommunities, onTap: () => context.push('/profile/groups')),
+      _Pill(icon: Icons.forum_outlined, label: l10n.lensQa, onTap: () => open(l10n.lensQa, const QaView())),
+      _Pill(icon: Icons.apartment_outlined, label: l10n.lensCompanies, onTap: () => context.push('/profile/explore')),
+    ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x3, Spacing.x4, Spacing.x1),
-      child: Row(
-        spacing: Spacing.x2,
-        children: [
-          _Pill(icon: Icons.map_outlined, label: l10n.lensMap, onTap: () => open(l10n.lensMap, const NearbyView())),
-          _Pill(icon: Icons.groups_outlined, label: l10n.lensCommunities, onTap: () => context.push('/profile/groups')),
-          _Pill(icon: Icons.forum_outlined, label: l10n.lensQa, onTap: () => open(l10n.lensQa, const QaView())),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 520
+            ? Row(spacing: Spacing.x2, children: pills)
+            : Column(
+                spacing: Spacing.x2,
+                children: [
+                  Row(spacing: Spacing.x2, children: pills.sublist(0, 2)),
+                  Row(spacing: Spacing.x2, children: pills.sublist(2)),
+                ],
+              ),
       ),
     );
   }
@@ -91,7 +107,12 @@ class _Pill extends StatelessWidget {
                 children: [
                   Icon(icon, size: 18, color: theme.colorScheme.primary),
                   Flexible(
-                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),
