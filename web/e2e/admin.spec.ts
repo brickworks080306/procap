@@ -406,6 +406,18 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await expect(udaipur).toContainText("Under 5");
   await fetch(`${supabaseUrl}/rest/v1/city_insights_weekly?week=eq.${week}&city=eq.udaipur`, { method: "DELETE", headers: admin });
 
+  // The admin panel keeps its own sign-in: an admin signing in in another tab does not sign the owner out here.
+  const adminTab = await page.context().newPage();
+  await signIn(adminTab, staffPhone, "/admin");
+  await expect(adminTab.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(adminTab.getByText("This account is not on the staff list.")).toHaveCount(0);
+  await page.goto(`/company/${company.id}`);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Priya Developers" })).toBeVisible();
+  await adminTab.reload();
+  await expect(adminTab.getByText("This account is not on the staff list.")).toHaveCount(0);
+  await adminTab.close();
+
   const [saved] = await fetch(`${supabaseUrl}/rest/v1/companies?id=eq.${company.id}&select=about,logo_path`, { headers: admin }).then(
     (response) => response.json() as Promise<{ about: string; logo_path: string }[]>,
   );

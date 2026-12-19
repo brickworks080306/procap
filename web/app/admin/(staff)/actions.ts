@@ -24,7 +24,7 @@ function failure(error: PostgrestError): StaffActionState {
 }
 
 export async function signOut() {
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
@@ -38,7 +38,7 @@ export async function resolveReports(
   const action = form.get("action");
   if (!Object.hasOwn(m.subjectTypes, subjectType) || !uuidPattern.test(subjectId)) return { error: m.failed };
   if (action !== "remove" && action !== "warn" && action !== "dismiss") return { error: m.failed };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { error } = await supabase.rpc("resolve_reports", { subject_type: subjectType, subject_id: subjectId, action });
   if (error) return failure(error);
   refresh();
@@ -55,7 +55,7 @@ export async function reviewVerification(
   if (!Number.isSafeInteger(requestId) || requestId <= 0) return { error: m.failed };
   if (decision !== "approve" && decision !== "reject") return { error: m.failed };
   if (decision === "reject" && (reason === "" || reason.length > 500)) return { error: m.rejectReasonNeeded };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { error } = await supabase.rpc("review_verification", {
     request_id: requestId,
     approve: decision === "approve",
@@ -78,7 +78,7 @@ export async function reviewBusiness(
   if (!Number.isSafeInteger(applicationId) || applicationId <= 0) return { error: m.failed };
   if (decision !== "approve" && decision !== "reject") return { error: m.failed };
   if (decision === "reject" && (reason === "" || reason.length > 500)) return { error: m.rejectReasonNeeded };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { data, error } = await supabase.rpc("review_business_application", {
     application: applicationId,
     approve: decision === "approve",
@@ -105,7 +105,7 @@ export async function reviewBoost(boostId: string, _previous: StaffActionState, 
   const note = String(form.get("note") ?? "").trim();
   if (!uuidPattern.test(boostId) || (decision !== "approve" && decision !== "reject")) return { error: m.failed };
   if (decision === "reject" && (note === "" || note.length > 500)) return { error: m.rejectReasonNeeded };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { error } = await supabase.rpc("review_boost", {
     boost: boostId,
     approve: decision === "approve",
@@ -121,7 +121,7 @@ export async function reviewBoost(boostId: string, _previous: StaffActionState, 
 export async function addStaff(_previous: StaffActionState, form: FormData): Promise<StaffActionState> {
   const role = String(form.get("role") ?? "");
   if (!Object.hasOwn(m.roles, role)) return { error: m.failed };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const person = await personIdByShareCode(supabase, String(form.get("shareCode") ?? ""));
   if (!person) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("set_staff_role", { person, new_role: role });
@@ -135,7 +135,7 @@ export async function createCompany(_previous: StaffActionState, form: FormData)
   const city = String(form.get("city") ?? "");
   if (name === "" || name.length > 120) return { error: m.companyNameInvalid };
   if (!Object.hasOwn(messages.cities, city) && city !== "other") return { error: m.failed };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const owner = await personIdByShareCode(supabase, String(form.get("ownerCode") ?? ""));
   if (!owner) return { error: m.shareCodeInvalid };
   const { error } = await supabase.rpc("create_company", { name, city, owner });
@@ -146,7 +146,7 @@ export async function createCompany(_previous: StaffActionState, form: FormData)
 
 export async function removeStaff(person: string): Promise<StaffActionState> {
   if (!uuidPattern.test(person)) return { error: m.failed };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { error } = await supabase.rpc("set_staff_role", { person, new_role: null });
   if (error) return failure(error);
   refresh();

@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   const { url, anonKey } = supabaseEnv();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(url, anonKey, {
-    cookieOptions: staffCookieOptions,
+    cookieOptions: staffCookieOptions(request.nextUrl.pathname.startsWith("/company") ? "company" : "admin"),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {

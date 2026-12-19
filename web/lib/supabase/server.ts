@@ -24,21 +24,27 @@ export function supabaseServiceKey() {
   return serviceKey;
 }
 
+/** The two signed-in parts of the site. Each keeps its own session, so an admin account and a company account can be
+ * signed in side by side in one browser without one signing the other out. */
+export type SignInArea = "admin" | "company";
+
 /** The session cookies of ProCap staff and company staff: unreadable by page scripts, so a script slipped into any page
  * of the site could not take a session. (Supabase's defaults suit browser clients; this site has none.) */
-export const staffCookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
+export function staffCookieOptions(area: SignInArea) {
+  return { name: `sb-procap-${area}`, httpOnly: true, secure: true, sameSite: "lax", path: "/" } as const;
+}
 
 /** A Supabase client acting as the signed-in staff member, whose session lives in cookies. It holds no secret key:
  * every query runs with the staff member's own rights, so the database's staff rules decide what they may do.
  * Make a new one for each request. */
-export async function createStaffClient() {
+export async function createStaffClient(area: SignInArea) {
   // Staff pages are per person and never prerendered (so a build needs no settings); the client also reads the clock,
   // which prerendering refuses.
   await connection();
   const { url, anonKey } = supabaseEnv();
   const cookieStore = await cookies();
   return createServerClient(url, anonKey, {
-    cookieOptions: staffCookieOptions,
+    cookieOptions: staffCookieOptions(area),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
@@ -55,7 +61,7 @@ export async function createStaffClient() {
 /** The signed-in person's client and id, for staff and company pages; anyone not signed in goes to [signInPath].
  * Cached per request, because a layout and its page both ask. */
 export const signedInClient = cache(async (signInPath: "/admin/login" | "/company/login") => {
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient(signInPath === "/company/login" ? "company" : "admin");
   const { data } = await supabase.auth.getClaims();
   if (!data) redirect(signInPath);
   return { supabase, userId: data.claims.sub };

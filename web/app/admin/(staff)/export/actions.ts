@@ -39,7 +39,7 @@ export async function requestExport(
   ) {
     return { error: m.exportReasonNeeded };
   }
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { error } = await supabase.rpc("request_export", {
     dataset,
     from_date: from,
@@ -63,7 +63,7 @@ export async function downloadExportPart(
 ): Promise<ActionState> {
   if (!uuidPattern.test(exportId) || !Number.isInteger(part) || part < 1)
     return { error: m.failed };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const logged = await supabase.rpc("log_export_download", {
     export_id: exportId,
     part,

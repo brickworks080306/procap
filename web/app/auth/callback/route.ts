@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   if (!code) return signInPage("failed");
 
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient(destination === "/company" ? "company" : "admin");
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) return signInPage("failed");
   if (await hasProfile(data.user.id))

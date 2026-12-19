@@ -19,7 +19,7 @@ export async function setVisibilityLevel(kind: string, ids: string[], level: num
   if (ids.length > 100 || !ids.every((id) => uuidPattern.test(id))) return { error: m.failed };
   const why = reason.trim();
   if (why.length < 3 || why.length > 300) return { error: m.visibilityReasonNeeded };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient("admin");
   const { data, error } = await supabase.rpc("set_visibility_level", {
     subject_kind: kind,
     subject_ids: ids,

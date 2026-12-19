@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import {
   createStaffClient,
+  type SignInArea,
   supabaseEnv,
   supabaseServiceKey,
 } from "../../lib/supabase/server";
@@ -67,7 +68,8 @@ export async function sendCode(
   if (!phone) return { phone: null, error: m.phoneInvalid };
   if (!(await allowSignInTry(phone)))
     return { phone: null, error: m.tooManyTries };
-  const supabase = await createStaffClient();
+  // Sending a code starts no session, so either sign-in's client will do.
+  const supabase = await createStaffClient("admin");
   // Staff sign in to an account they already have; this page never creates one.
   const { error } = await supabase.auth.signInWithOtp({
     phone,
@@ -100,7 +102,7 @@ export async function verifyCode(
   if (!phone) return { phone: null, error: m.phoneInvalid };
   if (code.length !== 6) return { phone, error: m.codeInvalid };
   if (!(await allowSignInTry(phone))) return { phone, error: m.tooManyTries };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient(areaOf(destination));
   const { error } = await supabase.auth.verifyOtp({
     phone,
     token: code,
@@ -126,7 +128,7 @@ export async function signInWithPassword(
   const password = String(form.get("password") ?? "");
   if (!identifier || !password) return { error: m.wrongLogin };
   if (!(await allowSignInTry(null))) return { error: m.tooManyTries };
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient(areaOf(destination));
   const found = await findLogin(identifier, password);
   if (found === "too_many_tries") return { error: m.tooManyTries };
   if (found === "failed") return { error: m.failed };
@@ -181,7 +183,7 @@ export async function signInWithGoogle(
     host.startsWith("localhost") || host.startsWith("127.0.0.1")
       ? "http"
       : "https";
-  const supabase = await createStaffClient();
+  const supabase = await createStaffClient(areaOf(destination));
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
@@ -194,6 +196,11 @@ export async function signInWithGoogle(
 }
 
 // A fixed list, so a tampered request cannot send anyone elsewhere.
+/** Which sign-in a form signs in to: the company dashboard's or the admin panel's (see SignInArea). */
+function areaOf(destination: string): SignInArea {
+  return destinationOrAdmin(destination) === "/company" ? "company" : "admin";
+}
+
 function destinationOrAdmin(destination: string): SignInDestination {
   return destination === "/company" ? "/company" : "/admin";
 }
