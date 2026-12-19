@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -13,6 +12,7 @@ import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { resolveReports } from "../actions";
 import { staffSession } from "../staff-access";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 
@@ -86,9 +86,9 @@ export default async function ReportsPage() {
             endContent={
               <ActionForm action={resolveReports.bind(null, item.subject_type, item.subject_id)}>
                 <HStack gap={2}>
-                  <Button type="submit" name="action" value="remove" variant="destructive" label={m.remove} />
-                  <Button type="submit" name="action" value="warn" label={m.warn} />
-                  <Button type="submit" name="action" value="dismiss" variant="ghost" label={m.dismiss} />
+                  <SubmitButton name="action" value="remove" variant="destructive" label={m.remove} />
+                  <SubmitButton name="action" value="warn" label={m.warn} />
+                  <SubmitButton name="action" value="dismiss" variant="ghost" label={m.dismiss} />
                 </HStack>
               </ActionForm>
             }

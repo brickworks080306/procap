@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -9,6 +8,7 @@ import { ActionForm } from "../../../../_components/action-form";
 import { removeOffer } from "../../actions";
 import { companyAccess } from "../../company-access";
 import { AddOfferForm } from "../forms";
+import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 
@@ -52,7 +52,7 @@ export default async function CompanyOffersPage({ params }: PageProps<"/company/
                 description={`${offer.starts_on} – ${offer.ends_on} · ${countsByOffer.get(offer.id)?.view_count ?? 0} / ${countsByOffer.get(offer.id)?.opt_in_count ?? 0} ${m.offerCounts}`}
                 endContent={
                   <ActionForm action={removeOffer.bind(null, offer.id)}>
-                    <Button type="submit" variant="ghost" label={m.removeOffer} />
+                    <SubmitButton variant="ghost" label={m.removeOffer} />
                   </ActionForm>
                 }
               />

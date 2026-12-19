@@ -12,17 +12,19 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
-import { ActionForm } from "../../../_components/action-form";
+import { ActionForm, useDoneToast } from "../../../_components/action-form";
 import { addMember, addOffer, addProject, saveAbout, uploadLogo } from "../actions";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.company;
 
+/** Save stays off until the text differs from what is saved; after saving, the page sends the new text as `about`. */
 export function AboutForm({ companyId, about }: { companyId: string; about: string }) {
   const [text, setText] = useState(about);
   return (
     <ActionForm action={saveAbout.bind(null, companyId)}>
       <TextArea label={m.aboutLabel} htmlName="about" value={text} onChange={setText} rows={5} maxLength={2000} />
-      <Button type="submit" label={m.saveAbout} />
+      <SubmitButton label={m.saveAbout} isDisabled={text.trim() === about.trim()} />
     </ActionForm>
   );
 }
@@ -31,6 +33,7 @@ export function AboutForm({ companyId, about }: { companyId: string; about: stri
 export function LogoForm({ companyId }: { companyId: string }) {
   const [logo, setLogo] = useState<File | null>(null);
   const [state, upload, uploading] = useActionState(uploadLogo.bind(null, companyId), { error: null });
+  useDoneToast(state, () => setLogo(null));
   function send() {
     if (!logo) return;
     const form = new FormData();
@@ -55,11 +58,16 @@ export function LogoForm({ companyId }: { companyId: string }) {
 export function AddProjectForm({ companyId }: { companyId: string }) {
   const [name, setName] = useState("");
   const [locality, setLocality] = useState("");
+  // The boxes empty once the project is added, so a second press can't add it again.
+  function clear() {
+    setName("");
+    setLocality("");
+  }
   return (
-    <ActionForm action={addProject.bind(null, companyId)}>
+    <ActionForm action={addProject.bind(null, companyId)} onDone={clear}>
       <TextInput label={m.projectNameLabel} htmlName="name" value={name} onChange={setName} />
       <TextInput label={m.projectLocalityLabel} htmlName="locality" value={locality} onChange={setLocality} isOptional />
-      <Button type="submit" label={m.addProject} />
+      <SubmitButton label={m.addProject} isDisabled={name.trim() === ""} />
     </ActionForm>
   );
 }
@@ -71,7 +79,7 @@ export function AddMemberForm({ companyId }: { companyId: string }) {
       <TextInput label={m.shareCodeLabel} htmlName="shareCode" value={shareCode} onChange={setShareCode} />
       <HStack gap={2}>
         {(Object.keys(m.roles) as (keyof typeof m.roles)[]).map((role) => (
-          <Button key={role} type="submit" name="role" value={role} label={`${m.addMember}: ${m.roles[role]}`} />
+          <SubmitButton key={role} name="role" value={role} label={`${m.addMember}: ${m.roles[role]}`} />
         ))}
       </HStack>
     </ActionForm>
@@ -91,6 +99,7 @@ export function AddOfferForm({ companyId }: { companyId: string }) {
   const [startsOn, setStartsOn] = useState<ISODateString | undefined>();
   const [endsOn, setEndsOn] = useState<ISODateString | undefined>();
   const [state, post, posting] = useActionState(addOffer.bind(null, companyId), { error: null });
+  useDoneToast(state);
   function send() {
     const form = new FormData();
     form.set("title", title);

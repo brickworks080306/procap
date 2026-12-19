@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Banner } from "@astryxdesign/core/Banner";
-import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
@@ -13,6 +12,7 @@ import { signOut } from "./actions";
 import { pagesFor, staffSession } from "./staff-access";
 import { StaffMenu } from "./staff-menu";
 import { waitingCounts } from "./waiting-counts";
+import { SubmitButton } from "../../_components/submit-button";
 
 const m = messages.admin;
 
@@ -31,7 +31,7 @@ async function StaffShell({ children }: { children: React.ReactNode }) {
     <HStack gap={3} vAlign="center">
       <ThemeSwitch />
       <form action={signOut}>
-        <Button type="submit" variant="ghost" label={m.signOut} />
+        <SubmitButton variant="ghost" label={m.signOut} />
       </form>
     </HStack>
   );

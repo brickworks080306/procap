@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Table } from "@astryxdesign/core/Table";
@@ -10,6 +9,7 @@ import { messages } from "../../../../../messages/en";
 import { ActionForm } from "../../../../_components/action-form";
 import { stopBoost } from "./actions";
 import { BoostForm, NewPostForm } from "./forms";
+import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 
@@ -104,7 +104,7 @@ export default async function AdsPage({ params }: PageProps<"/company/[companyId
           {row.reviewNote ? <Text color="secondary">{row.reviewNote}</Text> : null}
           {row.status === "pending" || row.status === "approved" ? (
             <ActionForm action={stopBoost.bind(null, row.id)}>
-              <Button type="submit" variant="ghost" label={m.stopBoost} />
+              <SubmitButton variant="ghost" label={m.stopBoost} />
             </ActionForm>
           ) : null}
         </VStack>

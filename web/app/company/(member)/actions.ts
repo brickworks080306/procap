@@ -11,7 +11,7 @@ import type { ActionState } from "../../_components/action-form";
 // person who is not on the company's staff changes nothing.
 
 const m = messages.company;
-const done: ActionState = { error: null };
+const done: ActionState = { error: null, done: m.saved };
 const logoTypes: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
 const maxLogoBytes = 512 * 1024;
 
@@ -81,16 +81,18 @@ export async function addProject(companyId: string, _previous: ActionState, form
     .insert({ company_id: companyId, name, locality: locality === "" ? null : locality });
   if (error) return failure(error);
   refresh();
-  return done;
+  return { error: null, done: m.projectAdded };
 }
 
 export async function removeProject(projectId: string): Promise<ActionState> {
   if (!uuidPattern.test(projectId)) return { error: messages.admin.failed };
   const supabase = await createStaffClient();
-  const { error } = await supabase.from("company_projects").delete().eq("id", projectId);
+  const { data, error } = await supabase.from("company_projects").delete().eq("id", projectId).select("id");
   if (error) return failure(error);
   refresh();
-  return done;
+  // Nothing removed: someone removed it first, or this person may not; the refreshed list shows which.
+  if (data.length === 0) return { error: messages.admin.failed };
+  return { error: null, done: m.projectRemoved };
 }
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;

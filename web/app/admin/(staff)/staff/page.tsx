@@ -1,4 +1,3 @@
-import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -8,6 +7,7 @@ import { ActionForm } from "../../../_components/action-form";
 import { removeStaff } from "../actions";
 import { staffSession, type StaffRole } from "../staff-access";
 import { AddStaffForm } from "./add-staff-form";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 
@@ -39,7 +39,7 @@ export default async function StaffPage() {
             description={m.roles[member.role]}
             endContent={
               <ActionForm action={removeStaff.bind(null, member.user_id)}>
-                <Button type="submit" variant="ghost" label={m.removeStaff} />
+                <SubmitButton variant="ghost" label={m.removeStaff} />
               </ActionForm>
             }
           />

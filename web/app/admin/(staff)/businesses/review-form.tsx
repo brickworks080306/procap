@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { reviewBusiness } from "../actions";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 
@@ -17,8 +17,8 @@ export function BusinessReviewForm({ applicationId }: { applicationId: number })
     <ActionForm action={reviewBusiness.bind(null, applicationId)}>
       <TextInput label={m.rejectReasonLabel} htmlName="reason" value={reason} onChange={setReason} />
       <HStack gap={2}>
-        <Button type="submit" name="decision" value="approve" variant="primary" label={m.approve} />
-        <Button type="submit" name="decision" value="reject" variant="destructive" label={m.reject} />
+        <SubmitButton name="decision" value="approve" variant="primary" label={m.approve} />
+        <SubmitButton name="decision" value="reject" variant="destructive" label={m.reject} />
       </HStack>
     </ActionForm>
   );

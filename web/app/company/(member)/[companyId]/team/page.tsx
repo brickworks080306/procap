@@ -1,5 +1,4 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -10,6 +9,7 @@ import { ActionForm } from "../../../../_components/action-form";
 import { removeMember } from "../../actions";
 import { companyAccess } from "../../company-access";
 import { AddMemberForm } from "../forms";
+import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 
@@ -48,7 +48,7 @@ export default async function CompanyTeamPage({ params }: PageProps<"/company/[c
               endContent={
                 isOwner ? (
                   <ActionForm action={removeMember.bind(null, companyId, member.user_id)}>
-                    <Button type="submit" variant="ghost" label={m.removeMember} />
+                    <SubmitButton variant="ghost" label={m.removeMember} />
                   </ActionForm>
                 ) : null
               }

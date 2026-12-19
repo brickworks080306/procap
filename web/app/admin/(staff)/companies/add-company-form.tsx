@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { messages } from "../../../../messages/en";
 import { ActionForm } from "../../../_components/action-form";
 import { createCompany } from "../actions";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 const cityOptions = [
@@ -24,7 +24,7 @@ export function AddCompanyForm() {
       <TextInput label={m.companyNameLabel} htmlName="name" value={name} onChange={setName} />
       <Selector label={m.companyCityLabel} htmlName="city" options={cityOptions} value={city} onChange={setCity} />
       <TextInput label={m.ownerCodeLabel} htmlName="ownerCode" value={ownerCode} onChange={setOwnerCode} />
-      <Button type="submit" variant="primary" label={m.addCompany} />
+      <SubmitButton variant="primary" label={m.addCompany} />
     </ActionForm>
   );
 }

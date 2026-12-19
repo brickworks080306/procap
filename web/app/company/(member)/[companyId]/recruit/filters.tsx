@@ -2,11 +2,11 @@
 
 import Form from "next/form";
 import { useState } from "react";
-import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { messages } from "../../../../../messages/en";
+import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 const cityOptions = [
@@ -29,7 +29,7 @@ export function RecruitFilters({ action, city, experience }: { action: string; c
           value={minimumExperience}
           onChange={setMinimumExperience}
         />
-        <Button type="submit" variant="primary" label={m.search} />
+        <SubmitButton variant="primary" label={m.search} />
       </HStack>
     </Form>
   );

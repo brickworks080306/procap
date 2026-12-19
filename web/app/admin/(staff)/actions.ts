@@ -94,9 +94,9 @@ export async function reviewBusiness(
   const email = m.business.welcomeEmail;
   try {
     const sent = await sendEmail(approved.email, email.subject, email.body(approved.owner_name, approved.legal_name));
-    return sent ? done : { error: null, done: m.business.emailNotSetUp };
+    return sent ? done : { error: null, notice: m.business.emailNotSetUp };
   } catch {
-    return { error: null, done: m.business.emailFailed };
+    return { error: null, notice: m.business.emailFailed };
   }
 }
 

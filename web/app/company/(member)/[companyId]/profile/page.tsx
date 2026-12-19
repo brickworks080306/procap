@@ -1,5 +1,4 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
-import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -12,6 +11,7 @@ import { ActionForm } from "../../../../_components/action-form";
 import { removeProject } from "../../actions";
 import { companyAccess } from "../../company-access";
 import { AboutForm, AddProjectForm, LogoForm } from "../forms";
+import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 
@@ -59,7 +59,7 @@ export default async function CompanyProfilePage({ params }: PageProps<"/company
                 description={project.locality ?? undefined}
                 endContent={
                   <ActionForm action={removeProject.bind(null, project.id)}>
-                    <Button type="submit" variant="ghost" label={m.removeProject} />
+                    <SubmitButton variant="ghost" label={m.removeProject} />
                   </ActionForm>
                 }
               />

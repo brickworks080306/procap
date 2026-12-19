@@ -11,6 +11,7 @@ import { staffSession } from "../staff-access";
 import { resetVisibilityLevel } from "./actions";
 import { KindTabs, LevelEditor, SearchForm, type Found } from "./controls";
 import { isVisibilityKind, type VisibilityKind } from "./kinds";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 const pageSize = 25;
@@ -69,7 +70,7 @@ export default async function VisibilityPage({ searchParams }: PageProps<"/admin
                     href={`/admin/visibility?${new URLSearchParams({ kind, history: row.subject_id })}`}
                   />
                   <ActionForm action={resetVisibilityLevel.bind(null, kind, row.subject_id)}>
-                    <Button type="submit" variant="ghost" label={m.resetTo3} />
+                    <SubmitButton variant="ghost" label={m.resetTo3} />
                   </ActionForm>
                 </HStack>
               }

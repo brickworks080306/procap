@@ -1,6 +1,5 @@
 import { Badge } from "@astryxdesign/core/Badge";
 import type { ISODateString } from "@astryxdesign/core/Calendar";
-import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
@@ -12,6 +11,7 @@ import { staffSession } from "../staff-access";
 import { downloadExportPart } from "./actions";
 import { isExportDataset } from "./datasets";
 import { ExportForm } from "./export-form";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 const recentCount = 20;
@@ -104,8 +104,7 @@ export default async function ExportPage() {
                               part,
                             )}
                           >
-                            <Button
-                              type="submit"
+                            <SubmitButton
                               variant="secondary"
                               label={
                                 each.parts === 1

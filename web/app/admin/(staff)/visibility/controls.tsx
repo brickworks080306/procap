@@ -13,6 +13,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
 import { setVisibilityLevel, undoVisibilityLevels } from "./actions";
 import { visibilityKinds, type LevelChange, type VisibilityKind } from "./kinds";
+import { SubmitButton } from "../../../_components/submit-button";
 
 const m = messages.admin;
 
@@ -40,7 +41,7 @@ export function SearchForm({ kind, query }: { kind: VisibilityKind; query: strin
           value={text}
           onChange={setText}
         />
-        <Button type="submit" label={m.search} />
+        <SubmitButton label={m.search} />
       </HStack>
     </form>
   );

@@ -315,11 +315,20 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await expect(page.getByRole("heading", { level: 1, name: "Priya Developers" })).toBeVisible();
   await expect(page.getByText("0 / 5 steps done")).toBeVisible();
   await menuLink(page, "Company page").click();
+  // Save stays off until the text changes, pops up "Saved", and turns off again once saved.
+  const save = page.getByRole("button", { name: "Save" });
+  await expect(save).toBeDisabled();
   await page.getByLabel("About the company").fill("Villas on Tonk Road since 2010");
-  await page.getByRole("button", { name: "Save" }).click();
+  await save.click();
+  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(save).toBeDisabled();
+  // A project is added once: the boxes empty and "Add project" turns off until a new name is typed.
   await page.getByLabel("Project name").fill("Priya Greens");
   await page.getByRole("button", { name: "Add project" }).click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Priya Greens" })).toBeVisible();
+  await expect(page.getByText("Project added")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Priya Greens" })).toHaveCount(1);
+  await expect(page.getByLabel("Project name")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Add project" })).toBeDisabled();
   await page.locator('input[type="file"]').setInputFiles({
     name: "logo.png",
     mimeType: "image/png",
