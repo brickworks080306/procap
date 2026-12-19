@@ -220,7 +220,7 @@ test("an admin starts an export, contacts need a reason, and a finished export d
   await expect(page.getByText("Write why you need phone numbers and emails (3 to 300 letters).")).toBeVisible();
   await page.getByLabel("Why you need phone numbers and emails, kept in the log").fill("Calling new members");
   await page.getByRole("button", { name: "Start export" }).click();
-  await expect(page.getByText("Export started. It shows below; refresh in a minute.")).toBeVisible();
+  await expect(page.getByText("Export started. It shows below; refresh in a minute.").first()).toBeVisible();
   const row = page.getByRole("listitem").filter({ hasText: "with phones and emails" }).first();
   await expect(row.getByText(/Waiting|Building/)).toBeVisible();
 
@@ -373,7 +373,7 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   // Send her a request with an offer; it waits for her answer, and counts toward the month's 30.
   await page.getByLabel("Your offer to them").fill("Join our sales team: 2% on every plot");
   await page.getByRole("button", { name: "Send request" }).click();
-  await expect(page.getByText("Request sent.")).toBeVisible();
+  await expect(page.getByText("Request sent.").first()).toBeVisible();
   await menuLink(page, "Requests sent").click();
   await expect(page.getByRole("listitem").filter({ hasText: "Meera Findable" })).toContainText("No answer yet");
   await expect(page.getByText("1 requests sent this month, out of 30")).toBeVisible();
