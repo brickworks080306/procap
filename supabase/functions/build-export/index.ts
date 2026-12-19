@@ -3,7 +3,7 @@
 // page in date order and writes them as CSV parts of up to 50,000 rows to the private `exports` store; a run stops
 // after about 100 seconds and the next one carries on where it left off. Called with the service role key only. No
 // rows are logged.
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.45.4";
 import { callerRole } from "../_shared/caller_role.ts";
 import { columnsOf, csvLine } from "./csv.ts";
 
@@ -34,7 +34,7 @@ Deno.serve(async (request) => {
 });
 
 /** Writes parts of [job] until it is done or the run's time is up; returns how many parts were written. */
-async function build(supabase: ReturnType<typeof createClient>, job: Export, started: number): Promise<number> {
+async function build(supabase: SupabaseClient, job: Export, started: number): Promise<number> {
   let after = job.next_after;
   let part = job.parts;
   let written = 0;
