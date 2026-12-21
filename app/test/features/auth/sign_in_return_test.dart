@@ -40,6 +40,6 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('This Google account is already used by another ProCap account.'), findsOneWidget);
+    expect(find.text('This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.'), findsOneWidget);
   });
 }

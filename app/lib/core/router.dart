@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/business/business_screen.dart';
+import '../features/auth/add_email_screen.dart';
 import '../features/auth/auth_service.dart';
+import '../features/auth/choose_account_screen.dart';
 import '../features/auth/code_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/sign_in_return.dart';
@@ -80,8 +82,9 @@ abstract final class SetupPath {
   static const consent = '/consent';
   static const onboarding = '/onboarding';
   static const restoreAccount = '/restore-account';
+  static const chooseAccount = '/choose-account';
 
-  static const all = [language, login, signup, starting, loginDetails, consent, onboarding, restoreAccount];
+  static const all = [language, login, signup, starting, loginDetails, consent, onboarding, restoreAccount, chooseAccount];
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -146,6 +149,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _route(path: SetupPath.consent, builder: (context, state) => const ConsentScreen()),
       _route(path: SetupPath.onboarding, builder: (context, state) => const OnboardingScreen()),
       _route(path: SetupPath.restoreAccount, builder: (context, state) => const RestoreAccountScreen()),
+      _route(path: SetupPath.chooseAccount, builder: (context, state) => const ChooseAccountScreen()),
       // A chat covers the tabs, like WhatsApp, and Back returns to wherever it was opened from.
       // Someone's profile opened from a chat (which covers the tabs) also covers the tabs: pushing a tab's route from
       // outside the tab shell would clash with the shell's own pages.
@@ -218,6 +222,7 @@ String? _redirect(Ref ref, String location) {
 
   final setupStatus = ref.read(setupStatusProvider);
   if (setupStatus.isLoading || setupStatus.hasError) return stayOn(SetupPath.starting);
+  if (setupStatus.value == SetupStatus.chooseAccount) return stayOn(SetupPath.chooseAccount);
   if (setupStatus.value == SetupStatus.needsLoginDetails) return stayOn(SetupPath.loginDetails);
   if (setupStatus.value == SetupStatus.needsConsent) return stayOn(SetupPath.consent);
   if (setupStatus.value == SetupStatus.accountDeleted) return stayOn(SetupPath.restoreAccount);
@@ -303,6 +308,7 @@ final List<RouteBase> _profileRoutes = [
       ),
     ],
   ),
+  _route(path: 'email', builder: (context, state) => const AddEmailScreen()),
   _route(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
   _route(path: 'insights', builder: (context, state) => const InsightsScreen()),
   _route(path: 'verify', builder: (context, state) => const VerificationScreen()),

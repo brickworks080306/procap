@@ -23,6 +23,11 @@ String friendlyErrorMessage(Object error, AppLocalizations l10n) {
       'sms_not_ready' => l10n.errorSmsNotReady,
       'sms_failed' => l10n.errorSmsFailed,
       'email_failed' => l10n.errorEmailFailed,
+      // From the email-accounts server function (ADR 0020).
+      'email_full' => l10n.errorEmailFull,
+      'has_email' => l10n.errorHasEmail,
+      'sign_in_again' => l10n.errorSignInAgain,
+      'email_invalid' => l10n.errorEmailInvalid,
       _ => l10n.errorGeneric,
     };
   }

@@ -2656,7 +2656,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorGoogleTaken =>
-      'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है।';
+      'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है। इसे सेटिंग्स → ईमेल में कोड से जोड़ें।';
 
   @override
   String get connectGoogle => 'Google जोड़ें';
@@ -2786,7 +2786,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'SMS कोड अभी तैयार नहीं हैं। ईमेल या Google से साइन अप करें।';
 
   @override
-  String get errorEmailInvalid => 'पूरा ईमेल पता डालें, जैसे name@gmail.com';
+  String get errorEmailInvalid => 'ईमेल पता जाँच लें।';
 
   @override
   String get errorSmsFailed => 'SMS नहीं भेज पाए। नंबर जाँचकर फिर कोशिश करें।';
@@ -2876,4 +2876,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String notifyCompanyInvite(String name) {
     return '$name ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें';
   }
+
+  @override
+  String get chooseAccountTitle => 'कौन सा अकाउंट खोलें?';
+
+  @override
+  String get chooseAccountSubtitle =>
+      'इस Gmail पर एक से ज़्यादा ProCap अकाउंट हैं।';
+
+  @override
+  String get chooseAccountNew => 'नया अकाउंट बनाएँ';
+
+  @override
+  String get addEmailTitle => 'अपना Gmail जोड़ें';
+
+  @override
+  String get addEmailSubtitle =>
+      'हम इस पर एक कोड भेजेंगे। फिर आप इस Gmail से साइन इन कर सकेंगे।';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'हमने $email पर कोड भेजा है।';
+  }
+
+  @override
+  String get addEmailButton => 'Gmail जोड़ें';
+
+  @override
+  String get emailAdded => 'Gmail जुड़ गया';
+
+  @override
+  String get errorEmailFull => 'इस Gmail पर पहले से 3 ProCap अकाउंट हैं।';
+
+  @override
+  String get errorHasEmail => 'इस अकाउंट का अपना ईमेल पहले से है।';
+
+  @override
+  String get errorSignInAgain => 'यह अकाउंट खोलने के लिए फिर से साइन इन करें।';
 }

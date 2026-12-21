@@ -11,6 +11,7 @@ import 'package:procap/core/preferences.dart';
 import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/auth/auth_service.dart';
 import 'package:procap/features/auth/device_repository.dart';
+import 'package:procap/features/auth/email_accounts_repository.dart';
 import 'package:procap/features/auth/login_repository.dart';
 import 'package:procap/features/bytes/bytes_repository.dart';
 import 'package:procap/features/stories/stories_repository.dart';
@@ -48,6 +49,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'fake_business_repository.dart';
 import 'fake_push_messaging.dart';
 import 'fake_demographics_repository.dart';
+import 'fake_email_accounts_repository.dart';
 import 'fake_auth_service.dart';
 import 'fake_boosts_repository.dart';
 import 'fake_bytes_repository.dart';
@@ -150,6 +152,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeAuthService? auth,
   FakeDeviceRepository? devices,
   FakeLoginRepository? logins,
+  FakeEmailAccountsRepository? emailAccounts,
   FakeConsentRepository? consents,
   FakeProfileRepository? profiles,
   FakeVerificationRepository? verifications,
@@ -204,6 +207,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         videoPickerProvider.overrideWithValue(videos ?? FakeVideoPicker()),
         deviceRepositoryProvider.overrideWithValue(devices ?? FakeDeviceRepository()),
         loginRepositoryProvider.overrideWithValue(logins ?? FakeLoginRepository()),
+        emailAccountsRepositoryProvider.overrideWithValue(emailAccounts ?? FakeEmailAccountsRepository()),
         consentRepositoryProvider.overrideWithValue(consentRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
         verificationRepositoryProvider.overrideWithValue(verifications ?? FakeVerificationRepository()),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../onboarding/setup_status.dart';
 import 'auth_service.dart';
 
 /// "or", then Continue with Google: Google signs in at once when the Gmail is already on the phone, and asks for its
@@ -34,6 +35,7 @@ class GoogleButton extends ConsumerWidget {
         OutlinedButton.icon(
           onPressed: () async {
             try {
+              await ref.read(setupStatusProvider.notifier).expectAccountChoice();
               await ref.read(authServiceProvider).signInWithGoogle();
             } catch (error) {
               if (context.mounted) onError(friendlyErrorMessage(error, l10n));

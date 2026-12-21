@@ -2684,7 +2684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGoogleTaken =>
-      'This Google account is already used by another ProCap account.';
+      'This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.';
 
   @override
   String get connectGoogle => 'Connect Google';
@@ -2813,8 +2813,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'SMS codes are not ready yet. Sign up with your email or Google.';
 
   @override
-  String get errorEmailInvalid =>
-      'Enter a full email address, like name@gmail.com';
+  String get errorEmailInvalid => 'Check the email address.';
 
   @override
   String get errorSmsFailed =>
@@ -2906,4 +2905,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifyCompanyInvite(String name) {
     return '$name invited you to work with their company. Tap to see it';
   }
+
+  @override
+  String get chooseAccountTitle => 'Which account?';
+
+  @override
+  String get chooseAccountSubtitle =>
+      'This Gmail has more than one ProCap account.';
+
+  @override
+  String get chooseAccountNew => 'Make a new account';
+
+  @override
+  String get addEmailTitle => 'Add your Gmail';
+
+  @override
+  String get addEmailSubtitle =>
+      'We will send a code to it. Then you can sign in with this Gmail.';
+
+  @override
+  String emailCodeSent(String email) {
+    return 'We sent a code to $email.';
+  }
+
+  @override
+  String get addEmailButton => 'Add Gmail';
+
+  @override
+  String get emailAdded => 'Gmail added';
+
+  @override
+  String get errorEmailFull => 'This Gmail already has 3 ProCap accounts.';
+
+  @override
+  String get errorHasEmail => 'This account already has its own email.';
+
+  @override
+  String get errorSignInAgain => 'Sign in again to open this account.';
 }

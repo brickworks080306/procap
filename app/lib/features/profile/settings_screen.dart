@@ -10,6 +10,7 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../auth/email_accounts_repository.dart';
 import '../auth/login_repository.dart';
 import '../business/business_repository.dart';
 import '../business/business_screen.dart';
@@ -59,6 +60,13 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/profile/username'),
             ),
             _Row(icon: Icons.lock_outline, title: l10n.passwordLabel, onTap: () => context.push('/profile/password')),
+            ListTile(
+              leading: const Icon(Icons.mail_outline),
+              title: Text(l10n.emailLabel),
+              subtitle: Text(ref.watch(myLinkedEmailProvider).value ?? l10n.addEmailTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/profile/email'),
+            ),
             if (ref.read(authServiceProvider).hasGoogle)
               ListTile(
                 leading: const Icon(Icons.account_circle_outlined),

@@ -101,5 +101,5 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/send-push/index.ts supabase/functions/phone-signup/index.ts supabase/functions/send-sms/index.ts supabase/functions/build-export/index.ts
-      - run: deno test supabase/functions/send-push supabase/functions/phone-signup supabase/functions/send-sms supabase/functions/build-export supabase/functions/_shared
+      - run: deno check supabase/functions/send-push/index.ts supabase/functions/phone-signup/index.ts supabase/functions/send-sms/index.ts supabase/functions/build-export/index.ts supabase/functions/email-accounts/index.ts
+      - run: deno test supabase/functions/send-push supabase/functions/phone-signup supabase/functions/send-sms supabase/functions/build-export supabase/functions/email-accounts supabase/functions/_shared

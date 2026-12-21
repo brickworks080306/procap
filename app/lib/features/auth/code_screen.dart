@@ -9,6 +9,7 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
+import '../onboarding/setup_status.dart';
 import 'auth_service.dart';
 import 'phone_number.dart';
 
@@ -67,6 +68,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
     });
     try {
       final auth = ref.read(authServiceProvider);
+      if (widget.isEmail) await ref.read(setupStatusProvider.notifier).expectAccountChoice();
       await (widget.isEmail
           ? auth.verifyEmailCode(email: widget.sentTo, code: code)
           : auth.verifyCode(phoneE164: widget.sentTo, code: code));

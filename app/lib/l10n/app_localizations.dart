@@ -4496,7 +4496,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorGoogleTaken.
   ///
   /// In en, this message translates to:
-  /// **'This Google account is already used by another ProCap account.'**
+  /// **'This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.'**
   String get errorGoogleTaken;
 
   /// No description provided for @connectGoogle.
@@ -4736,7 +4736,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorEmailInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a full email address, like name@gmail.com'**
+  /// **'Check the email address.'**
   String get errorEmailInvalid;
 
   /// No description provided for @errorSmsFailed.
@@ -4900,6 +4900,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} invited you to work with their company. Tap to see it'**
   String notifyCompanyInvite(String name);
+
+  /// No description provided for @chooseAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which account?'**
+  String get chooseAccountTitle;
+
+  /// No description provided for @chooseAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This Gmail has more than one ProCap account.'**
+  String get chooseAccountSubtitle;
+
+  /// No description provided for @chooseAccountNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new account'**
+  String get chooseAccountNew;
+
+  /// No description provided for @addEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your Gmail'**
+  String get addEmailTitle;
+
+  /// No description provided for @addEmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a code to it. Then you can sign in with this Gmail.'**
+  String get addEmailSubtitle;
+
+  /// No description provided for @emailCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}.'**
+  String emailCodeSent(String email);
+
+  /// No description provided for @addEmailButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Gmail'**
+  String get addEmailButton;
+
+  /// No description provided for @emailAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Gmail added'**
+  String get emailAdded;
+
+  /// No description provided for @errorEmailFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This Gmail already has 3 ProCap accounts.'**
+  String get errorEmailFull;
+
+  /// No description provided for @errorHasEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has its own email.'**
+  String get errorHasEmail;
+
+  /// No description provided for @errorSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to open this account.'**
+  String get errorSignInAgain;
 }
 
 class _AppLocalizationsDelegate

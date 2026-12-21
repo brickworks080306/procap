@@ -739,7 +739,7 @@
   "notifyBusinessRejected": "आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें।",
   "continueWithGoogle": "Google से जारी रखें",
   "orLabel": "या",
-  "errorGoogleTaken": "यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है।",
+  "errorGoogleTaken": "यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है। इसे सेटिंग्स → ईमेल में कोड से जोड़ें।",
   "connectGoogle": "Google जोड़ें",
   "connectGoogleHint": "अगली बार Google से साइन इन करें",
   "googleConnected": "Google जुड़ा है",
@@ -806,5 +806,17 @@
   "associateJoined": "अब आप एसोसिएट हैं",
   "associateRequestSent": "अनुरोध भेजा गया। कंपनी जवाब देगी।",
   "offerAssociatesOnly": "सिर्फ़ इस कंपनी के एसोसिएट के लिए",
-  "notifyCompanyInvite": "{name} ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें"
+  "notifyCompanyInvite": "{name} ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें",
+  "chooseAccountTitle": "कौन सा अकाउंट खोलें?",
+  "chooseAccountSubtitle": "इस Gmail पर एक से ज़्यादा ProCap अकाउंट हैं।",
+  "chooseAccountNew": "नया अकाउंट बनाएँ",
+  "addEmailTitle": "अपना Gmail जोड़ें",
+  "addEmailSubtitle": "हम इस पर एक कोड भेजेंगे। फिर आप इस Gmail से साइन इन कर सकेंगे।",
+  "emailCodeSent": "हमने {email} पर कोड भेजा है।",
+  "addEmailButton": "Gmail जोड़ें",
+  "emailAdded": "Gmail जुड़ गया",
+  "errorEmailFull": "इस Gmail पर पहले से 3 ProCap अकाउंट हैं।",
+  "errorHasEmail": "इस अकाउंट का अपना ईमेल पहले से है।",
+  "errorSignInAgain": "यह अकाउंट खोलने के लिए फिर से साइन इन करें।",
+  "errorEmailInvalid": "ईमेल पता जाँच लें।"
 }

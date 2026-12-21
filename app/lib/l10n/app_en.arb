@@ -1111,7 +1111,7 @@
   "notifyBusinessRejected": "Your business details were not approved. Tap to see why.",
   "continueWithGoogle": "Continue with Google",
   "orLabel": "or",
-  "errorGoogleTaken": "This Google account is already used by another ProCap account.",
+  "errorGoogleTaken": "This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.",
   "connectGoogle": "Connect Google",
   "connectGoogleHint": "Sign in with Google next time",
   "googleConnected": "Google connected",
@@ -1192,5 +1192,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "chooseAccountTitle": "Which account?",
+  "chooseAccountSubtitle": "This Gmail has more than one ProCap account.",
+  "chooseAccountNew": "Make a new account",
+  "addEmailTitle": "Add your Gmail",
+  "addEmailSubtitle": "We will send a code to it. Then you can sign in with this Gmail.",
+  "emailCodeSent": "We sent a code to {email}.",
+  "@emailCodeSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "addEmailButton": "Add Gmail",
+  "emailAdded": "Gmail added",
+  "errorEmailFull": "This Gmail already has 3 ProCap accounts.",
+  "errorHasEmail": "This account already has its own email.",
+  "errorSignInAgain": "Sign in again to open this account.",
+  "errorEmailInvalid": "Check the email address."
 }
