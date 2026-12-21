@@ -276,6 +276,7 @@ max_frequency = "60s"
 919999900001 = "123456"
 919999900002 = "123456"
 919999900003 = "123456"
+919999900004 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
