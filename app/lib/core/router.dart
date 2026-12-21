@@ -99,6 +99,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppTab.home.path,
     refreshListenable: refresh,
     redirect: (context, state) => _redirect(ref, state.matchedLocation),
+    // An address the app does not know (an old or mangled link, a sign-in link's leftovers) opens Home instead of an
+    // error page.
+    onException: (context, state, router) => router.go(AppTab.home.path),
     routes: [
       _route(path: SetupPath.language, builder: (context, state) => const LanguageScreen()),
       _route(
