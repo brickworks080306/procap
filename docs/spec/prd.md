@@ -80,8 +80,8 @@ Rank comes from team building, activity and games, as decided; certificates come
 | 1 Naya Saathi | Feed, chat, first lessons, basic games |
 | 2 Bronze | Join teams, groups, stories |
 | 3 Silver | Create a team, hashtag challenges |
-| 4 Gold | Boost own posts, host group competitions |
-| 5 Platinum | Creator status: publish and sell courses |
+| 4 Gold | Boost own posts, host group competitions, creator status: publish and sell courses (moved from Platinum on 2026-12-22) |
+| 5 Platinum | Platinum ring |
 | 6 Diamond | City leaderboard feature, mentor badge |
 
 **Certificates and badges**

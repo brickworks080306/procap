@@ -2000,8 +2000,8 @@ class AppLocalizationsEn extends AppLocalizations {
       '1': 'Everything in ProCap is open',
       '2': 'Your photo gets a Bronze ring',
       '3': 'Your photo gets a Silver ring',
-      '4': 'Your photo gets a Gold ring',
-      '5': 'You can sell your own courses',
+      '4': 'Your photo gets a Gold ring, and you can sell your own courses',
+      '5': 'Your photo gets a Platinum ring',
       '6': 'A Diamond ring and a star on the city leaderboard',
       'other': '',
     });
@@ -2942,4 +2942,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSignInAgain => 'Sign in again to open this account.';
+
+  @override
+  String get coursesTitle => 'Courses';
+
+  @override
+  String get coursesLockedTitle => 'Reach Gold to unlock selling courses';
+
+  @override
+  String get coursesLockedBody =>
+      'Teach other associates what you know and earn from it. Selling courses opens at level 4, Gold.';
+
+  @override
+  String coursesPointsOf(int points, int goal) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+    final intl.NumberFormat goalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String goalString = goalNumberFormat.format(goal);
+
+    return '$pointsString of $goalString points';
+  }
+
+  @override
+  String coursesPointsLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString points to go',
+      one: '1 point to go',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coursesHowToEarn => 'See how to earn points';
+
+  @override
+  String get coursesIdeasLocked => 'What you could teach';
+
+  @override
+  String get coursesStudioTitle => 'You can sell courses';
+
+  @override
+  String get coursesStudioBody =>
+      'You reached Gold. Make a course from what you know, set its price and see who learns from it.';
+
+  @override
+  String get coursesCreate => 'Create a course';
+
+  @override
+  String get coursesComingSoon => 'Making courses is coming soon.';
+
+  @override
+  String get coursesYours => 'Your courses';
+
+  @override
+  String get coursesNoneYet => 'No courses yet. Your first course shows here.';
+
+  @override
+  String get coursesWhatGoldUnlocks => 'What Gold unlocks';
+
+  @override
+  String get coursesPerkCreate => 'Make courses with video lessons and a test';
+
+  @override
+  String get coursesPerkPrice => 'Set your own price';
+
+  @override
+  String get coursesPerkStudents =>
+      'See your students, their scores and what you earn';
+
+  @override
+  String get coursesIdeas => 'Ideas to teach';
+
+  @override
+  String get coursesIdeaRera => 'RERA basics for new associates';
+
+  @override
+  String get coursesIdeaLoans => 'Home loans, step by step';
+
+  @override
+  String get coursesIdeaSiteVisit => 'Running a great site visit';
+
+  @override
+  String get coursesIdeaClosing => 'From first call to closing';
+
+  @override
+  String coursesLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
 }

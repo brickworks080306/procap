@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -3320,7 +3323,7 @@ abstract class AppLocalizations {
   /// No description provided for @levelUnlocks.
   ///
   /// In en, this message translates to:
-  /// **'{level, select, 1{Everything in ProCap is open} 2{Your photo gets a Bronze ring} 3{Your photo gets a Silver ring} 4{Your photo gets a Gold ring} 5{You can sell your own courses} 6{A Diamond ring and a star on the city leaderboard} other{}}'**
+  /// **'{level, select, 1{Everything in ProCap is open} 2{Your photo gets a Bronze ring} 3{Your photo gets a Silver ring} 4{Your photo gets a Gold ring, and you can sell your own courses} 5{Your photo gets a Platinum ring} 6{A Diamond ring and a star on the city leaderboard} other{}}'**
   String levelUnlocks(String level);
 
   /// No description provided for @earnByTeam.
@@ -4966,6 +4969,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in again to open this account.'**
   String get errorSignInAgain;
+
+  /// No description provided for @coursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get coursesTitle;
+
+  /// No description provided for @coursesLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach Gold to unlock selling courses'**
+  String get coursesLockedTitle;
+
+  /// No description provided for @coursesLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach other associates what you know and earn from it. Selling courses opens at level 4, Gold.'**
+  String get coursesLockedBody;
+
+  /// No description provided for @coursesPointsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} of {goal} points'**
+  String coursesPointsOf(int points, int goal);
+
+  /// No description provided for @coursesPointsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 point to go} other{{count} points to go}}'**
+  String coursesPointsLeft(int count);
+
+  /// No description provided for @coursesHowToEarn.
+  ///
+  /// In en, this message translates to:
+  /// **'See how to earn points'**
+  String get coursesHowToEarn;
+
+  /// No description provided for @coursesIdeasLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'What you could teach'**
+  String get coursesIdeasLocked;
+
+  /// No description provided for @coursesStudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sell courses'**
+  String get coursesStudioTitle;
+
+  /// No description provided for @coursesStudioBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached Gold. Make a course from what you know, set its price and see who learns from it.'**
+  String get coursesStudioBody;
+
+  /// No description provided for @coursesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a course'**
+  String get coursesCreate;
+
+  /// No description provided for @coursesComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Making courses is coming soon.'**
+  String get coursesComingSoon;
+
+  /// No description provided for @coursesYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your courses'**
+  String get coursesYours;
+
+  /// No description provided for @coursesNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet. Your first course shows here.'**
+  String get coursesNoneYet;
+
+  /// No description provided for @coursesWhatGoldUnlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'What Gold unlocks'**
+  String get coursesWhatGoldUnlocks;
+
+  /// No description provided for @coursesPerkCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make courses with video lessons and a test'**
+  String get coursesPerkCreate;
+
+  /// No description provided for @coursesPerkPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your own price'**
+  String get coursesPerkPrice;
+
+  /// No description provided for @coursesPerkStudents.
+  ///
+  /// In en, this message translates to:
+  /// **'See your students, their scores and what you earn'**
+  String get coursesPerkStudents;
+
+  /// No description provided for @coursesIdeas.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas to teach'**
+  String get coursesIdeas;
+
+  /// No description provided for @coursesIdeaRera.
+  ///
+  /// In en, this message translates to:
+  /// **'RERA basics for new associates'**
+  String get coursesIdeaRera;
+
+  /// No description provided for @coursesIdeaLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Home loans, step by step'**
+  String get coursesIdeaLoans;
+
+  /// No description provided for @coursesIdeaSiteVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Running a great site visit'**
+  String get coursesIdeaSiteVisit;
+
+  /// No description provided for @coursesIdeaClosing.
+  ///
+  /// In en, this message translates to:
+  /// **'From first call to closing'**
+  String get coursesIdeaClosing;
+
+  /// No description provided for @coursesLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String coursesLessons(int count);
 }
 
 class _AppLocalizationsDelegate

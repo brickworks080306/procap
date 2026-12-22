@@ -1973,8 +1973,8 @@ class AppLocalizationsHi extends AppLocalizations {
       '1': 'ProCap में सब कुछ खुला है',
       '2': 'आपकी फ़ोटो पर ब्रॉन्ज़ घेरा',
       '3': 'आपकी फ़ोटो पर सिल्वर घेरा',
-      '4': 'आपकी फ़ोटो पर गोल्ड घेरा',
-      '5': 'आप अपने कोर्स बेच सकते हैं',
+      '4': 'आपकी फ़ोटो पर गोल्ड घेरा, और आप अपने कोर्स बेच सकते हैं',
+      '5': 'आपकी फ़ोटो पर प्लैटिनम घेरा',
       '6': 'डायमंड घेरा और शहर की लीडरबोर्ड पर स्टार',
       'other': '',
     });
@@ -2913,4 +2913,106 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorSignInAgain => 'यह अकाउंट खोलने के लिए फिर से साइन इन करें।';
+
+  @override
+  String get coursesTitle => 'कोर्स';
+
+  @override
+  String get coursesLockedTitle => 'कोर्स बेचने के लिए गोल्ड तक पहुँचें';
+
+  @override
+  String get coursesLockedBody =>
+      'दूसरे एसोसिएट को अपनी जानकारी सिखाएँ और कमाएँ। कोर्स बेचना लेवल 4, गोल्ड पर खुलता है।';
+
+  @override
+  String coursesPointsOf(int points, int goal) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+    final intl.NumberFormat goalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String goalString = goalNumberFormat.format(goal);
+
+    return '$goalString में से $pointsString पॉइंट';
+  }
+
+  @override
+  String coursesPointsLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString पॉइंट बाकी',
+      one: '1 पॉइंट बाकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get coursesHowToEarn => 'पॉइंट कैसे कमाएँ देखें';
+
+  @override
+  String get coursesIdeasLocked => 'आप क्या सिखा सकते हैं';
+
+  @override
+  String get coursesStudioTitle => 'आप कोर्स बेच सकते हैं';
+
+  @override
+  String get coursesStudioBody =>
+      'आप गोल्ड पर पहुँच गए। अपनी जानकारी से कोर्स बनाएँ, उसकी कीमत रखें और देखें कौन सीख रहा है।';
+
+  @override
+  String get coursesCreate => 'कोर्स बनाएँ';
+
+  @override
+  String get coursesComingSoon => 'कोर्स बनाना जल्द आ रहा है।';
+
+  @override
+  String get coursesYours => 'आपके कोर्स';
+
+  @override
+  String get coursesNoneYet =>
+      'अभी कोई कोर्स नहीं। आपका पहला कोर्स यहाँ दिखेगा।';
+
+  @override
+  String get coursesWhatGoldUnlocks => 'गोल्ड पर क्या खुलता है';
+
+  @override
+  String get coursesPerkCreate => 'वीडियो पाठ और टेस्ट के साथ कोर्स बनाएँ';
+
+  @override
+  String get coursesPerkPrice => 'अपनी कीमत खुद रखें';
+
+  @override
+  String get coursesPerkStudents => 'अपने छात्र, उनके स्कोर और अपनी कमाई देखें';
+
+  @override
+  String get coursesIdeas => 'सिखाने के आइडिया';
+
+  @override
+  String get coursesIdeaRera => 'नए एसोसिएट के लिए RERA की बुनियादी बातें';
+
+  @override
+  String get coursesIdeaLoans => 'होम लोन, कदम दर कदम';
+
+  @override
+  String get coursesIdeaSiteVisit => 'बढ़िया साइट विज़िट कैसे कराएँ';
+
+  @override
+  String get coursesIdeaClosing => 'पहली कॉल से डील पक्की होने तक';
+
+  @override
+  String coursesLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पाठ',
+      one: '1 पाठ',
+    );
+    return '$_temp0';
+  }
 }

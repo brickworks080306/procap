@@ -30,6 +30,7 @@ import '../features/chat/group_info_screen.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/games/games_screen.dart';
+import '../features/courses/courses_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/invites/invite_link_screen.dart';
 import '../features/invites/invite_repository.dart';
@@ -314,6 +315,7 @@ final List<RouteBase> _profileRoutes = [
   _route(path: 'email', builder: (context, state) => const AddEmailScreen()),
   _route(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
   _route(path: 'insights', builder: (context, state) => const InsightsScreen()),
+  _route(path: 'courses', builder: (context, state) => const CoursesScreen()),
   _route(path: 'verify', builder: (context, state) => const VerificationScreen()),
   _route(path: 'business', builder: (context, state) => const BusinessScreen()),
   _route(path: 'network', builder: (context, state) => const NetworkScreen()),
