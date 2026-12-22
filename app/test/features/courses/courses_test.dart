@@ -47,9 +47,6 @@ void main() {
 
     expect(find.text('You can sell courses'), findsOneWidget);
     expect(find.text('Reach Platinum to unlock selling courses'), findsNothing);
-    await tester.tap(find.text('Create a course'));
-    await tester.pump();
-    expect(find.text('Making courses is coming soon.'), findsOneWidget);
     await tester.scrollUntilVisible(find.byIcon(Icons.check_circle).first, 200, scrollable: find.byType(Scrollable).first);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });

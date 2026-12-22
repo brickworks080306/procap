@@ -2998,9 +2998,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesCreate => 'Create a course';
 
   @override
-  String get coursesComingSoon => 'Making courses is coming soon.';
-
-  @override
   String get coursesYours => 'Your courses';
 
   @override
@@ -3044,4 +3041,102 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get newCourseTitle => 'New course';
+
+  @override
+  String get courseCoverAdd => 'Add a cover photo';
+
+  @override
+  String get courseNameLabel => 'Course name';
+
+  @override
+  String get courseAboutLabel => 'What people will learn';
+
+  @override
+  String get coursePriceLabel => 'Price';
+
+  @override
+  String get coursePriceHelper => '0 makes it free';
+
+  @override
+  String get coursePriceTooHigh => 'At most ₹50,000';
+
+  @override
+  String get courseLessonsHeading => 'Lessons';
+
+  @override
+  String get courseLessonsHint =>
+      'Add a short video for each lesson, up to 60 seconds, and give it a name.';
+
+  @override
+  String get courseAddLesson => 'Add a lesson';
+
+  @override
+  String get coursePreparingVideo => 'Getting the video ready…';
+
+  @override
+  String courseLessonName(int number) {
+    return 'Lesson $number name';
+  }
+
+  @override
+  String get courseRemoveLesson => 'Remove lesson';
+
+  @override
+  String get courseNotReady =>
+      'Add a cover, a name, what people will learn and at least one named lesson.';
+
+  @override
+  String get courseSend => 'Send for approval';
+
+  @override
+  String get courseSending => 'Sending…';
+
+  @override
+  String get courseSent =>
+      'Sent for approval. We\'ll tell you when the ProCap team has checked it.';
+
+  @override
+  String get courseFree => 'Free';
+
+  @override
+  String coursePrice(int rupees) {
+    final intl.NumberFormat rupeesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String rupeesString = rupeesNumberFormat.format(rupees);
+
+    return '₹$rupeesString';
+  }
+
+  @override
+  String get coursesNoneApproved =>
+      'No courses yet. Approved courses from Platinum members show here.';
+
+  @override
+  String get courseNotFound => 'This course is not available.';
+
+  @override
+  String get courseBuyingSoon =>
+      'Buying courses is coming soon. Until then, only free courses play.';
+
+  @override
+  String get courseWaiting => 'Waiting for approval by the ProCap team';
+
+  @override
+  String get courseLive => 'Approved: live in Explore';
+
+  @override
+  String courseRejected(String reason) {
+    return 'Not approved: $reason';
+  }
+
+  @override
+  String get notifyCourseApproved =>
+      'Your course was approved. It is now live in Explore.';
+
+  @override
+  String get notifyCourseRejected =>
+      'Your course was not approved. Tap to see why.';
 }

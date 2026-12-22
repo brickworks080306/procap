@@ -117,6 +117,8 @@ class AppNotification {
           'verification_rejected' => l10n.notifyVerificationRejected,
           'business_approved' => l10n.notifyBusinessApproved,
           'business_rejected' => l10n.notifyBusinessRejected,
+          'course_approved' => l10n.notifyCourseApproved,
+          'course_rejected' => l10n.notifyCourseRejected,
           'contact_request' => l10n.notifyContactRequest(name),
           'company_invite' => l10n.notifyCompanyInvite(name),
           _ => l10n.notifyGeneral,
@@ -139,6 +141,7 @@ class AppNotification {
         null => switch (kindCode) {
             'verification_rejected' => '/profile/verify',
             'business_approved' || 'business_rejected' => '/profile/business',
+            'course_approved' || 'course_rejected' => '/profile/courses',
             'contact_request' => '/chats/company-requests',
             'company_invite' => subjectId == null ? null : '/home/companies/$subjectId',
             _ => null,

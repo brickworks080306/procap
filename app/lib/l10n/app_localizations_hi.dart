@@ -2969,9 +2969,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coursesCreate => 'कोर्स बनाएँ';
 
   @override
-  String get coursesComingSoon => 'कोर्स बनाना जल्द आ रहा है।';
-
-  @override
   String get coursesYours => 'आपके कोर्स';
 
   @override
@@ -3015,4 +3012,102 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get newCourseTitle => 'नया कोर्स';
+
+  @override
+  String get courseCoverAdd => 'कवर फ़ोटो जोड़ें';
+
+  @override
+  String get courseNameLabel => 'कोर्स का नाम';
+
+  @override
+  String get courseAboutLabel => 'लोग क्या सीखेंगे';
+
+  @override
+  String get coursePriceLabel => 'कीमत';
+
+  @override
+  String get coursePriceHelper => '0 रखने पर कोर्स फ़्री होगा';
+
+  @override
+  String get coursePriceTooHigh => 'ज़्यादा से ज़्यादा ₹50,000';
+
+  @override
+  String get courseLessonsHeading => 'पाठ';
+
+  @override
+  String get courseLessonsHint =>
+      'हर पाठ के लिए 60 सेकंड तक का छोटा वीडियो जोड़ें और उसका नाम लिखें।';
+
+  @override
+  String get courseAddLesson => 'पाठ जोड़ें';
+
+  @override
+  String get coursePreparingVideo => 'वीडियो तैयार हो रहा है…';
+
+  @override
+  String courseLessonName(int number) {
+    return 'पाठ $number का नाम';
+  }
+
+  @override
+  String get courseRemoveLesson => 'पाठ हटाएँ';
+
+  @override
+  String get courseNotReady =>
+      'कवर, नाम, लोग क्या सीखेंगे और कम से कम एक नाम वाला पाठ जोड़ें।';
+
+  @override
+  String get courseSend => 'मंज़ूरी के लिए भेजें';
+
+  @override
+  String get courseSending => 'भेज रहे हैं…';
+
+  @override
+  String get courseSent =>
+      'मंज़ूरी के लिए भेज दिया। ProCap टीम के जाँचने पर हम आपको बताएँगे।';
+
+  @override
+  String get courseFree => 'फ़्री';
+
+  @override
+  String coursePrice(int rupees) {
+    final intl.NumberFormat rupeesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String rupeesString = rupeesNumberFormat.format(rupees);
+
+    return '₹$rupeesString';
+  }
+
+  @override
+  String get coursesNoneApproved =>
+      'अभी कोई कोर्स नहीं। प्लैटिनम सदस्यों के मंज़ूर कोर्स यहाँ दिखेंगे।';
+
+  @override
+  String get courseNotFound => 'यह कोर्स उपलब्ध नहीं है।';
+
+  @override
+  String get courseBuyingSoon =>
+      'कोर्स खरीदना जल्द आ रहा है। तब तक सिर्फ़ फ़्री कोर्स चलेंगे।';
+
+  @override
+  String get courseWaiting => 'ProCap टीम की मंज़ूरी का इंतज़ार';
+
+  @override
+  String get courseLive => 'मंज़ूर: Explore में दिख रहा है';
+
+  @override
+  String courseRejected(String reason) {
+    return 'मंज़ूर नहीं हुआ: $reason';
+  }
+
+  @override
+  String get notifyCourseApproved =>
+      'आपका कोर्स मंज़ूर हो गया। अब यह Explore में दिख रहा है।';
+
+  @override
+  String get notifyCourseRejected =>
+      'आपका कोर्स मंज़ूर नहीं हुआ। वजह देखने के लिए टैप करें।';
 }

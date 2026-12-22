@@ -40,8 +40,8 @@ class ExploreScreen extends ConsumerWidget {
   }
 }
 
-/// Map (postings nearby), Communities (the groups), Q&A and Companies (by city), as slim pills with an icon and the
-/// name: in one row where there is room, two rows of two on a phone. Each opens on its own page; Back returns here.
+/// Map (postings nearby), Communities (the groups), Q&A, Companies (by city) and Courses (approved ones), as slim pills
+/// with an icon and the name: in one row where there is room; on a phone two rows of two, then Courses across. Each opens on its own page; Back returns here.
 class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
@@ -61,6 +61,7 @@ class _Shortcuts extends StatelessWidget {
       _Pill(icon: Icons.groups_outlined, label: l10n.lensCommunities, onTap: () => context.push('/profile/groups')),
       _Pill(icon: Icons.forum_outlined, label: l10n.lensQa, onTap: () => open(l10n.lensQa, const QaView())),
       _Pill(icon: Icons.apartment_outlined, label: l10n.lensCompanies, onTap: () => context.push('/profile/explore')),
+      _Pill(icon: Icons.school_outlined, label: l10n.coursesTitle, onTap: () => context.push('/profile/courses/all')),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x3, Spacing.x4, Spacing.x1),
@@ -71,7 +72,8 @@ class _Shortcuts extends StatelessWidget {
                 spacing: Spacing.x2,
                 children: [
                   Row(spacing: Spacing.x2, children: pills.sublist(0, 2)),
-                  Row(spacing: Spacing.x2, children: pills.sublist(2)),
+                  Row(spacing: Spacing.x2, children: pills.sublist(2, 4)),
+                  Row(children: pills.sublist(4)),
                 ],
               ),
       ),

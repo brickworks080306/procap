@@ -10,13 +10,15 @@ import '../levels/level_path.dart';
 import '../levels/level_strip.dart';
 import '../levels/levels_repository.dart';
 import 'course_ideas.dart';
+import 'create_course_screen.dart';
+import 'my_courses.dart';
 
 /// The level that unlocks selling your own courses: 5, Platinum (docs/intent/procap.md).
 const sellCoursesLevel = 5;
 
-/// Courses, from your own profile. From Platinum up it is your course studio (making courses arrives with the course
-/// engine); below Platinum it shows how far you are from Platinum and what Platinum unlocks. Only the screen is gated: nothing is
-/// written yet, so the server needs no check until courses can be made.
+/// Courses, from your own profile. From Platinum up it is your course studio: Create a course and your courses with
+/// their review. Below Platinum it shows how far you are from Platinum and what Platinum unlocks. The server refuses a
+/// course from anyone below Platinum (submit_course), whatever this screen shows.
 class CoursesScreen extends ConsumerWidget {
   const CoursesScreen({super.key});
 
@@ -68,7 +70,7 @@ class CoursesScreen extends ConsumerWidget {
         const _StudioHero(),
         const SizedBox(height: Spacing.x6),
         _SectionTitle(l10n.coursesYours, Icons.video_library_outlined, procapAmber),
-        const _NoCoursesYet(),
+        const MyCourses(),
         const SizedBox(height: Spacing.x6),
         _Perks(unlocked: true),
         const SizedBox(height: Spacing.x6),
@@ -126,12 +128,12 @@ class _LockedHero extends StatelessWidget {
   }
 }
 
-/// Platinum and up: the studio's welcome, with Create a course (coming with the course engine).
-class _StudioHero extends StatelessWidget {
+/// Platinum and up: the studio's welcome, with Create a course.
+class _StudioHero extends ConsumerWidget {
   const _StudioHero();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return NavyPanel(
@@ -154,36 +156,10 @@ class _StudioHero extends StatelessWidget {
               backgroundColor: procapAmber,
               foregroundColor: procapNavy,
             ),
-            onPressed: () => ScaffoldMessenger.of(context)
-              ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(l10n.coursesComingSoon))),
+            onPressed: () => createCourse(context, ref),
             icon: const Icon(Icons.add),
             label: Text(l10n.coursesCreate),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NoCoursesYet extends StatelessWidget {
-  const _NoCoursesYet();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(Spacing.x4),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Row(
-        spacing: Spacing.x3,
-        children: [
-          const IconBubble(icon: Icons.ondemand_video_outlined, tint: procapAmber),
-          Expanded(child: Text(AppLocalizations.of(context).coursesNoneYet)),
         ],
       ),
     );

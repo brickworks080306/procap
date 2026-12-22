@@ -7,6 +7,7 @@ export type StaffRole = "moderator" | "verifier" | "admin";
 export type StaffPage =
   | "reports"
   | "approvals"
+  | "courses"
   | "visibility"
   | "verifications"
   | "businesses"
@@ -19,11 +20,12 @@ export type StaffPage =
 
 /** Which pages each role opens. The database enforces the same rule on every action; this only shapes the menu. */
 export const pagesFor: Record<StaffRole, readonly StaffPage[]> = {
-  moderator: ["reports", "approvals", "visibility"],
+  moderator: ["reports", "approvals", "courses", "visibility"],
   verifier: ["verifications", "businesses"],
   admin: [
     "reports",
     "approvals",
+    "courses",
     "visibility",
     "verifications",
     "businesses",

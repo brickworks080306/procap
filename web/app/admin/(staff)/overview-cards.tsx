@@ -19,6 +19,7 @@ const m = messages.admin;
 const pageColors: Record<StaffPage, CardVariant & ("blue" | "purple" | "green" | "orange" | "teal" | "pink" | "red" | "cyan")> = {
   reports: "orange",
   approvals: "blue",
+  courses: "cyan",
   visibility: "teal",
   verifications: "green",
   businesses: "purple",

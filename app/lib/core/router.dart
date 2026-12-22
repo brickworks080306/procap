@@ -30,7 +30,10 @@ import '../features/chat/group_info_screen.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/games/games_screen.dart';
+import '../features/courses/course_screen.dart';
+import '../features/courses/courses_repository.dart';
 import '../features/courses/courses_screen.dart';
+import '../features/courses/explore_courses_screen.dart';
 import '../features/insights/insights_screen.dart';
 import '../features/invites/invite_link_screen.dart';
 import '../features/invites/invite_repository.dart';
@@ -315,7 +318,18 @@ final List<RouteBase> _profileRoutes = [
   _route(path: 'email', builder: (context, state) => const AddEmailScreen()),
   _route(path: 'privacy', builder: (context, state) => const PrivacyChoicesScreen()),
   _route(path: 'insights', builder: (context, state) => const InsightsScreen()),
-  _route(path: 'courses', builder: (context, state) => const CoursesScreen()),
+  _route(
+    path: 'courses',
+    builder: (context, state) => const CoursesScreen(),
+    routes: [
+      _route(path: 'all', builder: (context, state) => const ExploreCoursesScreen()),
+      _route(
+        path: ':courseId',
+        builder: (context, state) =>
+            CourseScreen(courseId: state.pathParameters['courseId']!, course: state.extra is Course ? state.extra as Course : null),
+      ),
+    ],
+  ),
   _route(path: 'verify', builder: (context, state) => const VerificationScreen()),
   _route(path: 'business', builder: (context, state) => const BusinessScreen()),
   _route(path: 'network', builder: (context, state) => const NetworkScreen()),

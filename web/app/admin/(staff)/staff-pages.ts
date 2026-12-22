@@ -1,5 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 import {
+  AcademicCapIcon,
   AdjustmentsHorizontalIcon,
   ArrowDownTrayIcon,
   ArrowTrendingUpIcon,
@@ -14,6 +15,7 @@ import {
   UserGroupIcon,
 } from "@heroicons/react/24/outline";
 import {
+  AcademicCapIcon as AcademicCapSolid,
   AdjustmentsHorizontalIcon as AdjustmentsHorizontalSolid,
   ArrowDownTrayIcon as ArrowDownTraySolid,
   ArrowTrendingUpIcon as ArrowTrendingUpSolid,
@@ -39,6 +41,7 @@ export const pageIcons: Record<
   overview: { outline: HomeIcon, filled: HomeSolid },
   reports: { outline: FlagIcon, filled: FlagSolid },
   approvals: { outline: MegaphoneIcon, filled: MegaphoneSolid },
+  courses: { outline: AcademicCapIcon, filled: AcademicCapSolid },
   verifications: { outline: ShieldCheckIcon, filled: ShieldCheckSolid },
   businesses: {
     outline: BuildingStorefrontIcon,
@@ -60,7 +63,7 @@ export const pageIcons: Record<
 export const menuSections = [
   {
     title: "review",
-    pages: ["reports", "approvals", "verifications", "businesses"],
+    pages: ["reports", "approvals", "courses", "verifications", "businesses"],
   },
   { title: "reach", pages: ["visibility"] },
   { title: "insights", pages: ["growth", "experiments", "heatmaps"] },

@@ -5030,12 +5030,6 @@ abstract class AppLocalizations {
   /// **'Create a course'**
   String get coursesCreate;
 
-  /// No description provided for @coursesComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Making courses is coming soon.'**
-  String get coursesComingSoon;
-
   /// No description provided for @coursesYours.
   ///
   /// In en, this message translates to:
@@ -5107,6 +5101,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
   String coursesLessons(int count);
+
+  /// No description provided for @newCourseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New course'**
+  String get newCourseTitle;
+
+  /// No description provided for @courseCoverAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover photo'**
+  String get courseCoverAdd;
+
+  /// No description provided for @courseNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Course name'**
+  String get courseNameLabel;
+
+  /// No description provided for @courseAboutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What people will learn'**
+  String get courseAboutLabel;
+
+  /// No description provided for @coursePriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get coursePriceLabel;
+
+  /// No description provided for @coursePriceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'0 makes it free'**
+  String get coursePriceHelper;
+
+  /// No description provided for @coursePriceTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'At most ₹50,000'**
+  String get coursePriceTooHigh;
+
+  /// No description provided for @courseLessonsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get courseLessonsHeading;
+
+  /// No description provided for @courseLessonsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short video for each lesson, up to 60 seconds, and give it a name.'**
+  String get courseLessonsHint;
+
+  /// No description provided for @courseAddLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a lesson'**
+  String get courseAddLesson;
+
+  /// No description provided for @coursePreparingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the video ready…'**
+  String get coursePreparingVideo;
+
+  /// No description provided for @courseLessonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number} name'**
+  String courseLessonName(int number);
+
+  /// No description provided for @courseRemoveLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove lesson'**
+  String get courseRemoveLesson;
+
+  /// No description provided for @courseNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover, a name, what people will learn and at least one named lesson.'**
+  String get courseNotReady;
+
+  /// No description provided for @courseSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get courseSend;
+
+  /// No description provided for @courseSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get courseSending;
+
+  /// No description provided for @courseSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for approval. We\'ll tell you when the ProCap team has checked it.'**
+  String get courseSent;
+
+  /// No description provided for @courseFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get courseFree;
+
+  /// No description provided for @coursePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'₹{rupees}'**
+  String coursePrice(int rupees);
+
+  /// No description provided for @coursesNoneApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet. Approved courses from Platinum members show here.'**
+  String get coursesNoneApproved;
+
+  /// No description provided for @courseNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is not available.'**
+  String get courseNotFound;
+
+  /// No description provided for @courseBuyingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying courses is coming soon. Until then, only free courses play.'**
+  String get courseBuyingSoon;
+
+  /// No description provided for @courseWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval by the ProCap team'**
+  String get courseWaiting;
+
+  /// No description provided for @courseLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved: live in Explore'**
+  String get courseLive;
+
+  /// No description provided for @courseRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved: {reason}'**
+  String courseRejected(String reason);
+
+  /// No description provided for @notifyCourseApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your course was approved. It is now live in Explore.'**
+  String get notifyCourseApproved;
+
+  /// No description provided for @notifyCourseRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your course was not approved. Tap to see why.'**
+  String get notifyCourseRejected;
 }
 
 class _AppLocalizationsDelegate
