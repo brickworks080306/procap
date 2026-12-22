@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:procap/core/video_picker.dart';
 import 'package:procap/features/courses/courses_repository.dart';
 import 'package:procap/features/levels/levels_repository.dart';
 
 import '../../support/fake_courses_repository.dart';
 import '../../support/fake_image_picker.dart';
 import '../../support/fake_levels_repository.dart';
+import '../../support/fake_video_picker.dart';
 import '../../support/pump_app.dart';
 
 /// A Platinum member makes a course and sends it; it waits for the ProCap team, and only approved courses show in
@@ -18,9 +20,9 @@ void main() {
   setUp(() => ImagePickerPlatform.instance = FakeImagePicker(photo: samplePhoto));
   tearDown(() => ImagePickerPlatform.instance = realPicker);
 
-  Future<void> openStudio(WidgetTester tester, FakeCoursesRepository courses) async {
+  Future<void> openStudio(WidgetTester tester, FakeCoursesRepository courses, {FakeVideoPicker? videos}) async {
     usePhoneScreen(tester);
-    await pumpProCapApp(tester, levels: FakeLevelsRepository(level: platinum), courses: courses);
+    await pumpProCapApp(tester, levels: FakeLevelsRepository(level: platinum), courses: courses, videos: videos);
     await tester.tap(navButton('Profile'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Courses'));
@@ -74,6 +76,22 @@ void main() {
     expect(find.textContaining('Sent for approval.'), findsOneWidget);
     await scrollTo(tester, find.text('Waiting for approval by the ProCap team'));
     expect(find.text('RERA basics'), findsOneWidget);
+  });
+
+  testWidgets('a lesson may run up to 5 minutes; a longer one is refused with that limit', (tester) async {
+    final videos = FakeVideoPicker(error: const VideoTooLongException());
+    await openStudio(tester, FakeCoursesRepository(), videos: videos);
+    await tester.tap(find.text('Create a course'));
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Add a lesson'));
+    await tester.tap(find.text('Add a lesson'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Video from gallery'));
+    await tester.pumpAndSettle();
+
+    expect(videos.maxLengths, [const Duration(minutes: 5)]);
+    expect(find.text('This video is longer than 5 minutes. Choose a shorter one.'), findsOneWidget);
   });
 
   testWidgets("a rejected course shows the team's reason to its maker", (tester) async {

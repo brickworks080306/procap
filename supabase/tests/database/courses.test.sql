@@ -3,7 +3,7 @@
 -- sees it and its cover, and plays its lessons only when it is free; a removed course takes its files with it.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(30);
 
 -- 1 Platinum creator, 2 Bronze member, 3 viewer, 4 moderator.
 insert into auth.users (id, phone, aud, role)
@@ -47,9 +47,12 @@ select throws_ok($$select public.submit_course('c0e51000-0000-0000-0000-00000000
 select throws_ok($$insert into public.courses (id, title, description, price_paise, status) values
     ('c0e51000-0000-0000-0000-000000000008', 'Sneaky', 'Approved by myself', 0, 'approved')$$,
   '42501', null, 'nobody writes a course directly, so nobody skips review');
+select throws_ok($$select public.submit_course('c0e51000-0000-0000-0000-000000000001', 'RERA basics', 'Learn it', 9900,
+    '[{"title": "What RERA is", "duration_ms": 45000}, {"title": "Checking a project", "duration_ms": 302000}]')$$,
+  '23514', null, 'a lesson may not run over 5 minutes');
 select lives_ok($$select public.submit_course('c0e51000-0000-0000-0000-000000000001', '  RERA basics  ', 'Everything a new associate needs', 9900,
-    '[{"title": "What RERA is", "duration_ms": 45000}, {"title": "Checking a project", "duration_ms": 60000}]')$$,
-  'a Platinum member submits a course once its files are up');
+    '[{"title": "What RERA is", "duration_ms": 45000}, {"title": "Checking a project", "duration_ms": 300000}]')$$,
+  'a Platinum member submits a course once its files are up, lessons up to 5 minutes');
 select results_eq($$select status, title, price_paise from public.courses$$,
   $$values ('pending'::text, 'RERA basics'::text, 9900)$$, 'it waits for review, and the creator sees it');
 select results_eq($$select position::integer, title from public.course_lessons order by position$$,

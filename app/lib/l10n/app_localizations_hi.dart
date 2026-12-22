@@ -3039,7 +3039,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get courseLessonsHint =>
-      'हर पाठ के लिए 60 सेकंड तक का छोटा वीडियो जोड़ें और उसका नाम लिखें।';
+      'हर पाठ के लिए 5 मिनट तक का वीडियो जोड़ें और उसका नाम लिखें।';
+
+  @override
+  String get courseLessonTooLong =>
+      'यह वीडियो 5 मिनट से लंबा है। छोटा वीडियो चुनें।';
 
   @override
   String get courseAddLesson => 'पाठ जोड़ें';

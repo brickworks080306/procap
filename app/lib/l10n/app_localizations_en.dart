@@ -3068,7 +3068,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseLessonsHint =>
-      'Add a short video for each lesson, up to 60 seconds, and give it a name.';
+      'Add a video for each lesson, up to 5 minutes, and give it a name.';
+
+  @override
+  String get courseLessonTooLong =>
+      'This video is longer than 5 minutes. Choose a shorter one.';
 
   @override
   String get courseAddLesson => 'Add a lesson';

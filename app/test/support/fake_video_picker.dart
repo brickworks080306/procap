@@ -18,9 +18,13 @@ class FakeVideoPicker implements VideoPicker {
   Object? error;
   final List<ImageSource> asked = [];
 
+  /// The longest video each pick allowed.
+  final List<Duration> maxLengths = [];
+
   @override
-  Future<PickedVideo?> pick(ImageSource source) async {
+  Future<PickedVideo?> pick(ImageSource source, {Duration maxLength = maxVideoLength, int maxBytes = maxVideoBytes}) async {
     asked.add(source);
+    maxLengths.add(maxLength);
     if (error case final failure?) {
       error = null;
       throw failure;

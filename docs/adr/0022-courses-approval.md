@@ -21,13 +21,15 @@ yet; Utkarsh chose to build the basics now: a course with a cover and short vide
   links that last an hour. Readers get the cover of an approved course, and its lessons only when it is free; a paid
   course's lessons stay locked until buying arrives. Uploads take only those file names and cannot overwrite, so
   nothing unreviewed reaches readers and an approved video cannot be swapped.
-- **Lessons** are recorded or chosen like tours: 480p, at most 60 seconds and 25 MB each, to stay inside the free
-  storage tier.
+- **Lessons** are recorded or chosen like tours, at 480p, but run up to 5 minutes and 50 MB each (decided by Utkarsh,
+  2026-12-22: a minute is too short to teach). 50 MB is the largest file the free Supabase plan takes. Tours and
+  stories stay at 60 seconds.
 - **Changes:** a course cannot be edited. The creator removes it (its files are queued for deletion) and sends a new
   one, which is reviewed again.
 
 ## Consequences
 
 - Rashika's buying, quizzes and certificates build on these tables rather than a second copy.
-- 60-second lessons are short for teaching; longer lessons need a video service, which costs money (ask first).
-- 20 lessons of 25 MB is 500 MB a course at most; the free tier's 1 GB of storage fills fast once many courses exist.
+- Longer lessons, protected paid lessons (DRM against downloading and screen recording) and smooth playback on weak
+  4G need a video service such as Bunny Stream, which costs money; Utkarsh will decide on it later.
+- 20 lessons of 50 MB is 1 GB a course at most, the free tier's whole storage; this setup is for the demo, not launch.

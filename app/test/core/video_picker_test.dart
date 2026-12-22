@@ -17,4 +17,13 @@ void main() {
       throwsA(isA<VideoTooBigException>()),
     );
   });
+
+  test('a course lesson passes its own limits: 5 minutes is fine, longer is refused', () {
+    const fiveMinutes = Duration(minutes: 5);
+    checkVideo(length: fiveMinutes, bytes: 40 * 1024 * 1024, maxLength: fiveMinutes, maxBytes: 50 * 1024 * 1024);
+    expect(
+      () => checkVideo(length: const Duration(minutes: 5, seconds: 2), bytes: 1000, maxLength: fiveMinutes),
+      throwsA(isA<VideoTooLongException>()),
+    );
+  });
 }

@@ -17,6 +17,13 @@ const maxLessons = 20;
 /// The highest price, in rupees, as the server allows (₹50,000).
 const maxPriceRupees = 50000;
 
+/// The longest lesson, as the server allows. Longer than a tour, because teaching takes time.
+const maxLessonLength = Duration(minutes: 5);
+
+/// The most a lesson may weigh: the course-files bucket's limit, the largest file the free Supabase plan takes. A
+/// 5-minute lesson at 480p usually fits; a heavier one is refused with "record a shorter one".
+const maxLessonBytes = 50 * 1024 * 1024;
+
 /// Opens [CreateCourseScreen]; once the course is sent, says it waits for approval and refreshes the creator's list.
 Future<void> createCourse(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
@@ -86,7 +93,7 @@ class _CreateCourseScreenState extends ConsumerState<CreateCourseScreen> {
       _error = null;
     });
     try {
-      final video = await ref.read(videoPickerProvider).pick(source);
+      final video = await ref.read(videoPickerProvider).pick(source, maxLength: maxLessonLength, maxBytes: maxLessonBytes);
       if (video != null && mounted) setState(() => _lessons.add((title: TextEditingController(), video: video)));
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -200,7 +207,9 @@ class _CreateCourseScreenState extends ConsumerState<CreateCourseScreen> {
                 children: [
                   if (error != null)
                     Text(
-                      videoProblemMessage(error, l10n) ?? friendlyErrorMessage(error, l10n),
+                      error is VideoTooLongException
+                          ? l10n.courseLessonTooLong
+                          : videoProblemMessage(error, l10n) ?? friendlyErrorMessage(error, l10n),
                       style: TextStyle(color: theme.colorScheme.error),
                     )
                   else if (!_ready)

@@ -166,7 +166,7 @@ class CoursesRepository {
       'description': description,
       'price_paise': pricePaise,
       'lessons': [
-        for (final lesson in lessons) {'title': lesson.title, 'duration_ms': lesson.video.length.inMilliseconds.clamp(1000, 61000)},
+        for (final lesson in lessons) {'title': lesson.title, 'duration_ms': lesson.video.length.inMilliseconds.clamp(1000, 301000)},
       ],
     });
   }

@@ -5153,8 +5153,14 @@ abstract class AppLocalizations {
   /// No description provided for @courseLessonsHint.
   ///
   /// In en, this message translates to:
-  /// **'Add a short video for each lesson, up to 60 seconds, and give it a name.'**
+  /// **'Add a video for each lesson, up to 5 minutes, and give it a name.'**
   String get courseLessonsHint;
+
+  /// No description provided for @courseLessonTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This video is longer than 5 minutes. Choose a shorter one.'**
+  String get courseLessonTooLong;
 
   /// No description provided for @courseAddLesson.
   ///

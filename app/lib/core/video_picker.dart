@@ -9,8 +9,8 @@ import '../l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
 import 'widgets/choice_tiles.dart';
 
-/// The longest video a tour or story may be. The camera stops recording here; a longer one from the gallery is
-/// refused.
+/// The longest video a tour or story may be (course lessons pass their own limits). The camera stops recording here;
+/// a longer one from the gallery is refused.
 const maxVideoLength = Duration(seconds: 60);
 
 /// The most a video may weigh after shrinking: the tours and stories buckets refuse anything larger.
@@ -26,21 +26,26 @@ class PickedVideo {
   final Duration length;
 }
 
-/// The video is longer than [maxVideoLength].
+/// The video is longer than the limit it was picked with.
 class VideoTooLongException implements Exception {
   const VideoTooLongException();
 }
 
-/// The video is larger than [maxVideoBytes] even after shrinking.
+/// The video is larger than the limit it was picked with, even after shrinking.
 class VideoTooBigException implements Exception {
   const VideoTooBigException();
 }
 
 /// Refuses a video the server would refuse, before it spends the person's data. A second over is allowed, because
-/// phones round a 60-second recording up.
-void checkVideo({required Duration length, required int bytes}) {
-  if (length > maxVideoLength + const Duration(seconds: 1)) throw const VideoTooLongException();
-  if (bytes > maxVideoBytes) throw const VideoTooBigException();
+/// phones round a recording up.
+void checkVideo({
+  required Duration length,
+  required int bytes,
+  Duration maxLength = maxVideoLength,
+  int maxBytes = maxVideoBytes,
+}) {
+  if (length > maxLength + const Duration(seconds: 1)) throw const VideoTooLongException();
+  if (bytes > maxBytes) throw const VideoTooBigException();
 }
 
 /// Records or chooses a video and makes it small enough to upload. Widget tests replace it, because the camera,
@@ -52,11 +57,11 @@ class VideoPicker {
 
   /// Records (camera) or chooses (gallery) one video, shrunk on the phone to 480p. Null if the person cancels.
   /// Throws [VideoTooLongException] or [VideoTooBigException].
-  Future<PickedVideo?> pick(ImageSource source) async {
-    final picked = await ImagePicker().pickVideo(source: source, maxDuration: maxVideoLength);
+  Future<PickedVideo?> pick(ImageSource source, {Duration maxLength = maxVideoLength, int maxBytes = maxVideoBytes}) async {
+    final picked = await ImagePicker().pickVideo(source: source, maxDuration: maxLength);
     if (picked == null) return null;
     final video = kIsWeb ? await _asIs(picked) : await _shrunk(picked.path);
-    checkVideo(length: video.length, bytes: video.bytes.length);
+    checkVideo(length: video.length, bytes: video.bytes.length, maxLength: maxLength, maxBytes: maxBytes);
     return video;
   }
 
