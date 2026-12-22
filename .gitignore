@@ -9,3 +9,6 @@ __pycache__/
 
 # Personal work log, kept on this computer only.
 report.txt
+
+# Screen recordings of problems, kept on this computer only.
+problems/

@@ -35,10 +35,13 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
-  <!-- The app fills the window and lays itself out for it: phone menu on phones, side menu on tablets and computers. -->
+  <!-- The app fills the window and lays itself out for it: phone menu on phones, side menu on tablets and computers.
+       The page itself never scrolls: drawn in #app, Flutter does not lock the page, and with display scaling its
+       canvas can round up a fraction of a pixel past the window. That brought up scrollbars, which shrank #app, which
+       removed them again, so the app jumped back and forth without stopping. The app scrolls its own lists. -->
   <style>
-    html, body { margin: 0; height: 100%; }
-    #app { width: 100%; height: 100%; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    #app { position: fixed; inset: 0; }
   </style>
   <div id="app"></div>
   <script src="flutter_bootstrap.js" async></script>
