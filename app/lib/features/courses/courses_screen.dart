@@ -11,11 +11,11 @@ import '../levels/level_strip.dart';
 import '../levels/levels_repository.dart';
 import 'course_ideas.dart';
 
-/// The level that unlocks selling your own courses: 4, Gold (decided 2026-12-22, replacing Platinum).
-const sellCoursesLevel = 4;
+/// The level that unlocks selling your own courses: 5, Platinum (docs/intent/procap.md).
+const sellCoursesLevel = 5;
 
-/// Courses, from your own profile. From Gold up it is your course studio (making courses arrives with the course
-/// engine); below Gold it shows how far you are from Gold and what Gold unlocks. Only the screen is gated: nothing is
+/// Courses, from your own profile. From Platinum up it is your course studio (making courses arrives with the course
+/// engine); below Platinum it shows how far you are from Platinum and what Platinum unlocks. Only the screen is gated: nothing is
 /// written yet, so the server needs no check until courses can be made.
 class CoursesScreen extends ConsumerWidget {
   const CoursesScreen({super.key});
@@ -76,7 +76,7 @@ class CoursesScreen extends ConsumerWidget {
       ];
 }
 
-/// Below Gold: a locked Gold medal, how many points are left, and a bar towards Gold.
+/// Below Platinum: a locked Platinum medal, how many points are left, and a bar towards Platinum.
 class _LockedHero extends StatelessWidget {
   const _LockedHero({required this.level});
 
@@ -126,7 +126,7 @@ class _LockedHero extends StatelessWidget {
   }
 }
 
-/// Gold and up: the studio's welcome, with Create a course (coming with the course engine).
+/// Platinum and up: the studio's welcome, with Create a course (coming with the course engine).
 class _StudioHero extends StatelessWidget {
   const _StudioHero();
 
@@ -190,7 +190,7 @@ class _NoCoursesYet extends StatelessWidget {
   }
 }
 
-/// What Gold unlocks: a lock on each row below Gold, a tick from Gold up.
+/// What Platinum unlocks: a lock on each row below Platinum, a tick from Platinum up.
 class _Perks extends StatelessWidget {
   const _Perks({required this.unlocked});
 
@@ -208,7 +208,7 @@ class _Perks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SectionTitle(l10n.coursesWhatGoldUnlocks, Icons.workspace_premium_outlined, procapViolet),
+        _SectionTitle(l10n.coursesWhatUnlocks, Icons.workspace_premium_outlined, procapViolet),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: Spacing.x4, vertical: Spacing.x2),
           decoration: BoxDecoration(

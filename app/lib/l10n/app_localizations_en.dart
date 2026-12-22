@@ -2000,8 +2000,8 @@ class AppLocalizationsEn extends AppLocalizations {
       '1': 'Everything in ProCap is open',
       '2': 'Your photo gets a Bronze ring',
       '3': 'Your photo gets a Silver ring',
-      '4': 'Your photo gets a Gold ring, and you can sell your own courses',
-      '5': 'Your photo gets a Platinum ring',
+      '4': 'Your photo gets a Gold ring',
+      '5': 'You can sell your own courses',
       '6': 'A Diamond ring and a star on the city leaderboard',
       'other': '',
     });
@@ -2947,11 +2947,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesTitle => 'Courses';
 
   @override
-  String get coursesLockedTitle => 'Reach Gold to unlock selling courses';
+  String get coursesLockedTitle => 'Reach Platinum to unlock selling courses';
 
   @override
   String get coursesLockedBody =>
-      'Teach other associates what you know and earn from it. Selling courses opens at level 4, Gold.';
+      'Teach other associates what you know and earn from it. Selling courses opens at level 5, Platinum.';
 
   @override
   String coursesPointsOf(int points, int goal) {
@@ -2992,7 +2992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coursesStudioBody =>
-      'You reached Gold. Make a course from what you know, set its price and see who learns from it.';
+      'You reached Platinum. Make a course from what you know, set its price and see who learns from it.';
 
   @override
   String get coursesCreate => 'Create a course';
@@ -3007,7 +3007,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesNoneYet => 'No courses yet. Your first course shows here.';
 
   @override
-  String get coursesWhatGoldUnlocks => 'What Gold unlocks';
+  String get coursesWhatUnlocks => 'What Platinum unlocks';
 
   @override
   String get coursesPerkCreate => 'Make courses with video lessons and a test';

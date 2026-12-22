@@ -1973,8 +1973,8 @@ class AppLocalizationsHi extends AppLocalizations {
       '1': 'ProCap में सब कुछ खुला है',
       '2': 'आपकी फ़ोटो पर ब्रॉन्ज़ घेरा',
       '3': 'आपकी फ़ोटो पर सिल्वर घेरा',
-      '4': 'आपकी फ़ोटो पर गोल्ड घेरा, और आप अपने कोर्स बेच सकते हैं',
-      '5': 'आपकी फ़ोटो पर प्लैटिनम घेरा',
+      '4': 'आपकी फ़ोटो पर गोल्ड घेरा',
+      '5': 'आप अपने कोर्स बेच सकते हैं',
       '6': 'डायमंड घेरा और शहर की लीडरबोर्ड पर स्टार',
       'other': '',
     });
@@ -2918,11 +2918,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coursesTitle => 'कोर्स';
 
   @override
-  String get coursesLockedTitle => 'कोर्स बेचने के लिए गोल्ड तक पहुँचें';
+  String get coursesLockedTitle => 'कोर्स बेचने के लिए प्लैटिनम तक पहुँचें';
 
   @override
   String get coursesLockedBody =>
-      'दूसरे एसोसिएट को अपनी जानकारी सिखाएँ और कमाएँ। कोर्स बेचना लेवल 4, गोल्ड पर खुलता है।';
+      'दूसरे एसोसिएट को अपनी जानकारी सिखाएँ और कमाएँ। कोर्स बेचना लेवल 5, प्लैटिनम पर खुलता है।';
 
   @override
   String coursesPointsOf(int points, int goal) {
@@ -2963,7 +2963,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get coursesStudioBody =>
-      'आप गोल्ड पर पहुँच गए। अपनी जानकारी से कोर्स बनाएँ, उसकी कीमत रखें और देखें कौन सीख रहा है।';
+      'आप प्लैटिनम पर पहुँच गए। अपनी जानकारी से कोर्स बनाएँ, उसकी कीमत रखें और देखें कौन सीख रहा है।';
 
   @override
   String get coursesCreate => 'कोर्स बनाएँ';
@@ -2979,7 +2979,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'अभी कोई कोर्स नहीं। आपका पहला कोर्स यहाँ दिखेगा।';
 
   @override
-  String get coursesWhatGoldUnlocks => 'गोल्ड पर क्या खुलता है';
+  String get coursesWhatUnlocks => 'प्लैटिनम पर क्या खुलता है';
 
   @override
   String get coursesPerkCreate => 'वीडियो पाठ और टेस्ट के साथ कोर्स बनाएँ';

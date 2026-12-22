@@ -8,7 +8,7 @@ import '../../support/fake_groups_repository.dart';
 import '../../support/fake_levels_repository.dart';
 import '../../support/pump_app.dart';
 
-/// What levels give (everything is open from level 1; selling courses at Gold), and the city leaderboard.
+/// What levels give (everything is open from level 1; selling courses at Platinum), and the city leaderboard.
 void main() {
   LeaderboardEntry entry(int place, String id, String name, int points, {int level = 2}) =>
       LeaderboardEntry(place: place, personId: id, fullName: name, points: points, level: level);
@@ -47,12 +47,10 @@ void main() {
     expect(groups.roles['g1']?[FakeAuthService.userId], isNotNull);
   });
 
-  testWidgets('each stop on the road says what it gives: everything is open, selling courses waits for Gold', (tester) async {
+  testWidgets('each stop on the road says what it gives: everything is open, selling courses waits for Platinum', (tester) async {
     await openLevels(tester, FakeLevelsRepository());
     expect(find.text('Everything in ProCap is open'), findsOneWidget);
-    final list = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Your photo gets a Gold ring, and you can sell your own courses'), 200, scrollable: list);
-    await tester.scrollUntilVisible(find.text('Your photo gets a Platinum ring'), 200, scrollable: list);
+    expect(find.text('You can sell your own courses'), findsOneWidget);
   });
 
   testWidgets('the leaderboard puts the top three on a podium, stars Diamond players and finds you', (tester) async {

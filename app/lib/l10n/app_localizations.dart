@@ -3323,7 +3323,7 @@ abstract class AppLocalizations {
   /// No description provided for @levelUnlocks.
   ///
   /// In en, this message translates to:
-  /// **'{level, select, 1{Everything in ProCap is open} 2{Your photo gets a Bronze ring} 3{Your photo gets a Silver ring} 4{Your photo gets a Gold ring, and you can sell your own courses} 5{Your photo gets a Platinum ring} 6{A Diamond ring and a star on the city leaderboard} other{}}'**
+  /// **'{level, select, 1{Everything in ProCap is open} 2{Your photo gets a Bronze ring} 3{Your photo gets a Silver ring} 4{Your photo gets a Gold ring} 5{You can sell your own courses} 6{A Diamond ring and a star on the city leaderboard} other{}}'**
   String levelUnlocks(String level);
 
   /// No description provided for @earnByTeam.
@@ -4979,13 +4979,13 @@ abstract class AppLocalizations {
   /// No description provided for @coursesLockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reach Gold to unlock selling courses'**
+  /// **'Reach Platinum to unlock selling courses'**
   String get coursesLockedTitle;
 
   /// No description provided for @coursesLockedBody.
   ///
   /// In en, this message translates to:
-  /// **'Teach other associates what you know and earn from it. Selling courses opens at level 4, Gold.'**
+  /// **'Teach other associates what you know and earn from it. Selling courses opens at level 5, Platinum.'**
   String get coursesLockedBody;
 
   /// No description provided for @coursesPointsOf.
@@ -5021,7 +5021,7 @@ abstract class AppLocalizations {
   /// No description provided for @coursesStudioBody.
   ///
   /// In en, this message translates to:
-  /// **'You reached Gold. Make a course from what you know, set its price and see who learns from it.'**
+  /// **'You reached Platinum. Make a course from what you know, set its price and see who learns from it.'**
   String get coursesStudioBody;
 
   /// No description provided for @coursesCreate.
@@ -5048,11 +5048,11 @@ abstract class AppLocalizations {
   /// **'No courses yet. Your first course shows here.'**
   String get coursesNoneYet;
 
-  /// No description provided for @coursesWhatGoldUnlocks.
+  /// No description provided for @coursesWhatUnlocks.
   ///
   /// In en, this message translates to:
-  /// **'What Gold unlocks'**
-  String get coursesWhatGoldUnlocks;
+  /// **'What Platinum unlocks'**
+  String get coursesWhatUnlocks;
 
   /// No description provided for @coursesPerkCreate.
   ///
