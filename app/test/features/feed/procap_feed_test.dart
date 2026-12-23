@@ -264,6 +264,20 @@ void main() {
       expect(find.text('2 BHK for rent'), findsNothing);
       expect(find.text('Plot on Ajmer Road'), findsOneWidget);
     });
+
+    testWidgets('in Hindi the distance choices read in Hindi', (tester) async {
+      await pumpProCapApp(tester, savedSettings: const {'language': 'hi'}, deviceArea: FakeDeviceArea());
+
+      await tester.tap(find.byTooltip('खोजें'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('मैप'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('लोकेशन की अनुमति दें'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('3 किमी'), findsOneWidget);
+      expect(find.text('3 km'), findsNothing);
+    });
   });
 
   group('Q&A', () {

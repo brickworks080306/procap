@@ -3114,4 +3114,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get notifyCourseRejected =>
       'आपका कोर्स मंज़ूर नहीं हुआ। वजह देखने के लिए टैप करें।';
+
+  @override
+  String nearbyRadius(int km) {
+    return '$km किमी';
+  }
 }

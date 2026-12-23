@@ -3143,4 +3143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifyCourseRejected =>
       'Your course was not approved. Tap to see why.';
+
+  @override
+  String nearbyRadius(int km) {
+    return '$km km';
+  }
 }

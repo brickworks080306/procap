@@ -59,6 +59,9 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       verification_rejected: () => "Your RERA check was not approved. Tap to see why and send again",
       business_approved: () => "Your company is verified. Open the company dashboard to start",
       business_rejected: () => "Your business details were not approved. Tap to see why",
+      company_invite: (name) => `${name} invited you to work with their company. Tap to see it`,
+      course_approved: () => "Your course was approved. It is now live in Explore",
+      course_rejected: () => "Your course was not approved. Tap to see why",
     },
   },
   hi: {
@@ -86,6 +89,9 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       verification_rejected: () => "आपका RERA चेक मंज़ूर नहीं हुआ। वजह देखने और दोबारा भेजने के लिए टैप करें",
       business_approved: () => "आपकी कंपनी वेरिफ़ाइड है। शुरू करने के लिए कंपनी डैशबोर्ड खोलें",
       business_rejected: () => "आपकी बिज़नेस जानकारी मंज़ूर नहीं हुई। वजह देखने के लिए टैप करें",
+      company_invite: (name) => `${name} ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें`,
+      course_approved: () => "आपका कोर्स मंज़ूर हो गया। अब यह Explore में दिख रहा है",
+      course_rejected: () => "आपका कोर्स मंज़ूर नहीं हुआ। वजह देखने के लिए टैप करें",
     },
   },
 };
@@ -115,6 +121,11 @@ function notificationRoute(push: QueuedPush): string {
       return "/profile/business";
     case "contact_request":
       return "/chats/company-requests";
+    case "company_invite":
+      return push.subject_id ? `/home/companies/${push.subject_id}` : "/home/notifications";
+    case "course_approved":
+    case "course_rejected":
+      return "/profile/courses";
     default:
       return "/home/notifications";
   }

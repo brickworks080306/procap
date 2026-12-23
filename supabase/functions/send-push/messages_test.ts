@@ -63,3 +63,18 @@ Deno.test("a verified company is told so, and opens its business account", () =>
   const content = pushContent({ ...base, kind: "business_approved", actor_id: null, subject_id: "company-1" });
   assertEquals([content.body, content.route], ["Your company is verified. Open the company dashboard to start", "/profile/business"]);
 });
+
+Deno.test("a company invite names the company person and opens the company", () => {
+  const content = pushContent({ ...base, kind: "company_invite", subject_id: "company-1", language: "hi" });
+  assertEquals(
+    [content.body, content.route],
+    ["Ravi Sharma ने आपको अपनी कंपनी के साथ काम करने का न्योता दिया। देखने के लिए टैप करें", "/home/companies/company-1"],
+  );
+});
+
+Deno.test("a course decision says which way it went and opens the courses page", () => {
+  const approved = pushContent({ ...base, kind: "course_approved", actor_id: null, subject_id: "course-1" });
+  const rejected = pushContent({ ...base, kind: "course_rejected", actor_id: null, subject_id: "course-1", language: "hi" });
+  assertEquals([approved.body, approved.route], ["Your course was approved. It is now live in Explore", "/profile/courses"]);
+  assertEquals([rejected.body, rejected.route], ["आपका कोर्स मंज़ूर नहीं हुआ। वजह देखने के लिए टैप करें", "/profile/courses"]);
+});

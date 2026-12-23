@@ -144,7 +144,7 @@ class _NearbyViewState extends ConsumerState<NearbyView> {
               showSelectedIcon: false,
               segments: [
                 for (final km in const [1, 3, 5])
-                  ButtonSegment(value: km, label: Text('$km km')),
+                  ButtonSegment(value: km, label: Text(l10n.nearbyRadius(km))),
               ],
               selected: {_radiusKm},
               onSelectionChanged: (selection) =>

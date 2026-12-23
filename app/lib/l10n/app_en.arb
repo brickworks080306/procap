@@ -1267,5 +1267,7 @@
   "courseRejected": "Not approved: {reason}",
   "@courseRejected": {"placeholders": {"reason": {"type": "String"}}},
   "notifyCourseApproved": "Your course was approved. It is now live in Explore.",
-  "notifyCourseRejected": "Your course was not approved. Tap to see why."
+  "notifyCourseRejected": "Your course was not approved. Tap to see why.",
+  "nearbyRadius": "{km} km",
+  "@nearbyRadius": {"description": "A distance choice on Nearby, such as 3 km.", "placeholders": {"km": {"type": "int"}}}
 }
