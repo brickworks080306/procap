@@ -131,14 +131,17 @@ class _NearbyViewState extends ConsumerState<NearbyView> {
           Spacing.x4,
           0,
         ),
-        child: Row(
+        // Side by side where they fit; on a narrow phone (or in longer Hindi) the distance choices drop below.
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Spacing.x2,
+          runSpacing: Spacing.x2,
           children: [
-            Expanded(
-              child: Text(
-                l10n.nearbyCount(count, _radiusKm) +
-                    (nearby.value?.hasMore ?? false ? '+' : ''),
-                style: theme.textTheme.titleMedium,
-              ),
+            Text(
+              l10n.nearbyCount(count, _radiusKm) +
+                  (nearby.value?.hasMore ?? false ? '+' : ''),
+              style: theme.textTheme.titleMedium,
             ),
             SegmentedButton<int>(
               showSelectedIcon: false,

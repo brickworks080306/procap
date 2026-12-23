@@ -265,7 +265,10 @@ void main() {
       expect(find.text('Plot on Ajmer Road'), findsOneWidget);
     });
 
-    testWidgets('in Hindi the distance choices read in Hindi', (tester) async {
+    testWidgets('in Hindi on a small phone the distance choices read in Hindi and fit', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await pumpProCapApp(tester, savedSettings: const {'language': 'hi'}, deviceArea: FakeDeviceArea());
 
       await tester.tap(find.byTooltip('खोजें'));
@@ -277,6 +280,7 @@ void main() {
 
       expect(find.text('3 किमी'), findsOneWidget);
       expect(find.text('3 km'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 
