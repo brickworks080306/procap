@@ -119,7 +119,10 @@ class _LockedHero extends StatelessWidget {
               Expanded(
                 child: Text(l10n.coursesPointsOf(level.points, goal), style: text.bodySmall?.copyWith(color: procapCardHeadline)),
               ),
-              Text(l10n.coursesPointsLeft(left), style: text.labelLarge?.copyWith(color: procapAmber)),
+              // Wraps rather than pushing past the edge when the words run long (Hindi on a small phone).
+              Flexible(
+                child: Text(l10n.coursesPointsLeft(left), textAlign: TextAlign.end, style: text.labelLarge?.copyWith(color: procapAmber)),
+              ),
             ],
           ),
         ],
