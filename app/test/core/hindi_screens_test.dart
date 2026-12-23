@@ -118,6 +118,8 @@ void main() {
       'notifications',
       'groups',
       'groups/new',
+      'courses',
+      'courses/all',
     ])
       '/profile/$sub',
   ]) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'course_card.dart';
 
 /// A row of course ideas an associate could teach, each on a drawn cover in its own colour. They are suggestions,
 /// not courses anyone can buy: real courses come from the course engine.
@@ -64,21 +65,7 @@ class _IdeaCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            height: 110,
-            clipBehavior: Clip.hardEdge,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [procapNavy, Color.lerp(procapNavy, tint, 0.55)!],
-              ),
-            ),
-            child: CustomPaint(
-              painter: _Rings(tint),
-              child: Center(child: Icon(icon, size: 44, color: tint)),
-            ),
-          ),
+          DrawnCover(tint: tint, icon: icon, height: 110),
           Padding(
             padding: const EdgeInsets.all(Spacing.x3),
             child: Column(
@@ -100,25 +87,4 @@ class _IdeaCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Faint rings spreading from the cover's corner, in the card's colour.
-class _Rings extends CustomPainter {
-  const _Rings(this.tint);
-
-  final Color tint;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = tint.withValues(alpha: 0.28);
-    for (var radius = 24.0; radius < size.width * 1.2; radius += 22) {
-      canvas.drawCircle(Offset(size.width, 0), radius, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Rings oldDelegate) => oldDelegate.tint != tint;
 }

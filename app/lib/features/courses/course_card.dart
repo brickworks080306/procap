@@ -8,35 +8,83 @@ import 'courses_repository.dart';
 String coursePrice(AppLocalizations l10n, Course course) =>
     course.isFree ? l10n.courseFree : l10n.coursePrice(course.pricePaise ~/ 100);
 
-/// A course's cover photo, or a navy tile with a cap while it loads or when it cannot be shown.
-class CourseCover extends StatelessWidget {
-  const CourseCover({super.key, required this.url, this.height = 150});
+/// The colours a course without a cover photo is drawn in.
+const _coverTints = [procapViolet, procapMint, procapCoral, procapAmber];
 
-  final String? url;
+/// The same colour for a course every time, so it is recognisable from its cover.
+Color coverTint(String courseId) => _coverTints[courseId.codeUnits.fold(0, (sum, unit) => sum + unit) % _coverTints.length];
+
+/// A drawn cover: navy fading into [tint], faint rings from the corner and [icon] in the middle.
+class DrawnCover extends StatelessWidget {
+  const DrawnCover({super.key, required this.tint, required this.icon, required this.height, this.iconSize = 44});
+
+  final Color tint;
+  final IconData icon;
   final double height;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: height,
+        clipBehavior: Clip.hardEdge,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [procapNavy, Color.lerp(procapNavy, tint, 0.55)!],
+          ),
+        ),
+        child: CustomPaint(
+          painter: _Rings(tint),
+          child: Center(child: Icon(icon, size: iconSize, color: tint)),
+        ),
+      );
+}
+
+/// Faint rings spreading from the cover's corner, in the cover's colour.
+class _Rings extends CustomPainter {
+  const _Rings(this.tint);
+
+  final Color tint;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = tint.withValues(alpha: 0.28);
+    for (var radius = 24.0; radius < size.width * 1.2; radius += 22) {
+      canvas.drawCircle(Offset(size.width, 0), radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Rings oldDelegate) => oldDelegate.tint != tint;
+}
+
+/// A course's cover photo, or a drawn cover in the course's own colour while it loads or when there is none.
+class CourseCover extends StatelessWidget {
+  const CourseCover({super.key, required this.course, this.height = 150, this.iconSize = 44});
+
+  final Course course;
+  final double height;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Container(
-      height: height,
-      color: procapNavy,
-      alignment: Alignment.center,
-      child: const Icon(Icons.school_outlined, color: procapAmber, size: 40),
-    );
-    final link = url;
-    if (link == null) return fallback;
-    return Image.network(link, height: height, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback);
+    final drawn = DrawnCover(tint: coverTint(course.id), icon: Icons.school_outlined, height: height, iconSize: iconSize);
+    final link = course.coverUrl;
+    if (link == null) return drawn;
+    return Image.network(link, height: height, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, _, _) => drawn);
   }
 }
 
-/// One course in a list: its cover, name, who made it, how many lessons and the price. [footer] adds a line under it
-/// (the creator's own list shows the review there).
+/// One course in a list: its cover, name, who made it, how many lessons and the price.
 class CourseCard extends StatelessWidget {
-  const CourseCard({super.key, required this.course, this.onTap, this.footer});
+  const CourseCard({super.key, required this.course, this.onTap});
 
   final Course course;
   final VoidCallback? onTap;
-  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +105,7 @@ class CourseCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                CourseCover(url: course.coverUrl),
+                CourseCover(course: course),
                 Positioned(
                   right: Spacing.x3,
                   top: Spacing.x3,
@@ -80,7 +128,6 @@ class CourseCard extends StatelessWidget {
                     [if (course.creatorName.isNotEmpty) course.creatorName, l10n.coursesLessons(course.lessonCount)].join(' · '),
                     style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
-                  ?footer,
                 ],
               ),
             ),
