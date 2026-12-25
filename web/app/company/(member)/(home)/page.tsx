@@ -21,7 +21,12 @@ export default async function CompanyHome() {
     .limit(50)
     .overrideTypes<Membership[], { merge: false }>();
   if (error) throw error;
-  if (data.length === 0) return <Text>{m.notMember}</Text>;
+  if (data.length === 0) {
+    // ProCap admins run no company themselves; they manage every company from the admin panel.
+    const { data: staffRole } = await supabase.rpc("my_staff_role");
+    if (staffRole === "admin") redirect("/admin/companies");
+    return <Text>{m.notMember}</Text>;
+  }
   if (data.length === 1) redirect(`/company/${data[0].company.id}`);
   return (
     <VStack gap={4}>

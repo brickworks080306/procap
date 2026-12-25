@@ -16,7 +16,7 @@ export const messages = {
   admin: {
     title: "ProCap staff",
     signInTitle: "Staff sign in",
-    signInHint: "Use your ProCap username and password.",
+    signInHint: "Use your ProCap account.",
     identifierLabel: "Username, phone or email",
     passwordLabel: "Password",
     wrongLogin: "Wrong username or password. Check them and try again.",
@@ -343,6 +343,7 @@ export const messages = {
     signInTitle: "Company sign in",
     notMember:
       "This account does not run a company on ProCap. Ask the ProCap team to add you.",
+    notThisCompany: "This account cannot open this company. Ask its owner to add you, or sign in with the right account.",
     chooseCompany: "Your companies",
     pageSection: "Company page",
     aboutLabel: "About the company",

@@ -50,7 +50,7 @@ class NewBusinessApplication {
 
 final businessRepositoryProvider = Provider<BusinessRepository>((ref) => BusinessRepository(Supabase.instance.client));
 
-/// The signed-in person's latest business application, or null if they never sent one.
+/// Where the signed-in person's business account stands: the company they own, else their latest application, or null.
 final latestBusinessApplicationProvider = FutureProvider<BusinessApplication?>((ref) {
   ref.watch(authChangesProvider);
   return ref.watch(businessRepositoryProvider).latest();
@@ -62,14 +62,11 @@ class BusinessRepository {
 
   final SupabaseClient _client;
 
+  /// The company the person owns (shown as approved, even when the ProCap team added it without an application), or
+  /// else their latest application (my_business_account in the database).
   Future<BusinessApplication?> latest() async {
-    final row = await _client
-        .from('business_applications')
-        .select('status, legal_name, rejection_reason')
-        .order('created_at', ascending: false)
-        .limit(1)
-        .maybeSingle();
-    return row == null ? null : BusinessApplication.fromRow(row);
+    final rows = await _client.rpc<List<dynamic>>('my_business_account');
+    return rows.isEmpty ? null : BusinessApplication.fromRow(rows.first as Map<String, dynamic>);
   }
 
   /// Uploads the RERA registration photo into the person's own folder, then sends the application.

@@ -27,7 +27,8 @@ export async function GET(request: NextRequest) {
   if (await hasProfile(data.user.id))
     return NextResponse.redirect(new URL(destination, request.url));
 
-  await supabase.auth.signOut();
+  // This browser only: Supabase's default would also sign the person out of the app on their phone.
+  await supabase.auth.signOut({ scope: "local" });
   return signInPage("google-no-account");
 }
 

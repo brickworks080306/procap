@@ -25,7 +25,8 @@ function failure(error: PostgrestError): StaffActionState {
 
 export async function signOut() {
   const supabase = await createStaffClient("admin");
-  await supabase.auth.signOut();
+  // This browser only: Supabase's default would also sign the person out of the app on their phone.
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/admin/login");
 }
 

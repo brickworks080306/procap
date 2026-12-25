@@ -8,6 +8,10 @@ const notStaffPhone = "919999900002";
 // Has no account until the last test: the earlier tests use it as a number nobody signed up with.
 const companyOwnerPhone = "919999900003";
 
+/** One value from the local database, as text. */
+const psql = (sql: string) =>
+  execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:57322/postgres", "-qtAc", sql]).toString().trim();
+
 // The tests sign in with the same test numbers, so they run one after the other.
 test.describe.configure({ mode: "serial" });
 
@@ -225,9 +229,6 @@ test("staff raise two people's visibility, undo it, save again, read the history
 });
 
 test("an admin starts an export, contacts need a reason, and a finished export downloads", async ({ page }) => {
-  const psql = (sql: string) =>
-    execFileSync("psql", ["postgresql://postgres:postgres@127.0.0.1:57322/postgres", "-qtAc", sql]).toString().trim();
-
   // Admin Asha from the first test.
   const problems = await signIn(page, staffPhone);
   await menuLink(page, "Export data").click();
@@ -264,6 +265,15 @@ test("a signed-in person who is not staff sees nothing from the queues", async (
   await expect(page.getByRole("link", { name: "Reports" })).toHaveCount(0);
 });
 
+test("an admin who opens the company area is sent to Admin → Companies", async ({ page }) => {
+  // Admin Asha from the first test, who runs no company herself.
+  await signIn(page, staffPhone);
+  await expect(page).toHaveURL(/\/admin$/);
+
+  await page.goto("/company");
+  await expect(page).toHaveURL(/\/admin\/companies$/);
+});
+
 test("a stranger is sent to sign in, and a number with no account looks like any other", async ({ page }) => {
   await openPage(page, "/admin/staff");
   await expect(page).toHaveURL(/\/admin\/login$/);
@@ -288,6 +298,30 @@ test("staff sign in with a username and password; a wrong password says so", asy
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByText("Hello", { exact: false }).first()).toBeVisible();
+});
+
+test("signing out of the admin panel signs out this browser only, not the person's other devices", async ({ browser }) => {
+  const staff = await makePerson("Two Devices Tara");
+  await insertRows("staff_members", { user_id: staff.id, role: "admin" });
+  await insertRows("usernames", { user_id: staff.id, username: "tara.staff" });
+  const signInWithPassword = async () => {
+    const page = await (await browser.newContext()).newPage();
+    await openPage(page, "/admin");
+    await page.getByLabel("Username, phone or email").fill("tara.staff");
+    await page.getByLabel("Password").fill("web-test-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    return page;
+  };
+  const laptop = await signInWithPassword();
+  await signInWithPassword();
+  expect(psql(`select count(*) from auth.sessions where user_id = '${staff.id}'`)).toBe("2");
+
+  await laptop.getByRole("button", { name: "Sign out" }).click();
+  await expect(laptop).toHaveURL(/\/admin\/login$/);
+
+  // The other browser (standing in for the person's phone) keeps its session.
+  expect(psql(`select count(*) from auth.sessions where user_id = '${staff.id}'`)).toBe("1");
 });
 
 test("Google sign-in is offered, and an account Google does not know is told how to connect it", async ({ page }) => {

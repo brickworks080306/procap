@@ -27,7 +27,7 @@ async function CompanyArea({ children, params }: { children: React.ReactNode; pa
   if (!access) {
     return (
       <CompanyShell>
-        <Text>{messages.company.notMember}</Text>
+        <Text>{messages.company.notThisCompany}</Text>
       </CompanyShell>
     );
   }
