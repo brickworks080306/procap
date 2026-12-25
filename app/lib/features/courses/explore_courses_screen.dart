@@ -9,6 +9,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'course_card.dart';
 import 'courses_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Explore > Courses: every approved course, newest approval first, loading more as it scrolls. Courses waiting for
 /// review or turned down never show here.
@@ -24,12 +25,7 @@ class ExploreCoursesScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(approvedCoursesProvider.future).then((_) {}, onError: (_) {}),
         child: switch (ref.watch(approvedCoursesProvider)) {
           AsyncValue(:final value?) when value.items.isEmpty => ListView(
-              padding: const EdgeInsets.all(Spacing.x6),
-              children: [
-                const Icon(Icons.school_outlined, size: 48),
-                const SizedBox(height: Spacing.x3),
-                Text(l10n.coursesNoneApproved, textAlign: TextAlign.center),
-              ],
+              children: [EmptyState(icon: Icons.school_outlined, text: l10n.coursesNoneApproved)],
             ),
           AsyncValue(:final value?) => ListView.builder(
               padding: const EdgeInsets.all(Spacing.x4),

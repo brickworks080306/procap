@@ -11,6 +11,7 @@ import '../profile/profile_photo.dart';
 import 'level_path.dart';
 import 'level_strip.dart';
 import 'levels_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Your city's top 50 by points, this week or of all time: the first three on a podium, the rest in a list, you
 /// highlighted. Diamond players wear a star, the Diamond unlock. Worked out every hour on the server.
@@ -46,7 +47,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             ),
             const SizedBox(height: Spacing.x4),
             ...switch (ref.watch(provider)) {
-              AsyncValue(:final value?) when value.isEmpty => [_Note(l10n.cityLeaderboardEmpty)],
+              AsyncValue(:final value?) when value.isEmpty => [EmptyState(icon: Icons.leaderboard_outlined, text: l10n.cityLeaderboardEmpty)],
               AsyncValue(:final value?) => [
                   _Podium(top: value.take(3).toList(), me: me),
                   const SizedBox(height: Spacing.x4),

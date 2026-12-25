@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.text('Any site visits this Sunday?'));
     await tester.pumpAndSettle();
     expect(find.byType(ThreadScreen), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Write a reply'), 'Yes, Ajmer Road at 11');
+    await tester.enterText(find.widgetWithText(TextField, 'Reply'), 'Yes, Ajmer Road at 11');
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.text('Best area for plots?'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextField, 'Write a reply'), 'Vaishali Nagar');
+    await tester.enterText(find.widgetWithText(TextField, 'Reply'), 'Vaishali Nagar');
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pump();

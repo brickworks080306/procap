@@ -108,7 +108,7 @@ class _ThoughtDeckState extends State<ThoughtDeck> {
                 foregroundColor: colors.onTile,
                 side: BorderSide(color: colors.onTileMuted.withValues(alpha: 0.5), width: 3),
                 shape: const StadiumBorder(),
-                textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               onPressed: () => context.push('/profile/new-post'),
               icon: const Icon(Icons.add),

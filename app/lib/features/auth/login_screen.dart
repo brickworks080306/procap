@@ -10,6 +10,7 @@ import 'auth_service.dart';
 import 'google_button.dart';
 import 'login_repository.dart';
 import 'password_field.dart';
+import '../../core/widgets/procap_wordmark.dart';
 
 /// Logging in, like Instagram: username, phone number or email, and the password. A code by SMS and Google are the
 /// other ways in; new people tap Create new account.
@@ -65,6 +66,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.all(Spacing.x6),
             children: [
+              const SizedBox(height: Spacing.x4),
+              const ProcapWordmark(),
               const SizedBox(height: Spacing.x8),
               Text(l10n.loginWithPasswordTitle, style: textTheme.headlineSmall),
               const SizedBox(height: Spacing.x6),

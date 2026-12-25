@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Jaipur').last);
     await tester.pumpAndSettle();
-    if (company.isNotEmpty) await tester.enterText(find.widgetWithText(TextField, 'Company you work with (optional)'), company);
+    if (company.isNotEmpty) await tester.enterText(find.widgetWithText(TextField, 'Company (optional)'), company);
     if (adult) await tester.tap(find.text('I am 18 years or older'));
     await tester.pumpAndSettle();
   }

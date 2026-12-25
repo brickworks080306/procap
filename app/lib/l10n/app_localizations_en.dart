@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cityLabel => 'Your city';
 
   @override
-  String get companyLabel => 'Company you work with (optional)';
+  String get companyLabel => 'Company (optional)';
 
   @override
   String get confirmAdult => 'I am 18 years or older';
@@ -407,7 +407,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentsEmpty => 'No comments yet. Be the first to comment!';
 
   @override
-  String get writeComment => 'Write a comment';
+  String get writeComment => 'Comment';
 
   @override
   String get sendButton => 'Send';
@@ -736,7 +736,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageButton => 'Message';
 
   @override
-  String get chatHint => 'Type a message';
+  String get chatHint => 'Message';
 
   @override
   String get chatEmpty => 'No messages yet. Say hello!';
@@ -1156,7 +1156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replyPostedBelow => 'Reply posted. Scroll down to see it.';
 
   @override
-  String get writeReply => 'Write a reply';
+  String get writeReply => 'Reply';
 
   @override
   String get groupDescription => 'About the group (optional)';
@@ -1401,7 +1401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyNeedsLocation => 'Allow location to see postings near you.';
 
   @override
-  String get askQuestion => 'Ask the community a question';
+  String get askQuestion => 'Ask a question';
 
   @override
   String get ask => 'Ask';
@@ -1458,7 +1458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get question => 'Question';
 
   @override
-  String get writeAnswer => 'Write an answer';
+  String get writeAnswer => 'Answer';
 
   @override
   String get postAnswer => 'Answer';
@@ -2231,7 +2231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myBoostsEmpty =>
-      'No boosts yet. Tap ⋯ on your post, then Boost post.';
+      'No boosts yet. Tap ••• on your post, then Boost post.';
 
   @override
   String get boostStatusPending => 'Waiting for review';
@@ -2684,7 +2684,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorGoogleTaken =>
-      'This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.';
+      'This Google account is already used by another ProCap account. Add it in Settings, then Email, with a code instead.';
 
   @override
   String get connectGoogle => 'Connect Google';

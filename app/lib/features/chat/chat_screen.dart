@@ -18,6 +18,7 @@ import 'chat_message.dart';
 import 'chat_repository.dart';
 import 'group_avatar.dart';
 import 'message_bubble.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// One chat, like WhatsApp: the other person on top, messages with the newest at the bottom, a box to type in.
 class ChatScreen extends ConsumerStatefulWidget {
@@ -41,10 +42,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       bottomNavigationBar: ChatComposer(conversationId: widget.conversationId),
       body: switch (chat) {
         AsyncValue(:final value?) when value.messages.isEmpty => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.x6),
-              child: Text(l10n.chatEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-            ),
+            child: EmptyState(icon: Icons.waving_hand_outlined, text: l10n.chatEmpty),
           ),
         AsyncValue(:final value?) => _messages(value, l10n),
         AsyncValue(:final error?) => ListView(

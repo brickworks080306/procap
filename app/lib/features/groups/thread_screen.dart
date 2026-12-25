@@ -92,6 +92,7 @@ class _ThreadScreenState extends ConsumerState<ThreadScreen> {
                       inputFormatters: const [CodePointLimitFormatter(2000)],
                       decoration: InputDecoration(
                         hintText: l10n.writeReply,
+                        hintMaxLines: 1,
                         suffixIcon: EmojiButton(controller: _replyController, maxLength: 2000, onChanged: (_) => setState(() {})),
                       ),
                       onChanged: (_) => setState(() {}),

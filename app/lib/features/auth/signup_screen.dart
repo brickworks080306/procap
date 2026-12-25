@@ -10,6 +10,7 @@ import 'auth_service.dart';
 import 'google_button.dart';
 import 'login_repository.dart';
 import 'phone_number.dart';
+import '../../core/widgets/procap_wordmark.dart';
 
 /// Signing up: a phone number or an email gets a 6-digit code that proves it is the person's, or Google does it.
 /// Then they pick a username and password.
@@ -68,6 +69,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         child: ListView(
           padding: const EdgeInsets.all(Spacing.x6),
           children: [
+            const SizedBox(height: Spacing.x4),
+            const ProcapWordmark(),
             const SizedBox(height: Spacing.x8),
             Text(l10n.signupTitle, style: textTheme.headlineSmall),
             const SizedBox(height: Spacing.x2),

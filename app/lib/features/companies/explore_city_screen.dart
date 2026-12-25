@@ -12,6 +12,7 @@ import '../profile/profile_providers.dart';
 import 'companies_providers.dart';
 import 'company_screen.dart';
 import '../../core/widgets/load_more_footer.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Explore a city: its companies and their projects, 20 at a time. Opens on the reader's own city.
 class ExploreCityScreen extends ConsumerStatefulWidget {
@@ -116,7 +117,7 @@ class _PagedList<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return switch (list) {
-      AsyncValue(:final value?) when value.items.isEmpty => Center(child: Text(empty)),
+      AsyncValue(:final value?) when value.items.isEmpty => Center(child: EmptyState(icon: Icons.location_city_outlined, text: empty)),
       AsyncValue(:final value?) => ListView.builder(
           itemCount: value.items.length + 1,
           itemBuilder: (context, index) {

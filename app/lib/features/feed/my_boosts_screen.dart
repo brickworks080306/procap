@@ -10,6 +10,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/undo_snack_bar.dart';
 import '../../l10n/app_localizations.dart';
 import 'boosts_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 final myBoostsProvider = AsyncNotifierProvider.autoDispose<MyBoostsController, PagedList<MyBoost>>(MyBoostsController.new);
 
@@ -38,7 +39,9 @@ class MyBoostsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(myBoostsProvider.future).then((_) {}, onError: (_) {}),
         child: switch (ref.watch(myBoostsProvider)) {
-          AsyncValue(:final value?) when value.items.isEmpty => message(l10n.myBoostsEmpty),
+          AsyncValue(:final value?) when value.items.isEmpty => ListView(
+              children: [EmptyState(icon: Icons.campaign_outlined, text: l10n.myBoostsEmpty)],
+            ),
           AsyncValue(:final value?) => ListView.builder(
               padding: const EdgeInsets.all(Spacing.x4),
               itemCount: value.items.length + 1,

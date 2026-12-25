@@ -14,6 +14,7 @@ import '../profile/profile_providers.dart';
 import 'app_notification.dart';
 import 'notifications_providers.dart';
 import 'notifications_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// The bell on Home: opens the notifications, with a count of unread ones, like Facebook's.
 class NotificationsBell extends ConsumerWidget {
@@ -29,7 +30,7 @@ class NotificationsBell extends ConsumerWidget {
         isLabelVisible: unread > 0,
         backgroundColor: procapIce,
         textColor: procapNavy,
-        textStyle: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 10.5, fontWeight: FontWeight.w700),
         label: Text(unread >= maxUnreadCounted ? '99+' : '$unread'),
         child: const LineIcon(LineIcons.bell),
       ),
@@ -53,10 +54,7 @@ class NotificationsScreen extends ConsumerWidget {
           AsyncValue(:final value?) when value.items.isEmpty => ListView(
               children: [
                 const _FollowRequestsRow(),
-                Padding(
-                  padding: const EdgeInsets.all(Spacing.x6),
-                  child: Text(l10n.notificationsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-                ),
+                EmptyState(icon: Icons.notifications_none_rounded, text: l10n.notificationsEmpty),
               ],
             ),
           AsyncValue(:final value?) => ListView.builder(

@@ -10,6 +10,7 @@ import '../chat/chats_controller.dart';
 import 'companies_providers.dart';
 import 'companies_repository.dart';
 import '../../core/widgets/undo_snack_bar.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// The row at the top of the Chat tab while companies are waiting for an answer, like WhatsApp's message requests.
 class ContactRequestsRow extends ConsumerWidget {
@@ -95,7 +96,7 @@ class _ContactRequestsScreenState extends ConsumerState<ContactRequestsScreen> {
       body: switch (requests) {
         AsyncValue(:final value?) => switch (value.where((request) => !_deleting.contains(request.id)).toList()) {
           final shown when shown.isEmpty => Center(
-            child: Text(l10n.companyRequestsEmpty, style: theme.textTheme.bodyLarge),
+            child: EmptyState(icon: Icons.business_outlined, text: l10n.companyRequestsEmpty),
           ),
           final shown => ListView(
             padding: const EdgeInsets.all(Spacing.x4),

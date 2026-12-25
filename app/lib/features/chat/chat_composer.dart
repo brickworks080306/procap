@@ -165,6 +165,7 @@ class _ChatComposerState extends ConsumerState<ChatComposer> {
                       // A rounded pill, like WhatsApp's message box.
                       decoration: InputDecoration(
                         hintText: l10n.chatHint,
+                        hintMaxLines: 1,
                         suffixIcon: ready
                             ? EmojiButton(controller: _bodyController, maxLength: _maxMessageLength, onChanged: (_) => setState(() {}))
                             : null,

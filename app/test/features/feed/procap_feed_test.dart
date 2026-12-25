@@ -317,7 +317,7 @@ void main() {
       await tapPill(tester, 'Q&A');
       expect(find.text('No questions yet. Ask the first one!'), findsOneWidget);
 
-      await tester.tap(find.text('Ask the community a question'));
+      await tester.tap(find.text('Ask a question'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Home loans'));
       await tester.enterText(find.widgetWithText(TextFormField, 'Your question'), 'Loan?');

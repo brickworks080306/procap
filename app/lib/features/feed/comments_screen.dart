@@ -12,6 +12,7 @@ import 'comment.dart';
 import 'comment_tile.dart';
 import 'comments_controller.dart';
 import 'feed_controller.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Same limit as the database.
 const _maxCommentLength = 1000;
@@ -105,12 +106,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
   Widget _commentList(CommentsState state, AppLocalizations l10n, ThemeData theme) {
     final comments = state.comments;
     if (comments.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.x6),
-          child: Text(l10n.commentsEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-        ),
-      );
+      return Center(child: EmptyState(icon: Icons.chat_bubble_outline_rounded, text: l10n.commentsEmpty));
     }
     return ListView.builder(
       padding: const EdgeInsets.all(Spacing.x4),
@@ -189,6 +185,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                     inputFormatters: [CodePointLimitFormatter(_maxCommentLength)],
                     decoration: InputDecoration(
                       hintText: l10n.writeComment,
+                      hintMaxLines: 1,
                       suffixIcon: EmojiButton(
                         controller: _bodyController,
                         maxLength: _maxCommentLength,

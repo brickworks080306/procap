@@ -36,7 +36,7 @@ void main() {
   }
 
   Future<void> sendMessage(WidgetTester tester, String text) async {
-    await tester.enterText(find.widgetWithText(TextField, 'Type a message'), text);
+    await tester.enterText(find.widgetWithText(TextField, 'Message'), text);
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();
@@ -339,7 +339,7 @@ void main() {
       await tester.tap(find.text('Ravi Meena'));
       await tester.pumpAndSettle();
       await sendMessage(tester, 'Hello');
-      await tester.enterText(find.widgetWithText(TextField, 'Type a message'), 'Typing');
+      await tester.enterText(find.widgetWithText(TextField, 'Message'), 'Typing');
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

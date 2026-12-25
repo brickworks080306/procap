@@ -18,6 +18,8 @@ class CityField extends StatelessWidget {
       // Fills the field and shortens a long city name, instead of growing past a narrow phone's edge.
       isExpanded: true,
       decoration: InputDecoration(labelText: l10n.cityLabel),
+      // The same text size as the text boxes around it; a dropdown is larger by default.
+      style: Theme.of(context).textTheme.bodyLarge,
       items: [for (final option in City.values) DropdownMenuItem(value: option, child: Text(option.label(l10n), overflow: TextOverflow.ellipsis))],
       onChanged: onChanged,
     );

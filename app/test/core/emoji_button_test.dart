@@ -19,7 +19,7 @@ void main() {
     await tester.tap(find.text('Ravi Meena'));
     await tester.pumpAndSettle();
 
-    final box = find.widgetWithText(TextField, 'Type a message');
+    final box = find.widgetWithText(TextField, 'Message');
     await tester.enterText(box, 'Nice plot');
     final field = tester.widget<TextField>(box);
     field.controller!.selection = const TextSelection.collapsed(offset: 4); // after "Nice"

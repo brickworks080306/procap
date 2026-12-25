@@ -332,7 +332,7 @@ abstract class AppLocalizations {
   /// No description provided for @companyLabel.
   ///
   /// In en, this message translates to:
-  /// **'Company you work with (optional)'**
+  /// **'Company (optional)'**
   String get companyLabel;
 
   /// No description provided for @confirmAdult.
@@ -782,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @writeComment.
   ///
   /// In en, this message translates to:
-  /// **'Write a comment'**
+  /// **'Comment'**
   String get writeComment;
 
   /// No description provided for @sendButton.
@@ -1316,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHint.
   ///
   /// In en, this message translates to:
-  /// **'Type a message'**
+  /// **'Message'**
   String get chatHint;
 
   /// No description provided for @chatEmpty.
@@ -2030,7 +2030,7 @@ abstract class AppLocalizations {
   /// No description provided for @writeReply.
   ///
   /// In en, this message translates to:
-  /// **'Write a reply'**
+  /// **'Reply'**
   String get writeReply;
 
   /// No description provided for @groupDescription.
@@ -2450,7 +2450,7 @@ abstract class AppLocalizations {
   /// No description provided for @askQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Ask the community a question'**
+  /// **'Ask a question'**
   String get askQuestion;
 
   /// No description provided for @ask.
@@ -2564,7 +2564,7 @@ abstract class AppLocalizations {
   /// No description provided for @writeAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Write an answer'**
+  /// **'Answer'**
   String get writeAnswer;
 
   /// No description provided for @postAnswer.
@@ -3716,7 +3716,7 @@ abstract class AppLocalizations {
   /// No description provided for @myBoostsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No boosts yet. Tap ⋯ on your post, then Boost post.'**
+  /// **'No boosts yet. Tap ••• on your post, then Boost post.'**
   String get myBoostsEmpty;
 
   /// No description provided for @boostStatusPending.
@@ -4496,7 +4496,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorGoogleTaken.
   ///
   /// In en, this message translates to:
-  /// **'This Google account is already used by another ProCap account. Add it in Settings → Email with a code instead.'**
+  /// **'This Google account is already used by another ProCap account. Add it in Settings, then Email, with a code instead.'**
   String get errorGoogleTaken;
 
   /// No description provided for @connectGoogle.

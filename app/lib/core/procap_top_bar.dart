@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode.dart';
 import 'widgets/line_icon.dart';
+import 'widgets/procap_wordmark.dart';
 
 /// The bar on top of every tab: the PROCAP wordmark, then day/night, search (exploring your city), messages,
 /// notifications and your photo (which opens your profile).
@@ -33,14 +34,7 @@ class ProcapTopBar extends ConsumerWidget implements PreferredSizeWidget {
       titleSpacing: Spacing.x6 - 2,
       // Shrinks rather than clips on a small phone, where the wordmark and five icons share the bar.
       title: ExcludeSemantics(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            l10n.appName.toUpperCase(),
-            style: TextStyle(fontFamily: 'Audiowide', fontSize: 28, letterSpacing: 0.9, color: theme.colorScheme.onSurface),
-          ),
-        ),
+        child: const ProcapWordmark(),
       ),
       actions: [
         IconButton(
@@ -59,7 +53,7 @@ class ProcapTopBar extends ConsumerWidget implements PreferredSizeWidget {
             isLabelVisible: unreadChats > 0,
             backgroundColor: procapIce,
             textColor: procapNavy,
-            textStyle: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700),
+            textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 10.5, fontWeight: FontWeight.w700),
             label: Text(unreadChats >= 99 ? '99+' : '$unreadChats'),
             child: const Icon(Icons.send_outlined),
           ),

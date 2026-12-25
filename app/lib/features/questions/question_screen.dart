@@ -306,6 +306,7 @@ class _AnswerBoxState extends ConsumerState<_AnswerBox> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   hintText: l10n.writeAnswer,
+                  hintMaxLines: 1,
                   counterText: '',
                   suffixIcon: EmojiButton(controller: _controller, maxLength: 2000),
                 ),

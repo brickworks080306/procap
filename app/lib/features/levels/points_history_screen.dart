@@ -9,6 +9,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import 'level_strip.dart';
 import 'levels_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Every point you earned, newest first, a page at a time; opened from See all on Levels.
 class PointsHistoryScreen extends ConsumerWidget {
@@ -17,7 +18,6 @@ class PointsHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.pointsHistory)),
       body: RefreshIndicator(
@@ -32,8 +32,7 @@ class PointsHistoryScreen extends ConsumerWidget {
                   : PointsHistoryRow(event: value.items[index]),
             ),
           AsyncValue(hasValue: true) => ListView(
-              padding: const EdgeInsets.all(Spacing.x6),
-              children: [Text(l10n.noPointsYet, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge)],
+              children: [EmptyState(icon: Icons.stars_outlined, text: l10n.noPointsYet)],
             ),
           AsyncValue(:final error?) => ListView(
               padding: const EdgeInsets.all(Spacing.x6),

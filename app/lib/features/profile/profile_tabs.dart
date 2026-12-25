@@ -145,7 +145,9 @@ class _FolderTabs extends StatelessWidget {
       spacing: Spacing.x1,
       children: [
         for (var index = 0; index < labels.length; index++)
+          // Longer names get wider tabs, so "Achievements" fits beside "Team" instead of being cut short.
           Expanded(
+            flex: labels[index].characters.length + 4,
             child: Semantics(
               selected: index == selected,
               button: true,
@@ -164,13 +166,16 @@ class _FolderTabs extends StatelessWidget {
                       constraints: const BoxConstraints(minHeight: 48),
                       alignment: Alignment.center,
                       padding: const EdgeInsets.symmetric(horizontal: Spacing.x1),
-                      child: Text(
-                        labels[index],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: index == selected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
+                      // Shrinks a long name a little to fit, rather than cutting it off.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          labels[index],
+                          maxLines: 1,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: index == selected ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),

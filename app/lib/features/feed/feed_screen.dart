@@ -10,6 +10,7 @@ import 'feed_controller.dart';
 import 'feed_repository.dart';
 import 'for_you_view.dart';
 import 'post_card.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// The Feed tab: the top bar, then For you (the Stories row and everyone's posts). Map, Communities and Q&A are on
 /// Explore.
@@ -103,13 +104,9 @@ class FeedList extends ConsumerWidget {
           );
         }
         if (posts.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(Spacing.x6),
-            child: Text(
-              tag == null ? l10n.feedEmpty : l10n.tagEmpty,
-              style: theme.textTheme.bodyLarge,
-              textAlign: TextAlign.center,
-            ),
+          return EmptyState(
+            icon: tag == null ? Icons.dynamic_feed_outlined : Icons.tag_rounded,
+            text: tag == null ? l10n.feedEmpty : l10n.tagEmpty,
           );
         }
         final loadMoreError = state.loadMoreError;

@@ -135,7 +135,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cityLabel => 'आपका शहर';
 
   @override
-  String get companyLabel => 'आप किस कंपनी के साथ काम करते हैं (ज़रूरी नहीं)';
+  String get companyLabel => 'कंपनी (ज़रूरी नहीं)';
 
   @override
   String get confirmAdult => 'मेरी उम्र 18 साल या उससे ज़्यादा है';
@@ -406,7 +406,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get commentsEmpty => 'अभी कोई कमेंट नहीं है। सबसे पहले आप कमेंट करें!';
 
   @override
-  String get writeComment => 'कमेंट लिखें';
+  String get writeComment => 'कमेंट';
 
   @override
   String get sendButton => 'भेजें';
@@ -733,7 +733,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get messageButton => 'मैसेज';
 
   @override
-  String get chatHint => 'मैसेज लिखें';
+  String get chatHint => 'मैसेज';
 
   @override
   String get chatEmpty => 'अभी कोई मैसेज नहीं है। नमस्ते बोलिए!';
@@ -1399,7 +1399,7 @@ class AppLocalizationsHi extends AppLocalizations {
       'पास की पोस्टिंग देखने के लिए लोकेशन की अनुमति दें।';
 
   @override
-  String get askQuestion => 'कम्युनिटी से सवाल पूछें';
+  String get askQuestion => 'सवाल पूछें';
 
   @override
   String get ask => 'पूछें';
@@ -2203,7 +2203,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get myBoostsEmpty =>
-      'अभी कोई बूस्ट नहीं। अपनी पोस्ट पर ⋯ दबाएँ, फिर पोस्ट बूस्ट करें।';
+      'अभी कोई बूस्ट नहीं। अपनी पोस्ट पर ••• दबाएँ, फिर पोस्ट बूस्ट करें।';
 
   @override
   String get boostStatusPending => 'जाँच बाकी';
@@ -2656,7 +2656,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorGoogleTaken =>
-      'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है। इसे सेटिंग्स → ईमेल में कोड से जोड़ें।';
+      'यह Google अकाउंट किसी दूसरे ProCap अकाउंट से जुड़ा है। इसे सेटिंग्स, फिर ईमेल में कोड से जोड़ें।';
 
   @override
   String get connectGoogle => 'Google जोड़ें';

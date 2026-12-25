@@ -43,7 +43,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('कमेंट').first);
     await tester.pumpAndSettle();
-    expect(find.text('कमेंट लिखें'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'कमेंट'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
@@ -67,7 +67,7 @@ void main() {
 
     await tester.tap(find.text('Ravi Meena'));
     await tester.pumpAndSettle();
-    expect(find.text('मैसेज लिखें'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'मैसेज'), findsOneWidget);
     expect(find.text('आवाज़'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

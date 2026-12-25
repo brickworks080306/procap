@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/language.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/procap_wordmark.dart';
 
 /// The very first screen: the person picks Hindi or English. Each option is written in its own language,
 /// and the heading appears in both, because the app does not yet know which one the person reads.
@@ -21,6 +22,8 @@ class LanguageScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(Spacing.x6),
           children: [
+            const SizedBox(height: Spacing.x4),
+            const ProcapWordmark(),
             const SizedBox(height: Spacing.x8),
             Text(_headingHindi, style: textTheme.headlineSmall),
             Text(_headingEnglish, style: textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),

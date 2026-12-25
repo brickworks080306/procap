@@ -29,7 +29,7 @@ class UpvoteButton extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: Spacing.x3),
           shape: StadiumBorder(side: BorderSide(color: theme.colorScheme.outlineVariant)),
           backgroundColor: thread.upvotedByMe ? theme.colorScheme.primaryContainer : null,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         onPressed: () => ref.read(groupThreadsProvider(thread.groupId).notifier).toggleUpvote(thread).catchError((Object error) {
           if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));

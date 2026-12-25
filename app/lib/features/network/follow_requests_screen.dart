@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import 'connections_repository.dart';
 import 'network_providers.dart';
 import 'network_screen.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// People asking to follow my private account, like Instagram's Follow requests: Accept or Delete on each row.
 class FollowRequestsScreen extends ConsumerStatefulWidget {
@@ -84,8 +85,7 @@ class _FollowRequestsScreenState extends ConsumerState<FollowRequestsScreen> {
             ),
           // A ListView still, so pull to refresh works on the empty and error notes too.
           AsyncValue(hasValue: true) => ListView(
-              padding: const EdgeInsets.all(Spacing.x6),
-              children: [Text(l10n.followRequestsEmpty, style: note, textAlign: TextAlign.center)],
+              children: [EmptyState(icon: Icons.person_add_alt_1_outlined, text: l10n.followRequestsEmpty)],
             ),
           AsyncValue(:final error?) => ListView(
               padding: const EdgeInsets.all(Spacing.x6),

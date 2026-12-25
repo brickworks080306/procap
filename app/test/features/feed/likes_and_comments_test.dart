@@ -23,7 +23,7 @@ void main() {
   }
 
   Future<void> sendComment(WidgetTester tester, String text) async {
-    await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), text);
+    await tester.enterText(find.widgetWithText(TextField, 'Comment'), text);
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();

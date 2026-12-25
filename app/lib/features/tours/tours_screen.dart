@@ -15,6 +15,7 @@ import '../profile/profile_photo.dart';
 import 'add_tour_screen.dart';
 import 'tour_video.dart';
 import 'tours_repository.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// The Tours tab: property videos, one per screen, swiped up for the next, like Instagram reels, and Add tour.
 class ToursScreen extends ConsumerWidget {
@@ -30,7 +31,9 @@ class ToursScreen extends ConsumerWidget {
         children: [
           Positioned.fill(
             child: switch (tours) {
-              AsyncValue(:final value?) when value.items.isEmpty => _Message(text: l10n.toursEmpty),
+              AsyncValue(:final value?) when value.items.isEmpty => Center(
+                child: EmptyState(icon: Icons.smart_display_outlined, text: l10n.toursEmpty),
+              ),
               AsyncValue(:final value?) => _TourPages(list: value),
               AsyncValue(:final error?) => _Message(
                 text: friendlyErrorMessage(error, l10n),

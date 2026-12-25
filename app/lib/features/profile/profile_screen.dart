@@ -19,6 +19,7 @@ import 'profile.dart';
 import 'profile_providers.dart';
 import 'profile_tabs.dart';
 import 'profile_view.dart';
+import '../../core/widgets/procap_wordmark.dart';
 
 /// Your own profile, opened from the top bar, as the design: the credential card with your counts, Edit profile and
 /// Settings, then folder tabs for your posts with photos, your thoughts (text posts), your achievements (portfolio)
@@ -45,19 +46,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           label: l10n.tabProfile,
           excludeSemantics: true,
           // Shrinks rather than cutting to "PR…" when the actions leave little room on a narrow phone.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              l10n.appName.toUpperCase(),
-              style: TextStyle(
-                fontFamily: 'Audiowide',
-                fontSize: 28,
-                letterSpacing: 0.9,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-          ),
+          child: const ProcapWordmark(),
         ),
         // Opened from the top bar, so Back returns there; after a jump straight here, Back goes to the Feed.
         leading: context.canPop() ? null : BackButton(onPressed: () => context.go(AppTab.home.path)),

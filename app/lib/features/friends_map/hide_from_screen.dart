@@ -8,6 +8,7 @@ import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
 import 'friends_map_repository.dart';
 import '../../core/widgets/load_more_footer.dart';
+import '../../core/widgets/empty_state.dart';
 
 final _hiddenFromProvider = FutureProvider.autoDispose<Set<String>>((ref) => ref.watch(friendsMapRepositoryProvider).hiddenFrom());
 
@@ -44,7 +45,7 @@ class _HideFromScreenState extends ConsumerState<HideFromScreen> {
       appBar: AppBar(title: Text(l10n.hideMyArea)),
       body: switch ((hidden, connections)) {
         (AsyncValue(hasValue: true), AsyncValue(value: final people?)) when people.items.isEmpty =>
-          Center(child: Text(l10n.noConnections)),
+          Center(child: EmptyState(icon: Icons.people_outline_rounded, text: l10n.noConnections)),
         (AsyncValue(value: final hiddenFrom?), AsyncValue(value: final people?)) => ListView.builder(
             itemCount: people.items.length + 1,
             itemBuilder: (context, index) {

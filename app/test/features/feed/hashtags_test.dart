@@ -129,7 +129,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Comment').first);
     await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Write a comment'), 'Price?');
+    await tester.enterText(find.widgetWithText(TextField, 'Comment'), 'Price?');
     await tester.pump();
     await tester.tap(find.text('Send'));
     await tester.pumpAndSettle();

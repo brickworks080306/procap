@@ -89,7 +89,7 @@ class _CommunityJoinButtonState extends ConsumerState<CommunityJoinButton> {
           shape: StadiumBorder(side: BorderSide(color: ink, width: 1.5)),
           backgroundColor: joined ? ink : Colors.transparent,
           foregroundColor: joined ? theme.colorScheme.surface : ink,
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          textStyle: theme.textTheme.labelLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
         ),
         child: _busy ? const ButtonSpinner() : Text(label),
       ),

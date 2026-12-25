@@ -143,7 +143,7 @@ void main() {
     await openChat(tester, chatWithRavi());
 
     expect(voiceButton(), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Type a message'), 'Hi');
+    await tester.enterText(find.widgetWithText(TextField, 'Message'), 'Hi');
     await tester.pump();
 
     expect(voiceButton(), findsNothing);

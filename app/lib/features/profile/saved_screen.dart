@@ -7,6 +7,7 @@ import '../../core/widgets/load_more_footer.dart';
 import '../../l10n/app_localizations.dart';
 import '../feed/photo_feed_controller.dart';
 import '../feed/post_card.dart';
+import '../../core/widgets/empty_state.dart';
 
 /// Posts the reader saved for later, most recently saved first. Only they can see this list.
 class SavedScreen extends ConsumerWidget {
@@ -22,8 +23,7 @@ class SavedScreen extends ConsumerWidget {
         onRefresh: () => ref.refresh(savedPostsProvider.future).then((_) {}, onError: (_) {}),
         child: switch (ref.watch(savedPostsProvider)) {
           AsyncValue(:final value?) when value.items.isEmpty => ListView(
-              padding: const EdgeInsets.all(Spacing.x6),
-              children: [Text(l10n.savedEmpty, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center)],
+              children: [EmptyState(icon: Icons.bookmark_border_rounded, text: l10n.savedEmpty)],
             ),
           AsyncValue(:final value?) => ListView.builder(
               itemCount: value.items.length + 1,
