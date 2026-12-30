@@ -151,6 +151,8 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
   WidgetTester tester, {
   Map<String, Object> savedSettings = finishedSetupSettings,
+  // With the opening intro, the app is pumped once and the test steps through the intro itself.
+  bool intro = false,
   FakeAuthService? auth,
   FakeDeviceRepository? devices,
   FakeLoginRepository? logins,
@@ -253,9 +255,9 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         tourVideoProvider.overrideWithValue((url) => Semantics(container: true, label: 'video $url', child: const SizedBox.expand())),
         mapViewProvider.overrideWithValue(({required initialCamera, required onMapCreated, required onStyleLoaded}) => const SizedBox.expand()),
       ],
-      child: const ProCapApp(),
+      child: ProCapApp(intro: intro),
     ),
   );
-  await tester.pumpAndSettle();
+  if (!intro) await tester.pumpAndSettle();
   return (auth: authService, consents: consentRepository, profiles: profileRepository);
 }
