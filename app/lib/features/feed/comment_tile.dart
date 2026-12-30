@@ -9,10 +9,11 @@ import '../moderation/report_repository.dart';
 import '../moderation/report_sheet.dart';
 import '../profile/profile_photo.dart';
 import 'comment.dart';
+import 'comment_like_button.dart';
 import 'post_card.dart';
 
 /// One comment as a speech bubble with the author's photo, like Facebook, and a Reply button under it.
-/// Long-pressing someone else's comment reports it.
+/// A heart on the right likes it, like Instagram's. Long-pressing someone else's comment reports it.
 class CommentTile extends ConsumerWidget {
   const CommentTile({super.key, required this.comment, required this.onReply});
 
@@ -61,19 +62,22 @@ class CommentTile extends ConsumerWidget {
                   ),
                 ),
               ),
-              Row(
+              // Wraps on narrow screens and with long Hindi words instead of running off the edge.
+              Wrap(
+                spacing: Spacing.x2,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     postTimeLabel(comment.createdAt, DateTime.now(), l10n, locale),
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
-                  const SizedBox(width: Spacing.x2),
                   TextButton(style: inlineTextButtonStyle, onPressed: onReply, child: Text(l10n.reply)),
                 ],
               ),
             ],
           ),
         ),
+        CommentLikeButton(commentId: comment.id, liked: comment.likedByMe, count: comment.likeCount),
       ],
     );
   }

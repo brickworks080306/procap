@@ -483,6 +483,8 @@
     }
   },
   "notifyCommentReplied": "{name} replied to your comment",
+  "notifyCommentLiked": "{name} liked your comment",
+  "@notifyCommentLiked": {"placeholders": {"name": {"type": "String"}}},
   "@notifyCommentReplied": {
     "placeholders": {
       "name": {
@@ -517,6 +519,7 @@
   "notifySettingLikes": "Likes on my posts",
   "notifySettingComments": "Comments on my posts",
   "notifySettingReplies": "Replies to my comments",
+  "notifySettingCommentLikes": "Likes on my comments",
   "notifySettingRequests": "Connection requests",
   "notifySettingAccepted": "Accepted requests",
   "sendPhoto": "Photo",

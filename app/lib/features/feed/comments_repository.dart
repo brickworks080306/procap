@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'comment.dart';
+import '../../core/ignore_duplicate.dart';
 import '../../core/time_cursor.dart';
 
 /// How many comments (or replies) load at a time.
@@ -33,4 +34,12 @@ class CommentsRepository {
         .single();
     return Comment.fromRow(row);
   }
+
+  /// Likes the comment. Liking it twice (a retry after a dropped connection) is not an error.
+  Future<void> likeComment(String commentId) async {
+    await ignoreDuplicate(_client.from('comment_likes').insert({'comment_id': commentId}));
+  }
+
+  /// Takes back the reader's like. Row-level security limits the delete to their own like.
+  Future<void> unlikeComment(String commentId) => _client.from('comment_likes').delete().eq('comment_id', commentId);
 }

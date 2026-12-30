@@ -1004,6 +1004,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notifyCommentLiked(String name) {
+    return '$name liked your comment';
+  }
+
+  @override
   String notifyConnectionRequested(String name) {
     return '$name wants to connect with you';
   }
@@ -1050,6 +1055,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifySettingReplies => 'Replies to my comments';
+
+  @override
+  String get notifySettingCommentLikes => 'Likes on my comments';
 
   @override
   String get notifySettingRequests => 'Connection requests';

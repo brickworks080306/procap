@@ -1000,6 +1000,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String notifyCommentLiked(String name) {
+    return '$name ने आपका कमेंट लाइक किया';
+  }
+
+  @override
   String notifyConnectionRequested(String name) {
     return '$name आपसे जुड़ना चाहते हैं';
   }
@@ -1046,6 +1051,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifySettingReplies => 'मेरे कमेंट पर जवाब';
+
+  @override
+  String get notifySettingCommentLikes => 'मेरे कमेंट पर लाइक';
 
   @override
   String get notifySettingRequests => 'जुड़ने की रिक्वेस्ट';

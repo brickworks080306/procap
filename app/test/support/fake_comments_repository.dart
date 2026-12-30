@@ -12,6 +12,12 @@ class FakeCommentsRepository implements CommentsRepository {
   /// While set, every addComment call fails with this error.
   Object? addError;
 
+  /// The comments the reader likes.
+  final Set<String> liked = {};
+
+  /// While set, liking or unliking fails with this error.
+  Object? likeError;
+
   /// How many pages the app asked for, by thread.
   final Map<CommentThread, int> fetchCalls = {};
 
@@ -36,6 +42,18 @@ class FakeCommentsRepository implements CommentsRepository {
     threads.putIfAbsent(thread, () => []).add(comment);
     return comment;
   }
+
+  @override
+  Future<void> likeComment(String commentId) async {
+    if (likeError case final error?) throw error;
+    liked.add(commentId);
+  }
+
+  @override
+  Future<void> unlikeComment(String commentId) async {
+    if (likeError case final error?) throw error;
+    liked.remove(commentId);
+  }
 }
 
 /// A comment by Ravi, made [minutesAgo] minutes ago. Its text is [body], or "Comment [id]" without it.
@@ -43,6 +61,8 @@ Comment sampleComment({
   required String id,
   String? body,
   int replyCount = 0,
+  int likeCount = 0,
+  bool likedByMe = false,
   int minutesAgo = 5,
   String authorId = 'b0000000-0000-0000-0000-000000000002',
   String authorName = 'Ravi Meena',
@@ -54,4 +74,6 @@ Comment sampleComment({
       authorId: authorId,
       authorName: authorName,
       replyCount: replyCount,
+      likeCount: likeCount,
+      likedByMe: likedByMe,
     );

@@ -1799,6 +1799,12 @@ abstract class AppLocalizations {
   /// **'{name} replied to your comment'**
   String notifyCommentReplied(String name);
 
+  /// No description provided for @notifyCommentLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} liked your comment'**
+  String notifyCommentLiked(String name);
+
   /// No description provided for @notifyConnectionRequested.
   ///
   /// In en, this message translates to:
@@ -1876,6 +1882,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Replies to my comments'**
   String get notifySettingReplies;
+
+  /// No description provided for @notifySettingCommentLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes on my comments'**
+  String get notifySettingCommentLikes;
 
   /// No description provided for @notifySettingRequests.
   ///

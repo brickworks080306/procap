@@ -496,7 +496,7 @@ class _PostActions extends ConsumerWidget {
               isSelected: post.likedByMe,
               color: colors.onTile,
               icon: const Icon(Icons.favorite_border),
-              selectedIcon: const Icon(Icons.favorite, color: Color(0xFFFF5A5A)),
+              selectedIcon: const Icon(Icons.favorite, color: likeRed),
               onPressed: toggleLike,
             ),
             IconButton(

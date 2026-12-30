@@ -89,6 +89,42 @@ void main() {
     );
   });
 
+  testWidgets('a heart on each comment likes it at once with its count, and a second tap takes it back', (tester) async {
+    usePhoneScreen(tester);
+    final comments = FakeCommentsRepository()..threads[postThread] = [sampleComment(id: 'c1', body: 'Great plot', likeCount: 2)];
+    await pumpProCapApp(tester, feeds: FakeFeedRepository(posts: [samplePost(id: postId)]), comments: comments);
+    await openFeed(tester);
+    await openComments(tester);
+    final commentHeart = find.descendant(of: find.byType(CommentsScreen), matching: find.byTooltip('Like'));
+
+    expect(find.descendant(of: find.byType(CommentsScreen), matching: find.text('2')), findsOneWidget);
+    await tester.tap(commentHeart);
+    await tester.pumpAndSettle();
+    expect(comments.liked, {'c1'});
+    expect(find.descendant(of: find.byType(CommentsScreen), matching: find.text('3')), findsOneWidget);
+
+    await tester.tap(commentHeart);
+    await tester.pumpAndSettle();
+    expect(comments.liked, isEmpty);
+    expect(find.descendant(of: find.byType(CommentsScreen), matching: find.text('2')), findsOneWidget);
+  });
+
+  testWidgets('if a comment like cannot be saved, the heart goes back and the person is told why', (tester) async {
+    usePhoneScreen(tester);
+    final comments = FakeCommentsRepository()
+      ..threads[postThread] = [sampleComment(id: 'c1')]
+      ..likeError = AuthRetryableFetchException(message: 'offline');
+    await pumpProCapApp(tester, feeds: FakeFeedRepository(posts: [samplePost(id: postId)]), comments: comments);
+    await openFeed(tester);
+    await openComments(tester);
+
+    await tester.tap(find.descendant(of: find.byType(CommentsScreen), matching: find.byTooltip('Like')));
+    await tester.pumpAndSettle();
+
+    expect(find.descendant(of: find.byType(CommentsScreen), matching: find.byIcon(Icons.favorite)), findsNothing);
+    expect(find.text('No internet. Check your connection and try again.'), findsOneWidget);
+  });
+
   testWidgets('a post with no comments invites the first one', (tester) async {
     usePhoneScreen(tester);
     await pumpProCapApp(tester, feeds: FakeFeedRepository(posts: [samplePost(id: postId)]));

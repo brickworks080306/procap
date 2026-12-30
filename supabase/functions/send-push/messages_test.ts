@@ -24,6 +24,11 @@ Deno.test("a like says who liked it and opens the post", () => {
   });
 });
 
+Deno.test("a comment like says who liked it and opens the post's comments", () => {
+  const content = pushContent({ ...base, kind: "comment_liked" });
+  assertEquals([content.body, content.route], ["Ravi Sharma liked your comment", "/home/posts/post-1/comments"]);
+});
+
 Deno.test("the text follows the reader's language", () => {
   assertEquals(pushContent({ ...base, language: "hi" }).body, "Ravi Sharma ने आपकी पोस्ट लाइक की");
 });

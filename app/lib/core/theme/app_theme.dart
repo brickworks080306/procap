@@ -82,6 +82,9 @@ const procapMint = Color(0xFF3CCB98);
 const procapViolet = Color(0xFF9B7BEA);
 const procapPink = Color(0xFFF0628A);
 
+/// A liked heart, on posts and comments.
+const likeRed = Color(0xFFFF5A5A);
+
 /// A neutral slate for things not unlocked yet, so they read as "not yet" rather than as the brand's blue.
 const procapLockedDay = Color(0xFFAEB4C0);
 const procapLockedNight = Color(0xFF475066);

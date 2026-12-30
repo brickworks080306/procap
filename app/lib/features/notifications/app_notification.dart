@@ -8,6 +8,7 @@ enum NotificationKind {
   postLiked('post_liked', Icons.thumb_up_outlined),
   postCommented('post_commented', Icons.mode_comment_outlined),
   commentReplied('comment_replied', Icons.reply),
+  commentLiked('comment_liked', Icons.favorite_border),
   connectionRequested('connection_requested', Icons.person_add_alt_1),
   connectionAccepted('connection_accepted', Icons.people_alt_outlined),
   newFollower('new_follower', Icons.person_add_alt),
@@ -28,6 +29,7 @@ enum NotificationKind {
         NotificationKind.postLiked => l10n.notifySettingLikes,
         NotificationKind.postCommented => l10n.notifySettingComments,
         NotificationKind.commentReplied => l10n.notifySettingReplies,
+        NotificationKind.commentLiked => l10n.notifySettingCommentLikes,
         NotificationKind.connectionRequested => l10n.notifySettingRequests,
         NotificationKind.connectionAccepted => l10n.notifySettingAccepted,
         NotificationKind.newFollower => l10n.notifySettingNewFollowers,
@@ -64,6 +66,7 @@ class AppNotification {
     this.actorName,
     this.actorPhotoPath,
     this.subjectId,
+    this.comment,
     this.readAt,
   });
 
@@ -74,15 +77,21 @@ class AppNotification {
   final String? actorName;
   final String? actorPhotoPath;
   final String? subjectId;
+
+  /// The comment it is about (comments, replies and comment likes); null for other kinds, for older notifications,
+  /// and once the comment is gone or hidden.
+  final NotifiedComment? comment;
   final DateTime? readAt;
 
   static const columns = 'id, kind, created_at, actor_id, subject_id, read_at, '
-      'actor:profiles!notifications_actor_id_fkey(full_name, avatar_path)';
+      'actor:profiles!notifications_actor_id_fkey(full_name, avatar_path), '
+      'comment:post_comments!notifications_comment_id_fkey(id, body, like_count, my_like:comment_likes(user_id))';
 
   NotificationKind? get kind => NotificationKind.fromCode(kindCode);
 
   factory AppNotification.fromRow(Map<String, dynamic> row) {
     final actor = row['actor'] as Map<String, dynamic>?;
+    final comment = row['comment'] as Map<String, dynamic>?;
     return AppNotification(
       id: row['id'] as int,
       kindCode: row['kind'] as String,
@@ -91,6 +100,14 @@ class AppNotification {
       actorName: actor?['full_name'] as String?,
       actorPhotoPath: actor?['avatar_path'] as String?,
       subjectId: row['subject_id'] as String?,
+      comment: comment == null
+          ? null
+          : NotifiedComment(
+              id: comment['id'] as String,
+              body: comment['body'] as String,
+              likeCount: comment['like_count'] as int,
+              likedByMe: (comment['my_like'] as List<dynamic>).isNotEmpty,
+            ),
       readAt: row['read_at'] == null ? null : DateTime.parse(row['read_at'] as String),
     );
   }
@@ -102,6 +119,7 @@ class AppNotification {
       NotificationKind.postLiked => l10n.notifyPostLiked(name),
       NotificationKind.postCommented => l10n.notifyPostCommented(name),
       NotificationKind.commentReplied => l10n.notifyCommentReplied(name),
+      NotificationKind.commentLiked => l10n.notifyCommentLiked(name),
       NotificationKind.connectionRequested => l10n.notifyConnectionRequested(name),
       NotificationKind.connectionAccepted => l10n.notifyConnectionAccepted(name),
       NotificationKind.newFollower => l10n.notifyNewFollower(name),
@@ -128,7 +146,10 @@ class AppNotification {
 
   /// Where tapping it goes, or null if nowhere yet.
   String? get route => switch (kind) {
-        NotificationKind.postLiked || NotificationKind.postCommented || NotificationKind.commentReplied =>
+        NotificationKind.postLiked ||
+        NotificationKind.postCommented ||
+        NotificationKind.commentReplied ||
+        NotificationKind.commentLiked =>
           subjectId == null ? null : '/home/posts/$subjectId/comments',
         NotificationKind.connectionRequested => '/profile/network',
         NotificationKind.connectionAccepted ||
@@ -147,4 +168,14 @@ class AppNotification {
             _ => null,
           },
       };
+}
+
+/// The comment a notification is about, as the list shows it.
+class NotifiedComment {
+  const NotifiedComment({required this.id, required this.body, required this.likeCount, required this.likedByMe});
+
+  final String id;
+  final String body;
+  final int likeCount;
+  final bool likedByMe;
 }

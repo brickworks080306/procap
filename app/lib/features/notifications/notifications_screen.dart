@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/line_icon.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../feed/comment_like_button.dart';
 import '../feed/post_card.dart';
 import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
@@ -192,6 +193,7 @@ class _NotificationRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final route = notification.route;
+    final comment = notification.comment;
     return ListTile(
       tileColor: notification.readAt == null ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35) : null,
       minVerticalPadding: Spacing.x3,
@@ -211,7 +213,24 @@ class _NotificationRow extends StatelessWidget {
         ],
       ),
       title: Text(notification.text(l10n)),
-      subtitle: Text(postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag())),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // The comment itself, like Instagram's "commented: Great plot".
+          if (comment != null)
+            Text(
+              comment.body,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+            ),
+          Text(postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag())),
+        ],
+      ),
+      // Someone else's comment can be liked right here; a like on the reader's own comment cannot.
+      trailing: comment != null && notification.kind != NotificationKind.commentLiked
+          ? CommentLikeButton(key: ValueKey(comment.id), commentId: comment.id, liked: comment.likedByMe, count: comment.likeCount)
+          : null,
       onTap: route == null ? null : () => context.push(route),
     );
   }

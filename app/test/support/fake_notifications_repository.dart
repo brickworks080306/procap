@@ -33,6 +33,7 @@ class FakeNotificationsRepository implements NotificationsRepository {
             actorId: notification.actorId,
             actorName: notification.actorName,
             subjectId: notification.subjectId,
+            comment: notification.comment,
             readAt: notification.readAt ?? DateTime.now(),
           ),
       ];
@@ -44,7 +45,8 @@ class FakeNotificationsRepository implements NotificationsRepository {
   Future<void> setEnabled(String kindCode, bool enabled) async => savedSettings[kindCode] = enabled;
 }
 
-AppNotification sampleNotification(int id, String kind, {String actorName = 'Ravi Meena', String? subjectId, int minutesAgo = 0}) =>
+AppNotification sampleNotification(int id, String kind,
+        {String actorName = 'Ravi Meena', String? subjectId, NotifiedComment? comment, int minutesAgo = 0}) =>
     AppNotification(
       id: id,
       kindCode: kind,
@@ -52,4 +54,5 @@ AppNotification sampleNotification(int id, String kind, {String actorName = 'Rav
       actorId: 'b0000000-0000-0000-0000-000000000002',
       actorName: actorName,
       subjectId: subjectId,
+      comment: comment,
     );

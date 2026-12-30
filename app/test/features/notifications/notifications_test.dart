@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/feed/comments_screen.dart';
+import 'package:procap/features/notifications/app_notification.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
 import 'package:procap/features/notifications/notifications_screen.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_comments_repository.dart';
 import '../../support/fake_connections_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_notifications_repository.dart';
@@ -50,6 +52,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CommentsScreen), findsOneWidget);
+  });
+
+  testWidgets('a comment notification shows the comment, and its heart likes it right there', (tester) async {
+    usePhoneScreen(tester);
+    final comments = FakeCommentsRepository();
+    await pumpProCapApp(
+      tester,
+      comments: comments,
+      notifications: FakeNotificationsRepository(notifications: [
+        sampleNotification(1, 'post_commented',
+            subjectId: 'p1', comment: const NotifiedComment(id: 'c1', body: 'Is the plot still available?', likeCount: 0, likedByMe: false)),
+      ]),
+    );
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Is the plot still available?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Like'));
+    await tester.pumpAndSettle();
+    expect(comments.liked, {'c1'});
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+  });
+
+  testWidgets('a like on my comment shows the comment, without a heart to like my own words', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      notifications: FakeNotificationsRepository(notifications: [
+        sampleNotification(1, 'comment_liked',
+            subjectId: 'p1', comment: const NotifiedComment(id: 'c1', body: 'Sector 26, near the park', likeCount: 1, likedByMe: false)),
+      ]),
+    );
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ravi Meena liked your comment'), findsOneWidget);
+    expect(find.text('Sector 26, near the park'), findsOneWidget);
+    expect(find.byTooltip('Like'), findsNothing);
   });
 
   test('only the last 30 days are shown', () {
