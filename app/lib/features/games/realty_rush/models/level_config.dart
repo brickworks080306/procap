@@ -5,9 +5,7 @@ import 'property.dart';
 /// How hard a day's level is: its grid and how many seconds each piece gets. Never shown to the player.
 enum Difficulty {
   easy(3, 3, 5.0),
-  moderate(4, 4, 4.0),
-  hard(5, 5, 3.2),
-  veryHard(5, 6, 2.6);
+  moderate(4, 4, 4.0);
 
   const Difficulty(this.cols, this.rows, this.secondsPerPiece);
 
@@ -15,8 +13,8 @@ enum Difficulty {
   final int rows;
   final double secondsPerPiece;
 
-  /// Monday to Sunday; the same pattern every week.
-  static const week = [easy, moderate, hard, moderate, easy, hard, veryHard];
+  /// Monday to Sunday; the same pattern every week. No hard days: players found them too hard to enjoy.
+  static const week = [easy, moderate, easy, moderate, easy, moderate, moderate];
 
   static Difficulty forDate(DateTime date) => week[date.weekday - 1];
 }

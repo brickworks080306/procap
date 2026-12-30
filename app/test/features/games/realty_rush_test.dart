@@ -29,23 +29,23 @@ void main() {
     c.dispose();
   });
 
-  test('the week runs easy, moderate, hard, moderate, easy, hard, very hard from Monday', () {
+  test('no hard days: the week runs easy, moderate, easy, moderate, easy, moderate, moderate from Monday', () {
     // 2026-11-30 is a Monday.
     final days = [for (var d = 0; d < 7; d++) Difficulty.forDate(DateTime(2026, 11, 30 + d))];
     expect(days, [
       Difficulty.easy,
       Difficulty.moderate,
-      Difficulty.hard,
+      Difficulty.easy,
       Difficulty.moderate,
       Difficulty.easy,
-      Difficulty.hard,
-      Difficulty.veryHard,
+      Difficulty.moderate,
+      Difficulty.moderate,
     ]);
     expect(Difficulty.forDate(DateTime(2026, 12, 7)), Difficulty.easy, reason: 'the next Monday starts again');
     final easy = LevelConfig.forLevel(5, Difficulty.easy);
-    final veryHard = LevelConfig.forLevel(5, Difficulty.veryHard);
-    expect(easy.cells, lessThan(veryHard.cells));
-    expect(veryHard.seconds / veryHard.cells, lessThan(easy.seconds / easy.cells));
+    final moderate = LevelConfig.forLevel(5, Difficulty.moderate);
+    expect(easy.cells, lessThan(moderate.cells));
+    expect(moderate.seconds / moderate.cells, lessThan(easy.seconds / easy.cells));
   });
 
   test('one level a day: after solving today, the next waits for tomorrow', () {

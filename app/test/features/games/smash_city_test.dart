@@ -55,7 +55,7 @@ void main() {
   });
 
   test('armored building needs two hits, golden is worth 3, clock adds time', () {
-    final g = _started(levelFor(5, Difficulty.hard));
+    final g = _started(levelFor(5, Difficulty.moderate));
     g.holes[1]
       ..kind = ItemKind.armored
       ..hp = 2
@@ -102,12 +102,12 @@ void main() {
       expect(days[i].sneaky, greaterThanOrEqualTo(days[i - 1].sneaky));
     }
     expect(levelFor(21, Difficulty.easy).name, levelFor(1, Difficulty.easy).name);
-    expect(levelFor(1000, Difficulty.hard).target, greaterThan(0));
+    expect(levelFor(1000, Difficulty.moderate).target, greaterThan(0));
   });
 
-  test('the week runs easy, moderate, hard, moderate, easy, hard, very hard from Monday', () {
+  test('no hard days: the week runs easy, moderate, easy, moderate, easy, moderate, moderate from Monday', () {
     final days = [for (var d = 0; d < 7; d++) levelForDay(1, DateTime(2026, 11, 30 + d)).difficulty];
-    expect(days, [Difficulty.easy, Difficulty.moderate, Difficulty.hard, Difficulty.moderate, Difficulty.easy, Difficulty.hard, Difficulty.veryHard]);
+    expect(days, [Difficulty.easy, Difficulty.moderate, Difficulty.easy, Difficulty.moderate, Difficulty.easy, Difficulty.moderate, Difficulty.moderate]);
   });
 
   test('stars thresholds', () {

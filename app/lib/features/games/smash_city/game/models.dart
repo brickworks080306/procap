@@ -87,13 +87,10 @@ class LevelDef {
   });
 
   /// Share of bombs that arrive disguised as buildings.
-  double get sneaky => const [0.0, 0.12, 0.28, 0.42][difficulty.index];
+  double get sneaky => const [0.0, 0.12][difficulty.index];
 
   /// Red warning glow under bombs: on easy days only.
   bool get bombGlow => difficulty == Difficulty.easy;
-
-  /// Pastel bombs that do not look like bombs: on hard days.
-  bool get tintedBombs => difficulty.index >= Difficulty.hard.index;
 
   /// Most extra seconds clocks can add in one round.
   double get maxBonus => seconds * 0.6;
@@ -161,7 +158,7 @@ LevelDef levelForDay(int level, DateTime date) => levelFor(level, Difficulty.for
 
 LevelDef levelFor(int id, Difficulty difficulty) {
   final sp = _specs[(id - 1) % _specs.length];
-  final d = const [0.1, 0.4, 0.7, 0.95][difficulty.index]; // 0 = gentle, 1 = hardest
+  final d = const [0.1, 0.4][difficulty.index]; // 0 = gentle, 1 = hardest
   final rise = _lerp(0.38, 0.19, d);
   final stay = _lerp(1.75, 0.85, d);
   final spawn = _lerp(1.15, 0.52, d);
@@ -234,9 +231,6 @@ class Hole {
 
   /// Red warning glow under bombs (early levels only).
   bool glow = true;
-
-  /// Pastel bomb colour (later levels) so bombs are not always dark.
-  Color? tint;
 
   bool get showsBomb => kind == ItemKind.bomb && (!disguised || age >= revealAt);
 

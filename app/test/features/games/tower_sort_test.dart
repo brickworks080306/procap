@@ -35,9 +35,9 @@ String dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
 /// Tower Sort's own rules and screens.
 void main() {
-  test('the week runs easy, moderate, hard, moderate, easy, hard, very hard from Monday', () {
+  test('no hard days: the week runs easy, moderate, easy, moderate, easy, moderate, moderate from Monday', () {
     final colours = [for (var d = 0; d < 7; d++) LevelConfig.forDay(1, DateTime(2026, 11, 30 + d)).colors];
-    expect(colours, [3, 4, 5, 4, 3, 5, 6]);
+    expect(colours, [3, 4, 3, 4, 3, 4, 4]);
     expect(LevelConfig.forDay(1, DateTime(2026, 12, 7)).colors, 3, reason: 'the next Monday starts again');
   });
 

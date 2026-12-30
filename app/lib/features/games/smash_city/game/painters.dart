@@ -117,7 +117,7 @@ class HoleCellPainter extends CustomPainter {
             canvas.translate(bs.width / 2, bs.height);
             canvas.scale(0.55 + 0.45 * k);
             canvas.translate(-bs.width / 2, -bs.height);
-            drawBomb(canvas, bs, hole.age, tint: hole.tint);
+            drawBomb(canvas, bs, hole.age);
             canvas.restore();
           }
           break;

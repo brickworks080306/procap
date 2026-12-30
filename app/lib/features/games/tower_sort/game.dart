@@ -11,8 +11,6 @@ class LevelConfig {
   factory LevelConfig.forLevel(int level, Difficulty difficulty) => switch (difficulty) {
         Difficulty.easy => LevelConfig._(level, difficulty, 3, 4, 2),
         Difficulty.moderate => LevelConfig._(level, difficulty, 4, 4, 2),
-        Difficulty.hard => LevelConfig._(level, difficulty, 5, 4, 2),
-        Difficulty.veryHard => LevelConfig._(level, difficulty, 6, 5, 2),
       };
 
   /// The level as played on [date].

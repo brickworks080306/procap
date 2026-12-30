@@ -282,7 +282,7 @@ void _drawTell(Canvas c, double W, double H, double time) {
 /// Item box height for bombs / clocks (they are round, so shorter than buildings).
 double itemHeight(double boxW) => boxW * 0.95;
 
-void drawBomb(Canvas c, Size s, double t, {Color? tint}) {
+void drawBomb(Canvas c, Size s, double t) {
   final h = itemHeight(s.width);
   final r = math.min(s.width * 0.42, h * 0.40);
   final center = Offset(s.width / 2, s.height - r - h * 0.03);
@@ -296,9 +296,7 @@ void drawBomb(Canvas c, Size s, double t, {Color? tint}) {
       ..shader = RadialGradient(
         center: const Alignment(-0.4, -0.5),
         radius: 1.15,
-        colors: tint == null
-            ? const [Color(0xFF7A7188), Color(0xFF3A3445), Color(0xFF26212F)]
-            : [_tone(tint, 0.14), tint, _tone(tint, -0.2)],
+        colors: const [Color(0xFF7A7188), Color(0xFF3A3445), Color(0xFF26212F)],
         stops: const [0, 0.6, 1],
       ).createShader(body),
   );
@@ -318,7 +316,7 @@ void drawBomb(Canvas c, Size s, double t, {Color? tint}) {
       ec.translate(-sx * r * 0.2, -r * 0.3 + sx * 0),
       ec.translate(sx * r * 0.2, -r * 0.14),
       Paint()
-        ..color = tint == null ? const Color(0xFFFF8C84) : const Color(0xFF3A2F45)
+        ..color = const Color(0xFFFF8C84)
         ..strokeWidth = r * 0.1
         ..strokeCap = StrokeCap.round,
     );

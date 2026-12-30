@@ -187,7 +187,6 @@ class GameController extends ChangeNotifier {
       ..disguised = false
       ..revealed = false
       ..glow = level.bombGlow
-      ..tint = null
       ..hp = kind == ItemKind.armored ? 2 : 1
       ..crackSeed = _rnd.nextInt(1 << 30)
       ..tilt = (_rnd.nextBool() ? 1 : -1) * (0.6 + _rnd.nextDouble() * 0.4);
@@ -200,14 +199,12 @@ class GameController extends ChangeNotifier {
     if (kind == ItemKind.bomb) {
       stay = math.max(level.stayFloor * 0.9, stay * 0.85);
       h.disguised = _rnd.nextDouble() < level.sneaky;
-      if (level.tintedBombs && _rnd.nextDouble() < 0.6) h.tint = _bombTints[_rnd.nextInt(_bombTints.length)];
     }
     h.stayDur = stay;
     h.revealAt = h.riseDur + math.min(0.5, stay * 0.45);
     onPop?.call(i);
   }
 
-  static const _bombTints = [Color(0xFFFF9AA8), Color(0xFF7FB8EA), Color(0xFF74CFA2), Color(0xFF9D8BE3), Color(0xFFF2C14E)];
 
   static const brokenHold = 0.55;
   static const sinkDur = 0.25;
