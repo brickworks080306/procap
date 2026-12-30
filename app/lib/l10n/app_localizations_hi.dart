@@ -3003,6 +3003,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get coursesIdeaClosing => 'पहली कॉल से डील पक्की होने तक';
 
   @override
+  String get coursesIdeaPapers => 'प्रॉपर्टी के कागज़ आसान भाषा में';
+
+  @override
+  String get coursesIdeaPlots => 'प्लॉट और ज़मीन: क्या जाँचें';
+
+  @override
+  String get coursesIdeaPricing => 'प्रॉपर्टी की सही कीमत कैसे तय करें';
+
+  @override
+  String get coursesIdeaSocial => 'WhatsApp और Instagram पर बिक्री';
+
+  @override
+  String get coursesIdeaRental => 'घर और दुकान किराए पर देना';
+
+  @override
   String coursesLessons(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

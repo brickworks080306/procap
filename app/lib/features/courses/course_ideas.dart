@@ -15,10 +15,15 @@ class CourseIdeas extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ideas = [
-      (l10n.coursesIdeaRera, Icons.gavel_outlined, procapViolet, 5),
-      (l10n.coursesIdeaLoans, Icons.account_balance_outlined, procapMint, 6),
-      (l10n.coursesIdeaSiteVisit, Icons.directions_walk_outlined, procapCoral, 4),
-      (l10n.coursesIdeaClosing, Icons.handshake_outlined, procapAmber, 7),
+      (l10n.coursesIdeaRera, Icons.gavel_outlined, procapViolet),
+      (l10n.coursesIdeaLoans, Icons.account_balance_outlined, procapMint),
+      (l10n.coursesIdeaSiteVisit, Icons.directions_walk_outlined, procapCoral),
+      (l10n.coursesIdeaClosing, Icons.handshake_outlined, procapAmber),
+      (l10n.coursesIdeaPapers, Icons.description_outlined, procapViolet),
+      (l10n.coursesIdeaPlots, Icons.landscape_outlined, procapMint),
+      (l10n.coursesIdeaPricing, Icons.currency_rupee, procapCoral),
+      (l10n.coursesIdeaSocial, Icons.campaign_outlined, procapAmber),
+      (l10n.coursesIdeaRental, Icons.key_outlined, procapViolet),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,14 +31,14 @@ class CourseIdeas extends StatelessWidget {
         Text(title, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: Spacing.x3),
         SizedBox(
-          height: 212,
+          height: 180,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: ideas.length,
             separatorBuilder: (_, _) => const SizedBox(width: Spacing.x3),
             itemBuilder: (context, index) {
-              final (name, icon, tint, lessons) = ideas[index];
-              return _IdeaCard(name: name, icon: icon, tint: tint, lessons: l10n.coursesLessons(lessons));
+              final (name, icon, tint) = ideas[index];
+              return _IdeaCard(name: name, icon: icon, tint: tint);
             },
           ),
         ),
@@ -43,12 +48,11 @@ class CourseIdeas extends StatelessWidget {
 }
 
 class _IdeaCard extends StatelessWidget {
-  const _IdeaCard({required this.name, required this.icon, required this.tint, required this.lessons});
+  const _IdeaCard({required this.name, required this.icon, required this.tint});
 
   final String name;
   final IconData icon;
   final Color tint;
-  final String lessons;
 
   @override
   Widget build(BuildContext context) {
@@ -68,20 +72,7 @@ class _IdeaCard extends StatelessWidget {
           DrawnCover(tint: tint, icon: icon, height: 110),
           Padding(
             padding: const EdgeInsets.all(Spacing.x3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Spacing.x1,
-              children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
-                Row(
-                  spacing: Spacing.x1,
-                  children: [
-                    Icon(Icons.play_lesson_outlined, size: 16, color: colors.onSurfaceVariant),
-                    Text(lessons, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
-                  ],
-                ),
-              ],
-            ),
+            child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
           ),
         ],
       ),

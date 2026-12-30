@@ -3032,6 +3032,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coursesIdeaClosing => 'From first call to closing';
 
   @override
+  String get coursesIdeaPapers => 'Property papers made simple';
+
+  @override
+  String get coursesIdeaPlots => 'Plots and land: what to check';
+
+  @override
+  String get coursesIdeaPricing => 'Pricing a property right';
+
+  @override
+  String get coursesIdeaSocial => 'Selling on WhatsApp and Instagram';
+
+  @override
+  String get coursesIdeaRental => 'Renting out homes and shops';
+
+  @override
   String coursesLessons(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

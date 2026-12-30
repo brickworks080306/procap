@@ -5093,6 +5093,36 @@ abstract class AppLocalizations {
   /// **'From first call to closing'**
   String get coursesIdeaClosing;
 
+  /// No description provided for @coursesIdeaPapers.
+  ///
+  /// In en, this message translates to:
+  /// **'Property papers made simple'**
+  String get coursesIdeaPapers;
+
+  /// No description provided for @coursesIdeaPlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Plots and land: what to check'**
+  String get coursesIdeaPlots;
+
+  /// No description provided for @coursesIdeaPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing a property right'**
+  String get coursesIdeaPricing;
+
+  /// No description provided for @coursesIdeaSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling on WhatsApp and Instagram'**
+  String get coursesIdeaSocial;
+
+  /// No description provided for @coursesIdeaRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Renting out homes and shops'**
+  String get coursesIdeaRental;
+
   /// No description provided for @coursesLessons.
   ///
   /// In en, this message translates to:
