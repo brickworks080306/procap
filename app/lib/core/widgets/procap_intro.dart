@@ -16,6 +16,17 @@ class ProcapIntro extends StatefulWidget {
 
   final Widget child;
 
+  static const duration = Duration(milliseconds: 2800);
+
+  /// When the parts stop circling and start spiralling into the name.
+  static const mergeStart = 0.55;
+
+  /// How many times the parts have gone round the name at [t]: one full, easy round before they merge, then a
+  /// quicker half turn as they spiral in.
+  @visibleForTesting
+  static double orbitTurnsAt(double t) =>
+      _phase(t, 0, mergeStart, Curves.easeInOutSine) + 0.5 * _phase(t, mergeStart, _mergeEnd, Curves.easeIn);
+
   /// True while the intro still covers the screen: the screen's own wordmark stays hidden until the flying one lands.
   static bool hidesWordmark(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_IntroScope>()?.hidesWordmark ?? false;
@@ -25,7 +36,8 @@ class ProcapIntro extends StatefulWidget {
 }
 
 /// When the name starts flying to its place; the circling and merging happen before.
-const _flyStart = 0.7;
+const _flyStart = 0.78;
+const _mergeEnd = 0.75;
 
 const _parts = [
   (Icons.school_rounded, procapViolet, procapNavyGlow),
@@ -39,7 +51,7 @@ const _parts = [
 ];
 
 class _ProcapIntroState extends State<ProcapIntro> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))
+  late final AnimationController _controller = AnimationController(vsync: this, duration: ProcapIntro.duration)
     ..addListener(_findTargetOnce)
     ..addStatusListener((status) {
       if (status == AnimationStatus.completed) setState(() => _done = true);
@@ -141,10 +153,10 @@ class _ProcapIntroState extends State<ProcapIntro> with SingleTickerProviderStat
     final night = darkTheme.colorScheme;
     final size = MediaQuery.sizeOf(context);
     final center = size.center(Offset.zero);
-    final appear = _phase(t, 0, 0.2, Curves.easeOutCubic);
-    final merge = _phase(t, 0.42, 0.68, Curves.easeInCubic);
+    final appear = _phase(t, 0, 0.12, Curves.easeOutCubic);
+    final merge = _phase(t, ProcapIntro.mergeStart, _mergeEnd, Curves.easeInCubic);
     final fly = _phase(t, _flyStart, 1, Curves.easeInOutCubic);
-    final reveal = _phase(t, 0.78, 1, Curves.easeOut);
+    final reveal = _phase(t, 0.84, 1, Curves.easeOut);
     final orbit = math.min(size.width, size.height) * 0.36 * (1 - merge);
 
     final name = AppLocalizations.of(context).appName.toUpperCase();
@@ -155,7 +167,7 @@ class _ProcapIntroState extends State<ProcapIntro> with SingleTickerProviderStat
     final start = Rect.fromCenter(center: center, width: natural.width * grow, height: natural.height * grow);
     final end = _target ?? start.shift(Offset(0, -center.dy - start.height));
     // A soft flash as the parts land in the name.
-    final glow = math.sin(math.pi * _phase(t, 0.6, 0.85, Curves.linear));
+    final glow = math.sin(math.pi * _phase(t, 0.7, 0.88, Curves.linear));
 
     return Stack(
       children: [
@@ -190,9 +202,9 @@ class _ProcapIntroState extends State<ProcapIntro> with SingleTickerProviderStat
 
   Widget _tile(int i, double t, Offset center, double orbit, double merge, ColorScheme night) {
     final (icon, from, to) = _parts[i];
-    final angle = i * 2 * math.pi / _parts.length + t * 1.4;
+    final angle = (i / _parts.length + ProcapIntro.orbitTurnsAt(t)) * 2 * math.pi;
     final side = 84 * (1 - 0.7 * merge);
-    final opacity = _phase(t, i * 0.02, 0.16 + i * 0.02, Curves.easeOut) * (1 - merge);
+    final opacity = _phase(t, i * 0.012, 0.1 + i * 0.012, Curves.easeOut) * (1 - merge);
     final spot = center + Offset(math.cos(angle) * orbit, math.sin(angle) * orbit * 1.2);
     return Positioned(
       left: spot.dx - side / 2,

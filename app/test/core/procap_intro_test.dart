@@ -36,7 +36,7 @@ void main() {
     expect(find.text('PROCAP'), findsNWidgets(2));
     expect(_wordmarkOpacity(tester), 0);
 
-    await tester.pump(const Duration(milliseconds: 1780));
+    await tester.pump(ProcapIntro.duration - const Duration(milliseconds: 20));
     final landing = tester.getRect(_flyingName);
     final target = tester.getRect(_screenName);
     expect((landing.center - target.center).distance, lessThan(2), reason: 'the name lands where the screen shows it');
@@ -50,7 +50,8 @@ void main() {
   for (final signedIn in [true, false]) {
     testWidgets(signedIn ? 'signed in, the name settles in the top bar\'s corner' : 'signed out, the name rises to the top of the login page', (tester) async {
       await pumpProCapApp(tester, intro: true, auth: FakeAuthService(isSignedIn: signedIn));
-      for (var ms = 0; ms < 1700; ms += 100) {
+      final steps = ProcapIntro.duration.inMilliseconds ~/ 100 - 1;
+      for (var i = 0; i < steps; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await tester.pump(const Duration(milliseconds: 80));
@@ -64,14 +65,18 @@ void main() {
     });
   }
 
+  test('the parts go at least one full round around the name before they merge into it', () {
+    expect(ProcapIntro.orbitTurnsAt(ProcapIntro.mergeStart), greaterThanOrEqualTo(1));
+  });
+
   testWidgets('a tap skips the circling and goes straight to the name flying into place', (tester) async {
     await _pumpIntro(tester);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tapAt(const Offset(180, 390));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 900));
     await tester.pump();
-    expect(find.text('PROCAP'), findsOneWidget, reason: 'done well before the full 1.8 seconds');
+    expect(find.text('PROCAP'), findsOneWidget, reason: 'done well before the full intro');
   });
 
   testWidgets('phones set to reduce motion never see the intro', (tester) async {
