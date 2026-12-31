@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/chat/chat_screen.dart';
+import 'package:procap/features/search/search_repository.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_connections_repository.dart';
 import '../../support/fake_live_signals_repository.dart';
+import '../../support/fake_search_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -62,6 +64,43 @@ void main() {
     live.messageNew();
     await tester.pumpAndSettle();
     expect(find.text('Neha Jain'), findsOneWidget, reason: 'the open chat list refreshes too');
+  });
+
+  testWidgets('searching Messages also finds people by name, and tapping one opens a chat with them', (tester) async {
+    usePhoneScreen(tester);
+    final chats = FakeChatRepository(chats: [sampleChat()]);
+    final search = FakeSearchRepository(hits: const [
+      SearchHit(kind: SearchKind.person, id: 'n1', title: 'Navya Singh', detail: 'Broker, Vaishali Nagar'),
+      SearchHit(kind: SearchKind.person, id: ravi, title: 'Ravi Meena'),
+      SearchHit(kind: SearchKind.company, id: 'co1', title: 'Navya Homes'),
+    ]);
+    await pumpProCapApp(tester, chats: chats, search: search);
+    await openChatTab(tester);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Search people and chats'), 'Na');
+    await tester.pumpAndSettle();
+    expect(find.text('People'), findsNothing, reason: 'too short for a search');
+
+    await tester.enterText(find.widgetWithText(TextField, 'Search people and chats'), 'navya');
+    await tester.pumpAndSettle();
+    expect(find.text('People'), findsOneWidget);
+    expect(find.text('Navya Singh'), findsOneWidget);
+    expect(find.text('Navya Homes'), findsNothing, reason: 'only people can be messaged');
+
+    await tester.tap(find.text('Navya Singh'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatScreen), findsOneWidget);
+  });
+
+  testWidgets('a person already in a matching chat is not listed again under People', (tester) async {
+    usePhoneScreen(tester);
+    final search = FakeSearchRepository(hits: const [SearchHit(kind: SearchKind.person, id: ravi, title: 'Ravi Meena')]);
+    await pumpProCapApp(tester, chats: FakeChatRepository(chats: [sampleChat()]), search: search);
+    await openChatTab(tester);
+    await tester.enterText(find.widgetWithText(TextField, 'Search people and chats'), 'ravi');
+    await tester.pumpAndSettle();
+    expect(find.text('Ravi Meena'), findsOneWidget);
+    expect(find.text('People'), findsNothing);
   });
 
   testWidgets('opening a chat marks its messages as read', (tester) async {
