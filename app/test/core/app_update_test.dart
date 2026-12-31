@@ -17,19 +17,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('while in use, a new version shows a bar; Update switches to it', (tester) async {
+  testWidgets('while in use, a new version changes nothing on screen and never reloads by itself', (tester) async {
     final source = FakeAppVersionSource();
     await pumpProCapApp(tester, appVersion: source);
-    expect(find.text('New version ready'), findsNothing, reason: 'the version it opened with is the one running');
-
     source.live = 'v2';
-    await tester.pump(appUpdateCheckEvery);
+    await tester.pump(const Duration(minutes: 30));
     await tester.pumpAndSettle();
-    expect(find.text('New version ready'), findsOneWidget);
-    expect(source.reloads, 0, reason: 'nothing reloads by itself while in use');
-
-    await tester.tap(find.text('Update'));
-    expect(source.reloads, 1);
+    expect(source.reloads, 0);
   });
 
   testWidgets('coming back after a while switches to the new version by itself', (tester) async {
@@ -46,15 +40,13 @@ void main() {
     source.live = 'v2';
     await leaveAndComeBack(tester, source, const Duration(seconds: 20));
     expect(source.reloads, 0);
-    expect(find.text('New version ready'), findsOneWidget);
   });
 
-  testWidgets('offline checks change nothing', (tester) async {
+  testWidgets('offline on coming back changes nothing', (tester) async {
     final source = FakeAppVersionSource();
     await pumpProCapApp(tester, appVersion: source);
     source.live = null;
-    await tester.pump(appUpdateCheckEvery);
-    await tester.pumpAndSettle();
-    expect(find.text('New version ready'), findsNothing);
+    await leaveAndComeBack(tester, source, appUpdateAwayFor);
+    expect(source.reloads, 0);
   });
 }

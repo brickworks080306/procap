@@ -46,6 +46,8 @@ class ProCapApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The web app moves to each new version by itself, without asking (see appUpdateProvider).
+    ref.watch(appUpdateProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
@@ -62,13 +64,11 @@ class ProCapApp extends ConsumerWidget {
       // New badges are celebrated on top of every screen; taps on every screen can feed the tap heatmaps.
       // One app for every screen: phones as designed, tablets and computers with a side menu and a centred column.
       builder: (context, child) {
-        final app = AppUpdateBar(
-          child: InAppPushBanner(
-            child: SignInReturnMessage(
+        final app = InAppPushBanner(
+          child: SignInReturnMessage(
             child: TapRecorder(
               child: PageFrame(child: BadgeCelebrations(child: child!)),
             ),
-          ),
           ),
         );
         return intro ? ProcapIntro(child: app) : app;
