@@ -1277,5 +1277,19 @@
   "notifyCourseApproved": "Your course was approved. It is now live in Explore.",
   "notifyCourseRejected": "Your course was not approved. Tap to see why.",
   "nearbyRadius": "{km} km",
-  "@nearbyRadius": {"description": "A distance choice on Nearby, such as 3 km.", "placeholders": {"km": {"type": "int"}}}
+  "@nearbyRadius": {"description": "A distance choice on Nearby, such as 3 km.", "placeholders": {"km": {"type": "int"}}},
+  "searchPeopleByName": "Search anyone by name",
+  "searchNoPeople": "Nobody found by that name",
+  "groupInvites": "Group invites",
+  "groupInviteFrom": "{name} invited you",
+  "@groupInviteFrom": {"placeholders": {"name": {"type": "String"}}},
+  "groupInviteJoin": "Join",
+  "groupInviteDecline": "Decline",
+  "groupInviteDeclined": "Invite declined",
+  "groupInvitesEmpty": "No group invites right now",
+  "groupInvitesSent": "{count, plural, =1{Request to join sent to 1 person} other{Request to join sent to {count} people}}",
+  "@groupInvitesSent": {"description": "After making a group or adding people: people who are not connections or followers are asked first.", "placeholders": {"count": {"type": "int"}}},
+  "notifyGroupInvite": "{name} invited you to a group",
+  "@notifyGroupInvite": {"placeholders": {"name": {"type": "String"}}},
+  "notifySettingGroupInvites": "Group invites"
 }

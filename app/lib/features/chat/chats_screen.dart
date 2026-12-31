@@ -18,6 +18,7 @@ import '../profile/profile_photo.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
 import 'group_avatar.dart';
+import 'group_invites.dart';
 import 'chats_controller.dart';
 import '../../core/widgets/load_more_footer.dart';
 
@@ -89,6 +90,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         ),
       ),
       const ContactRequestsRow(),
+      const GroupInvitesRow(),
     ];
     return Scaffold(
       appBar: AppBar(

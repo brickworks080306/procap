@@ -12,6 +12,7 @@ import '../profile/profile_photo.dart';
 import 'chat_controller.dart';
 import 'chat_repository.dart';
 import 'chats_controller.dart';
+import 'group_invites.dart';
 import 'people_picker.dart';
 
 /// A group's members, like WhatsApp's group info: admins add people and remove members; anyone can leave.
@@ -88,7 +89,12 @@ class GroupInfoScreen extends ConsumerWidget {
             onTap: () async {
               final people = await _pickPeople(context, {for (final member in info.members) member.id});
               if (people.isNotEmpty && context.mounted) {
-                await _change(context, ref, (repository) => repository.addGroupMembers(conversationId, people));
+                final l10n = AppLocalizations.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+                await _change(context, ref, (repository) async {
+                  await repository.addGroupMembers(conversationId, people);
+                  await tellGroupInvitesSent(messenger, l10n, repository, conversationId, people);
+                });
               }
             },
           ),
@@ -111,7 +117,7 @@ class GroupInfoScreen extends ConsumerWidget {
     );
   }
 
-  /// A sheet of the reader's connections not yet in the group; returns the ones ticked.
+  /// A sheet of people not yet in the group (connections, or anyone found by name); returns the ones ticked.
   Future<List<String>> _pickPeople(BuildContext context, Set<String> inGroup) async {
     final l10n = AppLocalizations.of(context);
     final chosen = <String>{};

@@ -3142,4 +3142,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String nearbyRadius(int km) {
     return '$km किमी';
   }
+
+  @override
+  String get searchPeopleByName => 'किसी को भी नाम से खोजें';
+
+  @override
+  String get searchNoPeople => 'इस नाम से कोई नहीं मिला';
+
+  @override
+  String get groupInvites => 'ग्रुप के न्योते';
+
+  @override
+  String groupInviteFrom(String name) {
+    return '$name ने आपको बुलाया है';
+  }
+
+  @override
+  String get groupInviteJoin => 'जुड़ें';
+
+  @override
+  String get groupInviteDecline => 'मना करें';
+
+  @override
+  String get groupInviteDeclined => 'न्योता मना किया';
+
+  @override
+  String get groupInvitesEmpty => 'अभी कोई ग्रुप न्योता नहीं';
+
+  @override
+  String groupInvitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोगों को जुड़ने का न्योता भेजा',
+      one: '1 व्यक्ति को जुड़ने का न्योता भेजा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyGroupInvite(String name) {
+    return '$name ने आपको एक ग्रुप में बुलाया है';
+  }
+
+  @override
+  String get notifySettingGroupInvites => 'ग्रुप के न्योते';
 }

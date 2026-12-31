@@ -3171,4 +3171,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String nearbyRadius(int km) {
     return '$km km';
   }
+
+  @override
+  String get searchPeopleByName => 'Search anyone by name';
+
+  @override
+  String get searchNoPeople => 'Nobody found by that name';
+
+  @override
+  String get groupInvites => 'Group invites';
+
+  @override
+  String groupInviteFrom(String name) {
+    return '$name invited you';
+  }
+
+  @override
+  String get groupInviteJoin => 'Join';
+
+  @override
+  String get groupInviteDecline => 'Decline';
+
+  @override
+  String get groupInviteDeclined => 'Invite declined';
+
+  @override
+  String get groupInvitesEmpty => 'No group invites right now';
+
+  @override
+  String groupInvitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Request to join sent to $count people',
+      one: 'Request to join sent to 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifyGroupInvite(String name) {
+    return '$name invited you to a group';
+  }
+
+  @override
+  String get notifySettingGroupInvites => 'Group invites';
 }

@@ -27,6 +27,7 @@ import '../features/chat/chat_cache.dart';
 import '../features/chat/chat_screen.dart';
 import '../features/chat/chats_screen.dart';
 import '../features/chat/group_info_screen.dart';
+import '../features/chat/group_invites.dart';
 import '../features/chat/new_group_screen.dart';
 import '../features/feed/comments_screen.dart';
 import '../features/games/games_screen.dart';
@@ -171,6 +172,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _route(path: '/chats/new-group', builder: (context, state) => const NewGroupScreen()),
       _route(path: '/chats/company-requests', builder: (context, state) => const ContactRequestsScreen()),
+      _route(path: '/chats/group-invites', builder: (context, state) => const GroupInvitesScreen()),
       _route(
         path: '/chats/:conversationId',
         builder: (context, state) => ChatScreen(conversationId: state.pathParameters['conversationId']!),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:procap/features/chat/chat_message.dart';
 import 'package:procap/features/chat/chat_repository.dart';
+import 'package:procap/features/chat/group_invites.dart';
 import 'package:procap/features/chat/chat_summary.dart';
 
 import 'fake_auth_service.dart';
@@ -55,15 +56,61 @@ class FakeChatRepository implements ChatRepository {
     final conversationId = 'group-${infos.length}';
     infos[conversationId] = ChatInfo(
       groupTitle: title,
-      members: [const ChatMember(id: FakeAuthService.userId, name: 'Asha Sharma', isAdmin: true), for (final id in people) ChatMember(id: id, name: id)],
+      members: [
+        const ChatMember(id: FakeAuthService.userId, name: 'Asha Sharma', isAdmin: true),
+        for (final id in people)
+          if (!strangers.contains(id)) ChatMember(id: id, name: id),
+      ],
     );
+    invited[conversationId] = {...?invited[conversationId], ...people.where(strangers.contains)};
     return conversationId;
   }
 
   @override
   Future<void> addGroupMembers(String conversationId, List<String> people) async {
     final info = infos[conversationId]!;
-    infos[conversationId] = ChatInfo(groupTitle: info.groupTitle, members: [...info.members, for (final id in people) ChatMember(id: id, name: id)]);
+    infos[conversationId] = ChatInfo(groupTitle: info.groupTitle, members: [
+      ...info.members,
+      for (final id in people)
+        if (!strangers.contains(id)) ChatMember(id: id, name: id),
+    ]);
+    invited[conversationId] = {...?invited[conversationId], ...people.where(strangers.contains)};
+  }
+
+  /// People who are neither connections nor followers: the server invites them instead of adding them.
+  final Set<String> strangers = {};
+
+  /// Per group, the people asked to join who have not answered.
+  final Map<String, Set<String>> invited = {};
+
+  /// Invites waiting for the reader.
+  List<GroupInvite> groupInvites = [];
+  final List<String> joined = [];
+  final List<String> declined = [];
+  Object? answerError;
+
+  @override
+  Future<int> sentGroupInviteCount(String conversationId, List<String> people) async =>
+      people.where((id) => invited[conversationId]?.contains(id) ?? false).length;
+
+  @override
+  Future<List<GroupInvite>> fetchGroupInvites({GroupInvite? after}) async {
+    final start = after == null ? 0 : groupInvites.indexOf(after) + 1;
+    return groupInvites.skip(start).take(groupInvitesPageSize).toList();
+  }
+
+  @override
+  Future<void> acceptGroupInvite(String conversationId) async {
+    if (answerError case final error?) throw error;
+    joined.add(conversationId);
+    groupInvites = [...groupInvites.where((invite) => invite.conversationId != conversationId)];
+  }
+
+  @override
+  Future<void> declineGroupInvite(String conversationId) async {
+    if (answerError case final error?) throw error;
+    declined.add(conversationId);
+    groupInvites = [...groupInvites.where((invite) => invite.conversationId != conversationId)];
   }
 
   @override

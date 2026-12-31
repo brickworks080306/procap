@@ -8,6 +8,7 @@ import '../../core/photo_compress.dart';
 import '../../core/random_uuid.dart';
 import '../../core/upload_once.dart';
 import 'chat_message.dart';
+import 'group_invites.dart';
 import 'chat_summary.dart';
 import '../../core/time_cursor.dart';
 
@@ -18,6 +19,9 @@ const chatPageSize = 50;
 
 /// Chats per page of the chat list; matches my_chats() in the database.
 const chatListPageSize = 20;
+
+/// Group invites per page; the server's my_group_invites returns this many.
+const groupInvitesPageSize = 20;
 
 /// Someone in a chat, with how far their phone has received and shown its messages (for the ticks).
 class ChatMember {
@@ -101,11 +105,37 @@ class ChatRepository {
     );
   }
 
-  /// Creates a group with the reader as admin and [people] (their connections) as members. Returns its id.
+  /// Creates a group with the reader as admin. Of [people], connections and followers join at once; anyone else
+  /// is asked to join (see [sentGroupInviteCount]). Returns its id.
   Future<String> createGroup(String title, List<String> people) =>
       _client.rpc<String>('create_group', params: {'title': title, 'people': people});
 
-  /// Admins only: adds connections to the group.
+  /// How many of [people] were asked to join the group rather than put in it, and have not answered yet.
+  Future<int> sentGroupInviteCount(String conversationId, List<String> people) async => (await _client
+          .from('group_invites')
+          .select('invitee_id')
+          .eq('conversation_id', conversationId)
+          .inFilter('invitee_id', people)
+          .count(CountOption.exact))
+      .count;
+
+  /// Group invites waiting for the reader, newest first, [groupInvitesPageSize] at a time, continuing after [after].
+  Future<List<GroupInvite>> fetchGroupInvites({GroupInvite? after}) async {
+    final rows = await _client.rpc<List<dynamic>>('my_group_invites', params: {
+      if (after != null) 'before_at': after.createdAt.toUtc().toIso8601String(),
+      if (after != null) 'before_id': after.conversationId,
+    });
+    return [for (final row in rows) GroupInvite.fromRow(row as Map<String, dynamic>)];
+  }
+
+  /// The reader joins the group they were invited to.
+  Future<void> acceptGroupInvite(String conversationId) =>
+      _client.rpc<void>('accept_group_invite', params: {'conversation': conversationId});
+
+  Future<void> declineGroupInvite(String conversationId) =>
+      _client.rpc<void>('decline_group_invite', params: {'conversation': conversationId});
+
+  /// Admins only: adds people to the group the same way as [createGroup].
   Future<void> addGroupMembers(String conversationId, List<String> people) =>
       _client.rpc<void>('add_group_members', params: {'conversation': conversationId, 'people': people});
 

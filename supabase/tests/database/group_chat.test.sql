@@ -1,8 +1,8 @@
--- Groups: created from connections, admins add and remove, anyone leaves, a group always keeps an admin.
+-- Groups: connections join at once (strangers are invited, see group_invites.test.sql), admins add and remove, anyone leaves, a group always keeps an admin.
 -- Ticks: delivered and read times move forward only, never past the newest message, and are pushed to the chat.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 insert into auth.users (id, phone, aud, role)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '9100000000' || n, 'authenticated', 'authenticated'
@@ -31,8 +31,10 @@ select is((select count(*) from public.conversation_members where conversation_i
   'a group of five: the creator and four connections');
 select is((select role from public.conversation_members where conversation_id = (select id from grp)
   and user_id = 'a0000000-0000-0000-0000-000000000001'), 'admin', 'the creator is admin');
-select throws_ok($$select public.create_group('Spam', array['a0000000-0000-0000-0000-000000000007']::uuid[])$$,
-  'P0001', 'not_connected', 'only connections can be put in a group');
+select lives_ok($$select public.create_group('Strangers', array['a0000000-0000-0000-0000-000000000007']::uuid[])$$,
+  'a group can be made with a stranger in the list');
+select ok(not exists (select 1 from public.conversation_members where user_id = 'a0000000-0000-0000-0000-000000000007'),
+  'but the stranger is not put in it: they are invited instead (group_invites.test.sql)');
 select throws_ok($$select public.create_group('   ', array['a0000000-0000-0000-0000-000000000002']::uuid[])$$,
   '23514', null, 'a group needs a name');
 

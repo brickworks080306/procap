@@ -5314,6 +5314,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{km} km'**
   String nearbyRadius(int km);
+
+  /// No description provided for @searchPeopleByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search anyone by name'**
+  String get searchPeopleByName;
+
+  /// No description provided for @searchNoPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody found by that name'**
+  String get searchNoPeople;
+
+  /// No description provided for @groupInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Group invites'**
+  String get groupInvites;
+
+  /// No description provided for @groupInviteFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you'**
+  String groupInviteFrom(String name);
+
+  /// No description provided for @groupInviteJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get groupInviteJoin;
+
+  /// No description provided for @groupInviteDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get groupInviteDecline;
+
+  /// No description provided for @groupInviteDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite declined'**
+  String get groupInviteDeclined;
+
+  /// No description provided for @groupInvitesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No group invites right now'**
+  String get groupInvitesEmpty;
+
+  /// After making a group or adding people: people who are not connections or followers are asked first.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Request to join sent to 1 person} other{Request to join sent to {count} people}}'**
+  String groupInvitesSent(int count);
+
+  /// No description provided for @notifyGroupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to a group'**
+  String notifyGroupInvite(String name);
+
+  /// No description provided for @notifySettingGroupInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Group invites'**
+  String get notifySettingGroupInvites;
 }
 
 class _AppLocalizationsDelegate

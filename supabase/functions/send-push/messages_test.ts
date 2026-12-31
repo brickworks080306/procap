@@ -29,6 +29,11 @@ Deno.test("a comment like says who liked it and opens the post's comments", () =
   assertEquals([content.body, content.route], ["Ravi Sharma liked your comment", "/home/posts/post-1/comments"]);
 });
 
+Deno.test("a group invite says who asked and opens the group invites", () => {
+  const content = pushContent({ ...base, kind: "group_invite" });
+  assertEquals([content.body, content.route], ["Ravi Sharma invited you to a group. Tap to join", "/chats/group-invites"]);
+});
+
 Deno.test("the text follows the reader's language", () => {
   assertEquals(pushContent({ ...base, language: "hi" }).body, "Ravi Sharma ने आपकी पोस्ट लाइक की");
 });

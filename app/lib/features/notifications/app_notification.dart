@@ -15,7 +15,8 @@ enum NotificationKind {
   followRequested('follow_requested', Icons.lock_outline),
   followAccepted('follow_accepted', Icons.how_to_reg_outlined),
   teamInvite('team_invite', Icons.group_add_outlined),
-  teamJoined('team_joined', Icons.groups_outlined);
+  teamJoined('team_joined', Icons.groups_outlined),
+  groupInvite('group_invite', Icons.group_add);
 
   const NotificationKind(this.code, this.icon);
 
@@ -37,6 +38,7 @@ enum NotificationKind {
         NotificationKind.followAccepted => l10n.notifySettingFollowAccepted,
         NotificationKind.teamInvite => l10n.notifySettingTeamInvites,
         NotificationKind.teamJoined => l10n.notifySettingTeamJoined,
+        NotificationKind.groupInvite => l10n.notifySettingGroupInvites,
       };
 }
 
@@ -127,6 +129,7 @@ class AppNotification {
       NotificationKind.followAccepted => l10n.notifyFollowAccepted(name),
       NotificationKind.teamInvite => l10n.notifyTeamInvite(name),
       NotificationKind.teamJoined => l10n.notifyTeamJoined(name),
+      NotificationKind.groupInvite => l10n.notifyGroupInvite(name),
       // Notices from the ProCap team, which cannot be turned off.
       null => switch (kindCode) {
           'content_removed' => l10n.notifyContentRemoved,
@@ -159,6 +162,7 @@ class AppNotification {
           actorId == null ? null : '/home/people/$actorId',
         NotificationKind.followRequested => '/home/notifications/follow-requests',
         NotificationKind.teamInvite => '/profile?tab=team',
+        NotificationKind.groupInvite => '/chats/group-invites',
         null => switch (kindCode) {
             'verification_rejected' => '/profile/verify',
             'business_approved' || 'business_rejected' => '/profile/business',

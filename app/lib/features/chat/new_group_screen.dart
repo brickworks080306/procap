@@ -8,9 +8,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import 'chat_repository.dart';
+import 'group_invites.dart';
 import 'people_picker.dart';
 
-/// A new group, like WhatsApp: a name, then tick the connections to add, then Create group.
+/// A new group, like WhatsApp: a name, then tick connections or people found by name, then Create group.
 class NewGroupScreen extends ConsumerStatefulWidget {
   const NewGroupScreen({super.key});
 
@@ -34,13 +35,17 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
 
   Future<void> _create() async {
     final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(chatRepositoryProvider);
+    final people = _chosen.toList();
     setState(() {
       _creating = true;
       _error = null;
     });
     try {
-      final conversationId = await ref.read(chatRepositoryProvider).createGroup(_nameController.text.trim(), _chosen.toList());
+      final conversationId = await repository.createGroup(_nameController.text.trim(), people);
       if (mounted) context.pushReplacement('/chats/$conversationId');
+      await tellGroupInvitesSent(messenger, l10n, repository, conversationId, people);
     } catch (error) {
       if (mounted) setState(() => _error = friendlyErrorMessage(error, l10n));
     } finally {

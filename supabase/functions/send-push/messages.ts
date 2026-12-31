@@ -52,6 +52,7 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       follow_accepted: (name) => `${name} accepted your follow request`,
       team_invite: (name) => `${name} wants to add you to their team`,
       team_joined: (name) => `${name} joined your team`,
+      group_invite: (name) => `${name} invited you to a group. Tap to join`,
       contact_request: (name) => `${name} from a company sent you an offer. Tap to see it`,
       content_removed: () => "We removed something you shared because it broke the ProCap rules",
       moderation_warning: () =>
@@ -83,6 +84,7 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       follow_accepted: (name) => `${name} ने आपकी फ़ॉलो रिक्वेस्ट मंज़ूर की`,
       team_invite: (name) => `${name} आपको अपनी टीम में जोड़ना चाहते हैं`,
       team_joined: (name) => `${name} आपकी टीम में जुड़े`,
+      group_invite: (name) => `${name} ने आपको एक ग्रुप में बुलाया है। जुड़ने के लिए टैप करें`,
       contact_request: (name) => `एक कंपनी से ${name} ने आपको ऑफ़र भेजा है। देखने के लिए टैप करें`,
       content_removed: () => "आपकी शेयर की गई चीज़ ProCap के नियम तोड़ती थी, इसलिए हमने उसे हटा दिया",
       moderation_warning: () =>
@@ -117,6 +119,8 @@ function notificationRoute(push: QueuedPush): string {
       return "/home/notifications/follow-requests";
     case "team_invite":
       return "/profile?tab=team";
+    case "group_invite":
+      return "/chats/group-invites";
     case "verification_rejected":
       return "/profile/verify";
     case "business_approved":

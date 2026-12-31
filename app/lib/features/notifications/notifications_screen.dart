@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/line_icon.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
+import '../chat/group_invites.dart';
 import '../feed/comment_like_button.dart';
 import '../feed/post_card.dart';
 import '../network/network_providers.dart';
@@ -183,17 +184,18 @@ class _ShowMore extends StatelessWidget {
   }
 }
 
-class _NotificationRow extends StatelessWidget {
+class _NotificationRow extends ConsumerWidget {
   const _NotificationRow({required this.notification});
 
   final AppNotification notification;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final route = notification.route;
     final comment = notification.comment;
+    final pendingInvites = {...?ref.watch(groupInvitesProvider).value?.items.map((invite) => invite.conversationId)};
     return ListTile(
       tileColor: notification.readAt == null ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35) : null,
       minVerticalPadding: Spacing.x3,
@@ -225,6 +227,12 @@ class _NotificationRow extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
             ),
           Text(postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag())),
+          // Answered right here while the invite still waits, like Facebook's group invites.
+          if (notification.kind == NotificationKind.groupInvite && pendingInvites.contains(notification.subjectId))
+            Padding(
+              padding: const EdgeInsets.only(top: Spacing.x2),
+              child: GroupInviteButtons(key: ValueKey(notification.subjectId), conversationId: notification.subjectId!),
+            ),
         ],
       ),
       // Someone else's comment can be liked right here; a like on the reader's own comment cannot.
