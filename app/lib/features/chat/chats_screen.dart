@@ -16,9 +16,11 @@ import '../companies/contact_requests_screen.dart';
 import '../feed/post_card.dart';
 import '../levels/person_level.dart';
 import '../profile/profile_photo.dart';
+import '../search/search_repository.dart';
 import 'chat_message.dart';
 import 'chat_summary.dart';
 import 'group_avatar.dart';
+import 'chat_people_search.dart';
 import 'group_invites.dart';
 import 'chats_controller.dart';
 import '../../core/widgets/load_more_footer.dart';
@@ -118,6 +120,8 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         child: switch (chats) {
           AsyncValue(:final value?) => () {
               final shown = value.chats.where(_shows).toList();
+              // From the server's minimum on, people matching the name come after the chats, to start a chat with.
+              final searchingPeople = _search.length >= searchMinLength;
               return ListView.builder(
                 padding: const EdgeInsets.only(bottom: Spacing.x8 * 2),
                 itemCount: header.length + shown.length + 1,
@@ -125,6 +129,13 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                   if (index < header.length) return header[index];
                   final row = index - header.length;
                   if (row < shown.length) return _ChatRow(chat: shown[row]);
+                  if (searchingPeople) {
+                    return ChatPeopleResults(
+                      query: _search,
+                      exclude: {for (final chat in shown) ?chat.otherPersonId},
+                      nothingAbove: shown.isEmpty,
+                    );
+                  }
                   if (shown.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.all(Spacing.x6),
