@@ -55,7 +55,7 @@ class CommentTile extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(comment.authorName, style: theme.textTheme.titleSmall),
+                        Text(comment.authorName, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                         Text(comment.body, style: theme.textTheme.bodyLarge),
                       ],
                     ),
