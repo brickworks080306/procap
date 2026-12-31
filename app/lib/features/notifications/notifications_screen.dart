@@ -226,7 +226,8 @@ class _NotificationRow extends ConsumerWidget {
               margin: const EdgeInsets.only(top: Spacing.x2),
               padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest,
+                // The comment bubbles' colour (comment_tile.dart), which stands out from the page in both modes.
+                color: theme.colorScheme.surface,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(Radii.inner),
                   topRight: Radius.circular(Radii.card),
