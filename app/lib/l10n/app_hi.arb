@@ -889,5 +889,6 @@
   "notifyGroupInvite": "{name} ने आपको एक ग्रुप में बुलाया है",
   "notifySettingGroupInvites": "ग्रुप के न्योते",
   "appUpdateReady": "नया वर्शन तैयार है",
-  "appUpdateButton": "अपडेट करें"
+  "appUpdateButton": "अपडेट करें",
+  "replySent": "जवाब भेज दिया"
 }

@@ -1294,5 +1294,6 @@
   "notifySettingGroupInvites": "Group invites",
   "appUpdateReady": "New version ready",
   "@appUpdateReady": {"description": "Bar at the top when a newer version of the app is live."},
-  "appUpdateButton": "Update"
+  "appUpdateButton": "Update",
+  "replySent": "Reply sent"
 }

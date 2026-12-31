@@ -87,7 +87,7 @@ class AppNotification {
 
   static const columns = 'id, kind, created_at, actor_id, subject_id, read_at, '
       'actor:profiles!notifications_actor_id_fkey(full_name, avatar_path), '
-      'comment:post_comments!notifications_comment_id_fkey(id, body, like_count, my_like:comment_likes(user_id))';
+      'comment:post_comments!notifications_comment_id_fkey(id, parent_id, body, like_count, my_like:comment_likes(user_id))';
 
   NotificationKind? get kind => NotificationKind.fromCode(kindCode);
 
@@ -106,6 +106,7 @@ class AppNotification {
           ? null
           : NotifiedComment(
               id: comment['id'] as String,
+              parentId: comment['parent_id'] as String?,
               body: comment['body'] as String,
               likeCount: comment['like_count'] as int,
               likedByMe: (comment['my_like'] as List<dynamic>).isNotEmpty,
@@ -176,9 +177,12 @@ class AppNotification {
 
 /// The comment a notification is about, as the list shows it.
 class NotifiedComment {
-  const NotifiedComment({required this.id, required this.body, required this.likeCount, required this.likedByMe});
+  const NotifiedComment({required this.id, this.parentId, required this.body, required this.likeCount, required this.likedByMe});
 
   final String id;
+
+  /// The comment this one replies to, or null for a comment on the post itself.
+  final String? parentId;
   final String body;
   final int likeCount;
   final bool likedByMe;

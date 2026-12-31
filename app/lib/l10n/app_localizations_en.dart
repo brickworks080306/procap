@@ -3222,4 +3222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appUpdateButton => 'Update';
+
+  @override
+  String get replySent => 'Reply sent';
 }

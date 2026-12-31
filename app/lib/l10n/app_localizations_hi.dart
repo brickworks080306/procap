@@ -3193,4 +3193,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get appUpdateButton => 'अपडेट करें';
+
+  @override
+  String get replySent => 'जवाब भेज दिया';
 }

@@ -90,6 +90,66 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
 
+  testWidgets('Reply answers a comment right from its notification, in the comment\'s thread', (tester) async {
+    usePhoneScreen(tester);
+    final comments = FakeCommentsRepository();
+    await pumpProCapApp(
+      tester,
+      comments: comments,
+      notifications: FakeNotificationsRepository(notifications: [
+        sampleNotification(2, 'comment_replied', actorName: 'Neha Jain', subjectId: 'p1',
+            comment: const NotifiedComment(id: 'r1', parentId: 'c0', body: 'Which sector?', likeCount: 0, likedByMe: false)),
+        sampleNotification(1, 'post_commented',
+            subjectId: 'p1', comment: const NotifiedComment(id: 'c1', body: 'Is the plot still available?', likeCount: 0, likedByMe: false)),
+      ]),
+    );
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reply').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Replying to Ravi Meena'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Yes, still available');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(comments.threads[(postId: 'p1', parentId: 'c1')]!.single.body, 'Yes, still available');
+    expect(find.text('Reply sent'), findsOneWidget);
+
+    await tester.tap(find.text('Reply').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Sector 26');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(comments.threads[(postId: 'p1', parentId: 'c0')]!.single.body, 'Sector 26',
+        reason: 'a reply to a reply joins the same thread, since replies are one level deep');
+  });
+
+  testWidgets('a reply that fails keeps the box open with what went wrong', (tester) async {
+    usePhoneScreen(tester);
+    final comments = FakeCommentsRepository()..addError = Exception('offline');
+    await pumpProCapApp(
+      tester,
+      comments: comments,
+      notifications: FakeNotificationsRepository(notifications: [
+        sampleNotification(1, 'post_commented',
+            subjectId: 'p1', comment: const NotifiedComment(id: 'c1', body: 'Price?', likeCount: 0, likedByMe: false)),
+      ]),
+    );
+    await tester.tap(bell());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reply'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Call me');
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Replying to Ravi Meena'), findsOneWidget, reason: 'the box stays open');
+    expect(find.text('Call me'), findsOneWidget, reason: 'what was typed is kept');
+    expect(find.text('Reply sent'), findsNothing);
+  });
+
   testWidgets('a like on my comment shows the comment, without a heart to like my own words', (tester) async {
     usePhoneScreen(tester);
     await pumpProCapApp(
@@ -105,6 +165,7 @@ void main() {
     expect(find.text('Ravi Meena liked your comment'), findsOneWidget);
     expect(find.text('Sector 26, near the park'), findsOneWidget);
     expect(find.byTooltip('Like'), findsNothing);
+    expect(find.text('Reply'), findsNothing, reason: 'nothing to answer in a like on my own comment');
   });
 
   test('only the last 30 days are shown', () {

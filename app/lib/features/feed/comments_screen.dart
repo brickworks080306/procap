@@ -14,8 +14,8 @@ import 'comments_controller.dart';
 import 'feed_controller.dart';
 import '../../core/widgets/empty_state.dart';
 
-/// Same limit as the database.
-const _maxCommentLength = 1000;
+/// The longest comment or reply, in characters: the same limit as the database.
+const maxCommentLength = 1000;
 
 /// A post's comments, oldest first, with replies under each comment, and a box at the bottom to write one,
 /// like Facebook. Tapping Reply on a comment makes the next comment a reply to it.
@@ -182,13 +182,13 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                     minLines: 1,
                     maxLines: 4,
                     textCapitalization: TextCapitalization.sentences,
-                    inputFormatters: [CodePointLimitFormatter(_maxCommentLength)],
+                    inputFormatters: [CodePointLimitFormatter(maxCommentLength)],
                     decoration: InputDecoration(
                       hintText: l10n.writeComment,
                       hintMaxLines: 1,
                       suffixIcon: EmojiButton(
                         controller: _bodyController,
-                        maxLength: _maxCommentLength,
+                        maxLength: maxCommentLength,
                         onChanged: (_) => setState(() => _error = null),
                       ),
                     ),

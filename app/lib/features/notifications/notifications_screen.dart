@@ -15,6 +15,7 @@ import '../network/network_providers.dart';
 import '../profile/profile_photo.dart';
 import '../profile/profile_providers.dart';
 import 'app_notification.dart';
+import 'notification_reply.dart';
 import 'notifications_providers.dart';
 import 'notifications_repository.dart';
 import '../../core/widgets/empty_state.dart';
@@ -242,12 +243,24 @@ class _NotificationRow extends ConsumerWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.only(top: Spacing.x1),
-            child: Text(
-              postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag()),
-              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
+          // Wraps on narrow screens and with long Hindi words instead of running off the edge.
+          Wrap(
+            spacing: Spacing.x2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag()),
+                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              // Their comment can be answered right here; a like on the reader's own comment has nothing to answer.
+              if (comment != null && notification.subjectId != null && notification.kind != NotificationKind.commentLiked)
+                TextButton(
+                  style: inlineTextButtonStyle,
+                  onPressed: () => replyFromNotification(context,
+                      postId: notification.subjectId!, comment: comment, name: notification.actorName ?? l10n.someone),
+                  child: Text(l10n.reply),
+                ),
+            ],
           ),
           // Answered right here while the invite still waits, like Facebook's group invites.
           if (notification.kind == NotificationKind.groupInvite && pendingInvites.contains(notification.subjectId))
