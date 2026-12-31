@@ -9,6 +9,7 @@ class FakePushMessaging implements PushMessaging {
   final String? token;
   final String? initial;
   final opened = StreamController<String>.broadcast();
+  final arrived = StreamController<ForegroundPush>.broadcast();
 
   /// Tokens the app saved for the signed-in person, in order.
   final List<String> savedTokens = [];
@@ -26,6 +27,9 @@ class FakePushMessaging implements PushMessaging {
 
   @override
   Stream<String> get openedRoutes => opened.stream;
+
+  @override
+  Stream<ForegroundPush> get foreground => arrived.stream;
 
   @override
   Future<void> forget() async => forgotten++;

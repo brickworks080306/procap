@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/event_logger.dart';
 import '../../core/paged_list.dart';
 import 'feed_repository.dart';
+import 'live_post_counts.dart';
 import 'post.dart';
 
 /// A photo grid's posts (or a profile's thoughts), newest first, shared with the full-screen viewer so both show the
@@ -70,6 +71,10 @@ abstract class PostListController extends PagedListController<Post> {
       _inFlight.remove('like ${post.id}');
     }
   }
+
+  /// Called when the server sends the post's new counts, so they change while the reader looks at it.
+  void countsChanged(String postId, PostCounts counts) =>
+      updateWhere((item) => item.id == postId, (item) => item.withCounts(likes: counts.likes, comments: counts.comments));
 
   /// Called after the author edited the post, so this list shows the new text without reloading.
   void postEdited(Post saved) => updateWhere((item) => item.id == saved.id, (item) => item.withTextOf(saved));

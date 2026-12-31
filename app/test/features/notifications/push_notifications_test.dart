@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/feed/comments_screen.dart';
+import 'package:procap/features/notifications/in_app_push.dart';
 import 'package:procap/features/notifications/push_notifications.dart';
 
 import '../../support/fake_feed_repository.dart';
@@ -45,6 +46,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CommentsScreen), findsOneWidget);
+  });
+
+  testWidgets('a push while the app is open drops in at the top, updates the bell, and opens its screen when tapped',
+      (tester) async {
+    usePhoneScreen(tester);
+    final push = FakePushMessaging();
+    final notifications = FakeNotificationsRepository();
+    await pumpProCapApp(tester, push: push, notifications: notifications, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
+
+    notifications.notifications = [sampleNotification(1, 'post_commented', subjectId: 'p1')];
+    push.arrived.add((title: 'ProCap', body: 'Navya commented: Nice plot', route: '/home/posts/p1/comments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Navya commented: Nice plot'), findsOneWidget);
+    expect(find.descendant(of: find.byTooltip('Notifications'), matching: find.text('1')), findsOneWidget);
+
+    await tester.tap(find.text('Navya commented: Nice plot'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CommentsScreen), findsOneWidget);
+    expect(find.text('Navya commented: Nice plot'), findsNothing);
+  });
+
+  testWidgets('the banner goes away on its own, and is not shown on the screen it is about', (tester) async {
+    usePhoneScreen(tester);
+    final push = FakePushMessaging();
+    await pumpProCapApp(tester, push: push, feeds: FakeFeedRepository(posts: [samplePost(id: 'p1')]));
+
+    push.arrived.add((title: 'ProCap', body: 'Ravi liked your post', route: '/home/notifications'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Ravi liked your post'), findsOneWidget);
+    await tester.pump(inAppPushShownFor);
+    expect(find.text('Ravi liked your post'), findsNothing);
+
+    push.opened.add('/home/posts/p1/comments');
+    await tester.pumpAndSettle();
+    push.arrived.add((title: 'ProCap', body: 'Navya commented: Nice plot', route: '/home/posts/p1/comments'));
+    await tester.pumpAndSettle();
+    expect(find.text('Navya commented: Nice plot'), findsNothing);
   });
 
   test('a push can only open screens inside the app', () {

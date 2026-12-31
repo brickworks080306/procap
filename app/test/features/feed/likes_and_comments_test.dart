@@ -9,6 +9,7 @@ import '../../support/fake_comments_repository.dart';
 import '../../support/fake_connections_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_file_sharer.dart';
+import '../../support/fake_live_post_counts.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -35,6 +36,23 @@ void main() {
     await openFeed(tester);
 
     expect(find.text('12 likes · 1 comment'), findsOneWidget);
+  });
+
+  testWidgets('likes and comments by others show up while the post is on screen, without reloading', (tester) async {
+    usePhoneScreen(tester);
+    final live = FakeLivePostCounts();
+    await pumpProCapApp(
+      tester,
+      feeds: FakeFeedRepository(posts: [samplePost(id: postId, likeCount: 12, commentCount: 1)]),
+      livePostCounts: live,
+    );
+    await openFeed(tester);
+    expect(live.watched, contains(postId));
+
+    live.send(postId, (likes: 13, comments: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.text('13 likes · 2 comments'), findsOneWidget);
   });
 
   testWidgets('tapping Like likes the post at once, and tapping again takes it back', (tester) async {

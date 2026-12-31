@@ -23,6 +23,7 @@ import 'boost_post_sheet.dart';
 import 'edit_post_sheet.dart';
 import 'feed_controller.dart';
 import 'feed_repository.dart';
+import 'live_post_counts.dart';
 import 'photo_feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
@@ -455,6 +456,12 @@ class _PostActions extends ConsumerWidget {
     }
 
     final list = this.list;
+    // Counts change live while the post is on screen, like Facebook.
+    ref.listen(livePostCountsProvider(post.id), (_, next) {
+      final counts = next.value;
+      if (counts == null) return;
+      list == null ? ref.read(feedProvider(feedTag).notifier).countsChanged(post.id, counts) : list(ref).countsChanged(post.id, counts);
+    });
     Future<void> toggleLike() => run(
       () => list == null ? ref.read(feedProvider(feedTag).notifier).toggleLike(post.id) : list(ref).toggleLike(post),
     );

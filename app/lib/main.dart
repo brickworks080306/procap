@@ -14,6 +14,7 @@ import 'core/page_frame.dart';
 import 'core/app_update/app_update.dart';
 import 'features/auth/secure_session_storage.dart';
 import 'features/auth/sign_in_return.dart';
+import 'features/notifications/in_app_push.dart';
 import 'features/levels/badge_celebration.dart';
 import 'l10n/app_localizations.dart';
 
@@ -62,10 +63,12 @@ class ProCapApp extends ConsumerWidget {
       // One app for every screen: phones as designed, tablets and computers with a side menu and a centred column.
       builder: (context, child) {
         final app = AppUpdateBar(
-          child: SignInReturnMessage(
+          child: InAppPushBanner(
+            child: SignInReturnMessage(
             child: TapRecorder(
               child: PageFrame(child: BadgeCelebrations(child: child!)),
             ),
+          ),
           ),
         );
         return intro ? ProcapIntro(child: app) : app;

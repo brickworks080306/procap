@@ -44,6 +44,7 @@ import 'package:procap/features/tours/tour_video.dart';
 import 'package:procap/features/tours/tours_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
+import 'package:procap/features/feed/live_post_counts.dart';
 import 'package:procap/core/live_signals.dart';
 import 'package:procap/core/app_update/app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,6 +87,7 @@ import 'fake_tours_repository.dart';
 import 'fake_video_picker.dart';
 import 'fake_voice_recorder.dart';
 import 'fake_verification_repository.dart';
+import 'fake_live_post_counts.dart';
 import 'fake_live_signals_repository.dart';
 import 'fake_app_version_source.dart';
 
@@ -197,6 +199,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakePushMessaging? push,
   FakeVideoPicker? videos,
   FakeLiveSignalsRepository? liveSignals,
+  FakeLivePostCounts? livePostCounts,
   FakeAppVersionSource? appVersion,
 }) async {
   // ProCap is built for phones first: a test that did not choose a screen runs on a phone-sized one, not on the test
@@ -232,6 +235,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
         liveSignalsRepositoryProvider.overrideWithValue(liveSignals ?? FakeLiveSignalsRepository()),
+        livePostCountsRepositoryProvider.overrideWithValue(livePostCounts ?? FakeLivePostCounts()),
         if (appVersion != null) appVersionSourceProvider.overrideWithValue(appVersion),
         pushMessagingProvider.overrideWithValue(push),
         if (push != null) pushTokensProvider.overrideWithValue(FakePushTokens(push)),

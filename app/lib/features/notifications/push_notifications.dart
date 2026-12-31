@@ -8,6 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/router.dart';
 import '../auth/auth_service.dart';
+import '../chat/chats_controller.dart';
+import 'in_app_push.dart';
+import 'notifications_providers.dart';
 
 // Firebase settings, set at build time like the Supabase ones (see README). Without them the app runs with in-app
 // notifications only.
@@ -17,6 +20,9 @@ const _senderId = String.fromEnvironment('FIREBASE_SENDER_ID');
 const _androidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
 const _webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
 const _vapidKey = String.fromEnvironment('FIREBASE_VAPID_KEY');
+
+/// A push that arrived while the app was open and on screen.
+typedef ForegroundPush = ({String title, String body, String route});
 
 /// The phone's push service, behind an interface so tests use a fake.
 abstract interface class PushMessaging {
@@ -29,6 +35,10 @@ abstract interface class PushMessaging {
 
   /// Screens to open when a push is tapped while the app runs in the background.
   Stream<String> get openedRoutes;
+
+  /// Pushes that arrive while the app is open and on screen: the phone and the browser show nothing for these, so
+  /// the app shows its own banner.
+  Stream<ForegroundPush> get foreground;
 
   /// Signing out: this install's token stops working, so the last account's pushes stop arriving.
   Future<void> forget();
@@ -80,6 +90,16 @@ class FirebasePushMessaging implements PushMessaging {
       FirebaseMessaging.onMessageOpenedApp.map((message) => message.data['route']).where((route) => route is String).cast();
 
   @override
+  Stream<ForegroundPush> get foreground async* {
+    await _started;
+    yield* FirebaseMessaging.onMessage.map((message) => (
+          title: message.notification?.title ?? '',
+          body: message.notification?.body ?? '',
+          route: message.data['route'] as String? ?? '',
+        ));
+  }
+
+  @override
   Future<void> forget() async {
     // The classic token's pair to getToken() above.
     // ignore: deprecated_member_use
@@ -125,6 +145,12 @@ final pushSetupProvider = FutureProvider<void>((ref) async {
 
     final opened = messaging.openedRoutes.listen(open);
     ref.onDispose(opened.cancel);
+    final shown = messaging.foreground.listen((push) {
+      ref.invalidate(unreadNotificationsProvider);
+      ref.invalidate(unreadChatsProvider);
+      if (isAppRoute(push.route)) ref.read(inAppPushProvider.notifier).show(push);
+    });
+    ref.onDispose(shown.cancel);
     final first = await messaging.initialRoute();
     if (first != null) open(first);
     final token = await messaging.enable();

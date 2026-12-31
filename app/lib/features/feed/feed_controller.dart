@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/event_logger.dart';
 import '../auth/auth_service.dart';
 import 'feed_repository.dart';
+import 'live_post_counts.dart';
 import 'post.dart';
 
 /// The posts loaded so far, and whether more can be loaded.
@@ -166,6 +167,10 @@ class FeedController extends AsyncNotifier<FeedState> {
 
   /// Called after the author edited the post, so the feed shows the new text without reloading.
   void postEdited(Post saved) => _updateEverywhere(saved.id, (post) => post.withTextOf(saved));
+
+  /// Called when the server sends the post's new counts, so they change while the reader looks at it.
+  void countsChanged(String postId, PostCounts counts) =>
+      _updateEverywhere(postId, (post) => post.withCounts(likes: counts.likes, comments: counts.comments));
 
   /// Called after the reader commented on the post, so its count is right without reloading the feed.
   void commentAdded(String postId) => _updateEverywhere(postId, (post) => post.withCommentAdded());

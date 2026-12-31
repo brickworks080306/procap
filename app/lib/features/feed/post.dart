@@ -105,6 +105,9 @@ class Post {
   /// The same boosted post, with the reader's "I'm interested" given or taken back.
   Post withInterest(bool interested) => _copy(interested: interested);
 
+  /// The same post with the counts the server last sent (see livePostCountsProvider).
+  Post withCounts({required int likes, required int comments}) => _copy(likeCount: likes, commentCount: comments);
+
   /// The same post after the reader added a comment.
   Post withCommentAdded() => _copy(commentCount: commentCount + 1);
 

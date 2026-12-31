@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -36,14 +36,19 @@ class LiveSignalsRepository {
 final liveSignalsProvider = Provider.autoDispose<void>((ref) {
   final userId = ref.watch(authChangesProvider).value ?? ref.watch(authServiceProvider).currentUserId;
   if (userId == null) return;
-  final stop = ref.watch(liveSignalsRepositoryProvider).listen(
-    userId,
-    onNotification: () => ref.invalidate(unreadNotificationsProvider),
-    onChat: () {
-      ref.invalidate(unreadChatsProvider);
-      // Offline or failing is fine here: the list on screen stays, and pull-to-refresh says why.
-      if (ref.read(chatsProvider.exists)) ref.read(chatsProvider.notifier).refresh().catchError((Object _) {});
-    },
-  );
+  void notificationsChanged() => ref.invalidate(unreadNotificationsProvider);
+  void chatsChanged() {
+    ref.invalidate(unreadChatsProvider);
+    // Offline or failing is fine here: the list on screen stays, and pull-to-refresh says why.
+    if (ref.read(chatsProvider.exists)) ref.read(chatsProvider.notifier).refresh().catchError((Object _) {});
+  }
+
+  final stop = ref.watch(liveSignalsRepositoryProvider).listen(userId, onNotification: notificationsChanged, onChat: chatsChanged);
   ref.onDispose(stop);
+  // Coming back to the app or the browser tab: a phone or browser may have paused the connection meanwhile.
+  final lifecycle = AppLifecycleListener(onResume: () {
+    notificationsChanged();
+    chatsChanged();
+  });
+  ref.onDispose(lifecycle.dispose);
 });
