@@ -17,8 +17,10 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <!-- Without this, phone browsers lay the page out at desktop width and shrink it, so the app looks tiny. -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Without this, phone browsers lay the page out at desktop width and shrink it, so the app looks tiny.
+       resizes-content: when the keyboard opens, Android Chrome shrinks the page to the space above it, so comment and
+       chat boxes stay fully visible (by default it slides the page under the keyboard and cuts them off). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="ProCap demo: learn, earn, network and grow in real estate.">
 
