@@ -45,6 +45,7 @@ import 'package:procap/features/tours/tours_repository.dart';
 import 'package:procap/features/verification/verification_repository.dart';
 import 'package:procap/main.dart';
 import 'package:procap/core/live_signals.dart';
+import 'package:procap/core/app_update/app_update.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -86,6 +87,7 @@ import 'fake_video_picker.dart';
 import 'fake_voice_recorder.dart';
 import 'fake_verification_repository.dart';
 import 'fake_live_signals_repository.dart';
+import 'fake_app_version_source.dart';
 
 /// The button that opens what used to be one of the five tabs: Profile and Messages (Chat) sit in the top bar now,
 /// Feed (Home) in the bottom menu. Matched by tooltip, in English or Hindi.
@@ -195,6 +197,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakePushMessaging? push,
   FakeVideoPicker? videos,
   FakeLiveSignalsRepository? liveSignals,
+  FakeAppVersionSource? appVersion,
 }) async {
   // ProCap is built for phones first: a test that did not choose a screen runs on a phone-sized one, not on the test
   // runner's 800 × 600 window, which counts as a tablet and gets the side menu.
@@ -229,6 +232,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
         liveSignalsRepositoryProvider.overrideWithValue(liveSignals ?? FakeLiveSignalsRepository()),
+        if (appVersion != null) appVersionSourceProvider.overrideWithValue(appVersion),
         pushMessagingProvider.overrideWithValue(push),
         if (push != null) pushTokensProvider.overrideWithValue(FakePushTokens(push)),
         voiceRecorderProvider.overrideWithValue(voiceRecorder ?? FakeVoiceRecorder()),

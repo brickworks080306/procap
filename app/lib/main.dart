@@ -11,6 +11,7 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode.dart';
 import 'core/widgets/procap_intro.dart';
 import 'core/page_frame.dart';
+import 'core/app_update/app_update.dart';
 import 'features/auth/secure_session_storage.dart';
 import 'features/auth/sign_in_return.dart';
 import 'features/levels/badge_celebration.dart';
@@ -60,9 +61,11 @@ class ProCapApp extends ConsumerWidget {
       // New badges are celebrated on top of every screen; taps on every screen can feed the tap heatmaps.
       // One app for every screen: phones as designed, tablets and computers with a side menu and a centred column.
       builder: (context, child) {
-        final app = SignInReturnMessage(
-          child: TapRecorder(
-            child: PageFrame(child: BadgeCelebrations(child: child!)),
+        final app = AppUpdateBar(
+          child: SignInReturnMessage(
+            child: TapRecorder(
+              child: PageFrame(child: BadgeCelebrations(child: child!)),
+            ),
           ),
         );
         return intro ? ProcapIntro(child: app) : app;

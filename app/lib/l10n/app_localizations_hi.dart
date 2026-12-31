@@ -3187,4 +3187,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifySettingGroupInvites => 'ग्रुप के न्योते';
+
+  @override
+  String get appUpdateReady => 'नया वर्शन तैयार है';
+
+  @override
+  String get appUpdateButton => 'अपडेट करें';
 }

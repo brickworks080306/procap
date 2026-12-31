@@ -3216,4 +3216,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifySettingGroupInvites => 'Group invites';
+
+  @override
+  String get appUpdateReady => 'New version ready';
+
+  @override
+  String get appUpdateButton => 'Update';
 }

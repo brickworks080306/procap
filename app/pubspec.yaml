@@ -29,6 +29,8 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   supabase_flutter: ^2.18.3
+  # Reading the live app version and reloading the page, on the web only (see core/app_update.dart).
+  web: ^1.1.2
   video_compress: ^3.1.4
   video_player: ^2.14.1
   visibility_detector: ^0.4.0+2

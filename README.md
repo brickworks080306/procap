@@ -97,6 +97,10 @@ flutter build web --release --dart-define=DEMO_BUILD=true \
 npx vercel deploy build/web --prod
 ```
 
+An open web app notices a new deploy by itself (`app/lib/core/app_update/`): it compares main.dart.js's ETag
+when opened, every 3 minutes and on coming back. Back after a minute or more, it reloads; in use, it shows a
+"New version ready · Update" bar, so nothing half-typed is lost.
+
 **Push notifications** need the Firebase project's public settings at build time; without them the app runs with the
 bell only. They are in `app/env/firebase.json` (Firebase project `procap-675a2`, BrickBytes' Google account): add
 `--dart-define-from-file=env/firebase.json` next to the Supabase one. They come from Firebase console → Project

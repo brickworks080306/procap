@@ -887,5 +887,7 @@
   "groupInvitesEmpty": "अभी कोई ग्रुप न्योता नहीं",
   "groupInvitesSent": "{count, plural, =1{1 व्यक्ति को जुड़ने का न्योता भेजा} other{{count} लोगों को जुड़ने का न्योता भेजा}}",
   "notifyGroupInvite": "{name} ने आपको एक ग्रुप में बुलाया है",
-  "notifySettingGroupInvites": "ग्रुप के न्योते"
+  "notifySettingGroupInvites": "ग्रुप के न्योते",
+  "appUpdateReady": "नया वर्शन तैयार है",
+  "appUpdateButton": "अपडेट करें"
 }

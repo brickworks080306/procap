@@ -5380,6 +5380,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Group invites'**
   String get notifySettingGroupInvites;
+
+  /// Bar at the top when a newer version of the app is live.
+  ///
+  /// In en, this message translates to:
+  /// **'New version ready'**
+  String get appUpdateReady;
+
+  /// No description provided for @appUpdateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get appUpdateButton;
 }
 
 class _AppLocalizationsDelegate

@@ -1291,5 +1291,8 @@
   "@groupInvitesSent": {"description": "After making a group or adding people: people who are not connections or followers are asked first.", "placeholders": {"count": {"type": "int"}}},
   "notifyGroupInvite": "{name} invited you to a group",
   "@notifyGroupInvite": {"placeholders": {"name": {"type": "String"}}},
-  "notifySettingGroupInvites": "Group invites"
+  "notifySettingGroupInvites": "Group invites",
+  "appUpdateReady": "New version ready",
+  "@appUpdateReady": {"description": "Bar at the top when a newer version of the app is live."},
+  "appUpdateButton": "Update"
 }
