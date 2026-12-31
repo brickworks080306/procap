@@ -42,7 +42,7 @@ final liveSignalsProvider = Provider.autoDispose<void>((ref) {
     onChat: () {
       ref.invalidate(unreadChatsProvider);
       // Offline or failing is fine here: the list on screen stays, and pull-to-refresh says why.
-      if (ref.exists(chatsProvider)) ref.read(chatsProvider.notifier).refresh().catchError((Object _) {});
+      if (ref.read(chatsProvider.exists)) ref.read(chatsProvider.notifier).refresh().catchError((Object _) {});
     },
   );
   ref.onDispose(stop);
