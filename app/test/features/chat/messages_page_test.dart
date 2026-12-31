@@ -49,9 +49,13 @@ void main() {
     expect(find.text('Neha Jain'), findsOneWidget);
     expect(find.text('Ravi Meena'), findsNothing);
 
+    await tester.enterText(find.widgetWithText(TextField, 'Search people and chats'), 'zz');
+    await tester.pumpAndSettle();
+    expect(find.text('No chats match.'), findsOneWidget, reason: 'too short to search people, so only chats were searched');
+
     await tester.enterText(find.widgetWithText(TextField, 'Search people and chats'), 'zzz');
     await tester.pumpAndSettle();
-    expect(find.text('No chats match.'), findsOneWidget);
+    expect(find.text('Nothing found for “zzz”.'), findsOneWidget, reason: 'neither a chat nor a person matched');
   });
 
   testWidgets('with nothing unread, says all caught up', (tester) async {
