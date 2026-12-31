@@ -38,6 +38,18 @@ void main() {
     expect(find.descendant(of: bell(), matching: find.text('2')), findsNothing);
   });
 
+  testWidgets('a new notification puts a number on the bell at once, without opening anything', (tester) async {
+    usePhoneScreen(tester);
+    final notifications = FakeNotificationsRepository();
+    await pumpProCapApp(tester, notifications: notifications);
+    expect(notifications.listeners.keys, [FakeAuthService.userId], reason: 'the bell listens on the reader\'s own channel');
+    expect(find.descendant(of: bell(), matching: find.text('1')), findsNothing);
+
+    notifications.signalNew(sampleNotification(1, 'post_commented', subjectId: 'p1'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: bell(), matching: find.text('1')), findsOneWidget);
+  });
+
   testWidgets('tapping a comment notification opens the post\'s comments', (tester) async {
     usePhoneScreen(tester);
     await pumpProCapApp(

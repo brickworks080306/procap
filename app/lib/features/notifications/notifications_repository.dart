@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -41,6 +42,16 @@ class NotificationsRepository {
           .isFilter('read_at', null)
           .limit(maxUnreadCounted))
       .length;
+
+  /// Calls [onChange] whenever the server signals a new notification for [userId], and each time the live
+  /// connection starts or comes back (to catch what arrived while it was down). Returns a function that stops it.
+  VoidCallback listenForNew(String userId, VoidCallback onChange) {
+    final channel = _client.channel('user:$userId', opts: const RealtimeChannelConfig(private: true));
+    channel.onBroadcast(event: 'notification', callback: (_) => onChange()).subscribe((status, error) {
+      if (status == RealtimeSubscribeStatus.subscribed) onChange();
+    });
+    return () => _client.removeChannel(channel);
+  }
 
   String get _since => notificationsSince(DateTime.now()).toIso8601String();
 

@@ -5,10 +5,20 @@ import '../auth/auth_service.dart';
 import 'app_notification.dart';
 import 'notifications_repository.dart';
 
-/// The bell's badge. Refreshed when the Home feed is pulled down and when the list is opened.
+/// The bell's badge. Refreshed live when a notification arrives (see [liveNotificationsProvider]), when the Home
+/// feed is pulled down and when the list is opened.
 final unreadNotificationsProvider = FutureProvider.autoDispose<int>((ref) {
   ref.watch(authChangesProvider);
   return ref.watch(notificationsRepositoryProvider).unreadCount();
+});
+
+/// While watched (by the bell), listens on the signed-in person's own channel and refreshes the badge on each new
+/// notification, like Facebook's bell.
+final liveNotificationsProvider = Provider.autoDispose<void>((ref) {
+  final userId = ref.watch(authChangesProvider).value ?? ref.watch(authServiceProvider).currentUserId;
+  if (userId == null) return;
+  final stop = ref.watch(notificationsRepositoryProvider).listenForNew(userId, () => ref.invalidate(unreadNotificationsProvider));
+  ref.onDispose(stop);
 });
 
 final notificationSettingsProvider =
