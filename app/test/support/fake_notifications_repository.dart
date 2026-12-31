@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:procap/features/notifications/app_notification.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
 
@@ -38,22 +37,6 @@ class FakeNotificationsRepository implements NotificationsRepository {
             readAt: notification.readAt ?? DateTime.now(),
           ),
       ];
-
-  /// Who is listening live, and to what; [signalNew] plays the server's signal.
-  final Map<String, VoidCallback> listeners = {};
-
-  void signalNew(AppNotification notification) {
-    notifications = [notification, ...notifications];
-    for (final onChange in listeners.values) {
-      onChange();
-    }
-  }
-
-  @override
-  VoidCallback listenForNew(String userId, VoidCallback onChange) {
-    listeners[userId] = onChange;
-    return () => listeners.remove(userId);
-  }
 
   @override
   Future<Map<String, bool>> settings() async => {...savedSettings};

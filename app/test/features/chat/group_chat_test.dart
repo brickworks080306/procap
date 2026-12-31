@@ -6,6 +6,7 @@ import 'package:procap/features/chat/chat_screen.dart';
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_connections_repository.dart';
+import '../../support/fake_live_signals_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -39,6 +40,28 @@ void main() {
     chats.deliverReceipt(chatId, (userId: ravi, deliveredUpTo: receivedAt, readUpTo: receivedAt));
     await tester.pumpAndSettle();
     expect(tick('Read'), findsOneWidget);
+  });
+
+  testWidgets('a new message puts a number on Messages and shows in the chat list at once', (tester) async {
+    usePhoneScreen(tester);
+    final chats = FakeChatRepository();
+    final live = FakeLiveSignalsRepository();
+    await pumpProCapApp(tester, chats: chats, liveSignals: live);
+    Finder messages() => find.byTooltip('Messages');
+    expect(find.descendant(of: messages(), matching: find.text('1')), findsNothing);
+
+    chats
+      ..unreadChats = 1
+      ..chats.add(sampleChat());
+    live.messageNew();
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: messages(), matching: find.text('1')), findsOneWidget);
+
+    await openChatTab(tester);
+    chats.chats.insert(0, sampleChat(conversationId: 'chat-2', otherName: 'Neha Jain'));
+    live.messageNew();
+    await tester.pumpAndSettle();
+    expect(find.text('Neha Jain'), findsOneWidget, reason: 'the open chat list refreshes too');
   });
 
   testWidgets('opening a chat marks its messages as read', (tester) async {

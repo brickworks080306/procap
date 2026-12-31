@@ -11,6 +11,7 @@ import 'theme/app_theme.dart';
 import 'theme/theme_mode.dart';
 import 'widgets/line_icon.dart';
 import 'widgets/procap_wordmark.dart';
+import 'live_signals.dart';
 
 /// The bar on top of every tab: the PROCAP wordmark, then day/night, search (exploring your city), messages,
 /// notifications and your photo (which opens your profile).
@@ -25,6 +26,7 @@ class ProcapTopBar extends ConsumerWidget implements PreferredSizeWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isNight = theme.brightness == Brightness.dark;
+    ref.watch(liveSignalsProvider);
     final unreadChats = ref.watch(unreadChatsProvider).value ?? 0;
     final photoPath = ref.watch(myProfileProvider).value?.photoPath;
     final me = ref.watch(myProfileProvider).value;

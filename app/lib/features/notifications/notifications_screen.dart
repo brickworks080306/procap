@@ -24,7 +24,6 @@ class NotificationsBell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(liveNotificationsProvider);
     final unread = ref.watch(unreadNotificationsProvider).value ?? 0;
     return IconButton(
       tooltip: AppLocalizations.of(context).notifications,

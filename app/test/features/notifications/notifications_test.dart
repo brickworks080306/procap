@@ -11,6 +11,7 @@ import '../../support/fake_auth_service.dart';
 import '../../support/fake_comments_repository.dart';
 import '../../support/fake_connections_repository.dart';
 import '../../support/fake_feed_repository.dart';
+import '../../support/fake_live_signals_repository.dart';
 import '../../support/fake_notifications_repository.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
@@ -41,11 +42,13 @@ void main() {
   testWidgets('a new notification puts a number on the bell at once, without opening anything', (tester) async {
     usePhoneScreen(tester);
     final notifications = FakeNotificationsRepository();
-    await pumpProCapApp(tester, notifications: notifications);
-    expect(notifications.listeners.keys, [FakeAuthService.userId], reason: 'the bell listens on the reader\'s own channel');
+    final live = FakeLiveSignalsRepository();
+    await pumpProCapApp(tester, notifications: notifications, liveSignals: live);
+    expect(live.listeners.keys, [FakeAuthService.userId], reason: 'the top bar listens on the reader\'s own channel');
     expect(find.descendant(of: bell(), matching: find.text('1')), findsNothing);
 
-    notifications.signalNew(sampleNotification(1, 'post_commented', subjectId: 'p1'));
+    notifications.notifications = [sampleNotification(1, 'post_commented', subjectId: 'p1')];
+    live.notifyNew();
     await tester.pumpAndSettle();
     expect(find.descendant(of: bell(), matching: find.text('1')), findsOneWidget);
   });

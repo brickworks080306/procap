@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/app_tab.dart';
 import '../../core/friendly_error_message.dart';
+import '../../core/live_signals.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/page_title.dart';
 import '../../core/widgets/skeleton.dart';
@@ -53,6 +54,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final chats = ref.watch(chatsProvider);
+    ref.watch(liveSignalsProvider);
     final unread = ref.watch(unreadChatsProvider).value ?? 0;
     final pill = OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: BorderSide(color: theme.colorScheme.outlineVariant));
     final header = <Widget>[

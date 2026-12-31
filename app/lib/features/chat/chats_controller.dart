@@ -13,7 +13,8 @@ class ChatsState {
   final Object? loadMoreError;
 }
 
-/// The top bar's Messages badge. The top bar reloads it on coming back from the chats.
+/// The top bar's Messages badge. Refreshed live when a message arrives (see liveSignalsProvider) and on coming back
+/// from the chats.
 final unreadChatsProvider = FutureProvider.autoDispose<int>((ref) => ref.watch(chatRepositoryProvider).unreadChatCount());
 
 final chatsProvider = AsyncNotifierProvider.autoDispose<ChatsController, ChatsState>(ChatsController.new);
