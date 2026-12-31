@@ -11,6 +11,7 @@ import '../auth/auth_service.dart';
 import '../profile/profile_photo.dart';
 import 'network_providers.dart';
 import 'team_repository.dart';
+import '../../core/widgets/bold_name_text.dart';
 
 /// Reloads every team list after a change, wherever it shows.
 void refreshTeams(WidgetRef ref) {
@@ -225,7 +226,7 @@ class _TeamInvitesState extends ConsumerState<TeamInvites> {
                       PersonSquare(name: leader.fullName, photoPath: leader.photoPath, size: 44, round: true),
                       const SizedBox(width: Spacing.x3),
                       Expanded(
-                        child: _InviteText(text: l10n.teamInviteFrom(leader.fullName), name: leader.fullName),
+                        child: BoldNameText(text: l10n.teamInviteFrom(leader.fullName), name: leader.fullName),
                       ),
                     ],
                   ),
@@ -271,31 +272,6 @@ final _compactButton = ButtonStyle(
 );
 
 /// "Nisha Agarwal wants you in their team" with the name in bold, in either language.
-class _InviteText extends StatelessWidget {
-  const _InviteText({required this.text, required this.name});
-
-  final String text;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final at = text.indexOf(name);
-    if (at < 0) return Text(text);
-    return Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(text: text.substring(0, at)),
-          TextSpan(
-            text: name,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          TextSpan(text: text.substring(at + name.length)),
-        ],
-      ),
-    );
-  }
-}
-
 /// On someone else's profile: Add to team, or where things stand between you.
 class TeamAction extends ConsumerWidget {
   const TeamAction({super.key, required this.personId});

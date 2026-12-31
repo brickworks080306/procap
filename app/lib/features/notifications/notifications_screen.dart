@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/bold_name_text.dart';
 import '../../core/widgets/line_icon.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
@@ -199,6 +200,7 @@ class _NotificationRow extends ConsumerWidget {
     return ListTile(
       tileColor: notification.readAt == null ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35) : null,
       minVerticalPadding: Spacing.x3,
+      titleAlignment: ListTileTitleAlignment.top,
       leading: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -214,19 +216,38 @@ class _NotificationRow extends ConsumerWidget {
           ),
         ],
       ),
-      title: Text(notification.text(l10n)),
+      title: BoldNameText(text: notification.text(l10n), name: notification.actorName ?? ''),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The comment itself, like Instagram's "commented: Great plot".
+          // Their words in a bubble, like a chat message, so they read apart from the notification itself.
           if (comment != null)
-            Text(
-              comment.body,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+            Container(
+              margin: const EdgeInsets.only(top: Spacing.x2),
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.x3, vertical: Spacing.x2),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(Radii.inner),
+                  topRight: Radius.circular(Radii.card),
+                  bottomLeft: Radius.circular(Radii.card),
+                  bottomRight: Radius.circular(Radii.card),
+                ),
+              ),
+              child: Text(
+                comment.body,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurface),
+              ),
             ),
-          Text(postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag())),
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.x1),
+            child: Text(
+              postTimeLabel(notification.createdAt, DateTime.now(), l10n, Localizations.localeOf(context).toLanguageTag()),
+              style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
           // Answered right here while the invite still waits, like Facebook's group invites.
           if (notification.kind == NotificationKind.groupInvite && pendingInvites.contains(notification.subjectId))
             Padding(
