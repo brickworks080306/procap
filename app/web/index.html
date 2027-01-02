@@ -46,6 +46,23 @@
     #app { position: fixed; inset: 0; }
   </style>
   <div id="app"></div>
+  <!-- iPhone Safari ignores interactive-widget above: the keyboard covers the bottom of the page instead of shrinking
+       it, hiding comment and chat boxes. So #app follows the part of the page left visible above the keyboard. Only at
+       normal zoom: when someone pinches to zoom, #app keeps its full size so they can look around. -->
+  <script>
+    (function () {
+      var visible = window.visualViewport;
+      if (!visible) return;
+      var app = document.getElementById('app');
+      function fitAboveKeyboard() {
+        var zoomed = Math.abs(visible.scale - 1) > 0.01;
+        app.style.top = zoomed ? '' : visible.offsetTop + 'px';
+        app.style.height = zoomed ? '' : visible.height + 'px';
+      }
+      visible.addEventListener('resize', fitAboveKeyboard);
+      visible.addEventListener('scroll', fitAboveKeyboard);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -28,7 +28,9 @@ async function embed(texts: string[], apiKey: string): Promise<number[][]> {
 Deno.serve(async (request) => {
   if (callerRole(request) !== "service_role") return new Response("Forbidden", { status: 403 });
   const apiKey = Deno.env.get("OPENAI_API_KEY");
-  if (!apiKey) return Response.json({ embedded: 0, error: "OPENAI_API_KEY is not set" }, { status: 503 });
+  // Not set up yet is a normal state, not a failure: pg_cron calls every minute, and 1,440 errors a day would bury
+  // real ones.
+  if (!apiKey) return Response.json({ embedded: 0, skipped: "OPENAI_API_KEY is not set" });
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   try {
     const next = await supabase.rpc("content_to_embed", { max_rows: maxPerCall });
