@@ -100,6 +100,7 @@ void main() {
       'edit',
       'settings',
       'saved',
+      'archive',
       'boosts',
       'appearance',
       'username',

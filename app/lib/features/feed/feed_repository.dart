@@ -138,6 +138,31 @@ class FeedRepository {
     ];
   }
 
+  /// The reader's archived posts, newest first (my_archived_posts(): only their own, seen by nobody else).
+  Future<List<Post>> fetchArchivedPage({Post? after}) async {
+    final rows = await _client
+        .rpc<PostgrestList>('my_archived_posts')
+        .pageByTime(afterTime: after?.createdAt, afterId: after?.id, limit: feedPageSize)
+        .select(Post.columns);
+    return [for (final row in rows) _post(row)];
+  }
+
+  /// Archives the reader's own post: off their profile and every feed, kept in their archive. The server allows it
+  /// only for their own post that is not held or removed by moderators.
+  Future<void> archivePost(String postId) => _ownPostChange('archive_my_post', postId);
+
+  /// Deletes the reader's own post (also from their archive). Kept on the server, seen by nobody.
+  Future<void> deletePost(String postId) => _ownPostChange('delete_my_post', postId);
+
+  /// Puts an archived post back on the reader's profile.
+  Future<void> restorePost(String postId) => _ownPostChange('restore_my_post', postId);
+
+  Future<void> _ownPostChange(String function, String postId) async {
+    final changed = await _client.rpc<bool>(function, params: {'post': postId});
+    // Not theirs, or moderators hold it: shown as the everyday "try again" message.
+    if (!changed) throw StateError('$function refused $postId');
+  }
+
   /// Saves the post for later. Saving it twice (a retry) is not an error.
   Future<void> save(String postId) async {
     await ignoreDuplicate(_client.from('saved_posts').insert({'post_id': postId}));

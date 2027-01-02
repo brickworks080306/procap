@@ -1809,6 +1809,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPost => 'Edit post';
 
   @override
+  String get archivePost => 'Archive';
+
+  @override
+  String get deletePost => 'Delete';
+
+  @override
+  String get postArchived =>
+      'Post archived. Only you can see it, in Settings → Archive.';
+
+  @override
+  String get postDeleted => 'Post deleted';
+
+  @override
+  String get showOnProfile => 'Show on profile';
+
+  @override
+  String get postBackOnProfile => 'Back on your profile';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get archiveEmpty =>
+      'Posts you archive show here. Only you can see them.';
+
+  @override
   String get editedLabel => 'Edited';
 
   @override

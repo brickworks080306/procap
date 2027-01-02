@@ -15,6 +15,10 @@ final photoFeedProvider = AsyncNotifierProvider.autoDispose.family<PhotoFeedCont
 /// The reader's saved posts, most recently saved first (the Saved screen).
 final savedPostsProvider = AsyncNotifierProvider.autoDispose<SavedPostsController, PagedList<Post>>(SavedPostsController.new);
 
+final archivedPostsProvider = AsyncNotifierProvider.autoDispose<ArchivedPostsController, PagedList<Post>>(
+  ArchivedPostsController.new,
+);
+
 /// One post shared in a chat: its card, and the page it opens with likes, comments and saves. Empty when the reader
 /// cannot see it.
 final sharedPostProvider = AsyncNotifierProvider.autoDispose.family<SharedPostController, PagedList<Post>, String>(
@@ -46,6 +50,12 @@ class SharedPostController extends PostListController {
 class SavedPostsController extends PostListController {
   @override
   Future<List<Post>> fetchPage(Post? after) => ref.read(feedRepositoryProvider).fetchSavedPage(after: after);
+}
+
+/// The reader's archived posts (Settings → Archive).
+class ArchivedPostsController extends PostListController {
+  @override
+  Future<List<Post>> fetchPage(Post? after) => ref.read(feedRepositoryProvider).fetchArchivedPage(after: after);
 }
 
 /// A paged list of posts the reader can like and save. Each change shows at once and is put back if saving fails

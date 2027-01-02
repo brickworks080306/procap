@@ -6,7 +6,9 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'boost_post_sheet.dart';
+import '../auth/auth_service.dart';
 import 'feed_repository.dart';
+import 'my_post_menu.dart';
 import 'photo_feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
@@ -196,6 +198,24 @@ class _PostPage extends ConsumerWidget {
                                 if (context.mounted) _showError(context, error);
                               }),
                         ),
+                        // Your own post: Edit, Archive and Delete, where Instagram puts them on a reel.
+                        if (post.authorId == ref.watch(authServiceProvider).currentUserId) ...[
+                          const SizedBox(height: Spacing.x2),
+                          IconButton(
+                            tooltip: l10n.moreOptions,
+                            icon: const Icon(Icons.more_horiz, size: 28),
+                            onPressed: () {
+                              final list = ref.read(photoFeedProvider(grid).notifier);
+                              showMyPostMenu(
+                                context,
+                                ref,
+                                post: post,
+                                remove: () => list.removeWhere((item) => item.id == post.id),
+                                edited: list.postEdited,
+                              );
+                            },
+                          ),
+                        ],
                       ],
                     ),
                   ],

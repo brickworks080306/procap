@@ -68,6 +68,25 @@ abstract class PagedListController<T> extends AsyncNotifier<PagedList<T>> {
     );
   }
 
+  /// Takes the matching items off the list at once and returns what puts them back where they were (Undo).
+  void Function() removeWhere(bool Function(T item) matches) {
+    final current = state.value;
+    if (!ref.mounted || current == null) return () {};
+    final removed = [for (final (index, item) in current.items.indexed) if (matches(item)) (index, item)];
+    state = AsyncData(
+      PagedList(items: current.items.where((item) => !matches(item)).toList(), hasMore: current.hasMore, loadMoreError: current.loadMoreError),
+    );
+    return () {
+      final latest = state.value;
+      if (!ref.mounted || latest == null) return;
+      final items = [...latest.items];
+      for (final (index, item) in removed) {
+        items.insert(index.clamp(0, items.length), item);
+      }
+      state = AsyncData(PagedList(items: items, hasMore: latest.hasMore, loadMoreError: latest.loadMoreError));
+    };
+  }
+
   /// Adds [item] at the end (the reader's new reply), unless a page already brought it. Only once every page is
   /// loaded: before that the next page starts after the last item, so adding the newest one there would skip every
   /// item in between; the last page brings it in its place instead.

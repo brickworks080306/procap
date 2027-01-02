@@ -1800,6 +1800,32 @@ class AppLocalizationsHi extends AppLocalizations {
   String get editPost => 'पोस्ट बदलें';
 
   @override
+  String get archivePost => 'आर्काइव करें';
+
+  @override
+  String get deletePost => 'डिलीट करें';
+
+  @override
+  String get postArchived =>
+      'पोस्ट आर्काइव हो गई। इसे सिर्फ़ आप सेटिंग्स → आर्काइव में देख सकते हैं।';
+
+  @override
+  String get postDeleted => 'पोस्ट डिलीट हो गई';
+
+  @override
+  String get showOnProfile => 'प्रोफ़ाइल पर दिखाएँ';
+
+  @override
+  String get postBackOnProfile => 'पोस्ट फिर से आपकी प्रोफ़ाइल पर है';
+
+  @override
+  String get archive => 'आर्काइव';
+
+  @override
+  String get archiveEmpty =>
+      'आप जो पोस्ट आर्काइव करेंगे, वे यहाँ दिखेंगी। इन्हें सिर्फ़ आप देख सकते हैं।';
+
+  @override
   String get editedLabel => 'बदला गया';
 
   @override

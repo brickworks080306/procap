@@ -20,10 +20,10 @@ import '../profile/profile_providers.dart';
 import '../sharing/share_link.dart';
 import '../verification/verified_name.dart';
 import 'boost_post_sheet.dart';
-import 'edit_post_sheet.dart';
 import 'feed_controller.dart';
 import 'feed_repository.dart';
 import 'live_post_counts.dart';
+import 'my_post_menu.dart';
 import 'photo_feed_controller.dart';
 import 'post.dart';
 import 'post_photos.dart';
@@ -33,7 +33,7 @@ import '../../core/widgets/app_sheet.dart';
 /// One post in the feed: author photo and name (tap to open their profile), when it was posted, the text and photos,
 /// then the like, comment, share and save icons and the counts.
 class PostCard extends StatelessWidget {
-  const PostCard({super.key, required this.post, required this.feedTag, this.list});
+  const PostCard({super.key, required this.post, required this.feedTag, this.list, this.inArchive = false});
 
   final Post post;
 
@@ -43,6 +43,9 @@ class PostCard extends StatelessWidget {
   /// Set for a list outside the feed (a profile's thoughts, Saved): likes update it instead, and the post gets a
   /// Save button.
   final PostListController Function(WidgetRef ref)? list;
+
+  /// Shown in the reader's archive: its "⋯" offers Show on profile instead of Edit and Archive.
+  final bool inArchive;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +62,7 @@ class PostCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PostHeader(post: post, feedTag: feedTag, list: list),
+              _PostHeader(post: post, feedTag: feedTag, list: list, inArchive: inArchive),
               if (post.body case final body?) ...[
                 if (thought)
                   ExcludeSemantics(
@@ -108,11 +111,12 @@ class PostCard extends StatelessWidget {
 /// A post's top row: the author's photo and name (tap to open their profile), or for a company post the company's
 /// logo and name (tap to open its page) with "Sponsored" on a boosted post, as on Facebook; then the "⋯" button.
 class _PostHeader extends ConsumerWidget {
-  const _PostHeader({required this.post, required this.feedTag, required this.list});
+  const _PostHeader({required this.post, required this.feedTag, required this.list, required this.inArchive});
 
   final Post post;
   final String? feedTag;
   final PostListController Function(WidgetRef ref)? list;
+  final bool inArchive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,7 +181,7 @@ class _PostHeader extends ConsumerWidget {
               ],
             ),
           ),
-          _PostMoreButton(post: post, feedTag: feedTag, list: list),
+          _PostMoreButton(post: post, feedTag: feedTag, list: list, inArchive: inArchive),
         ],
       ),
     );
@@ -242,19 +246,26 @@ class _FollowingChip extends StatelessWidget {
 }
 
 /// The "⋯" button at the top right of a post, like Facebook's: on someone else's post it reports the post; on your
-/// own it offers Edit post, as Instagram's.
+/// own it offers Edit, Archive and Delete, as Instagram's.
 class _PostMoreButton extends ConsumerWidget {
-  const _PostMoreButton({required this.post, required this.feedTag, required this.list});
+  const _PostMoreButton({required this.post, required this.feedTag, required this.list, required this.inArchive});
 
   final Post post;
   final String? feedTag;
   final PostListController Function(WidgetRef ref)? list;
+  final bool inArchive;
 
-  Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final saved = await showEditPostSheet(context, post);
-    if (saved == null || !context.mounted) return;
-    final list = this.list;
-    list == null ? ref.read(feedProvider(feedTag).notifier).postEdited(saved) : list(ref).postEdited(saved);
+  void _showMine(BuildContext context, WidgetRef ref) {
+    final list = this.list?.call(ref);
+    final feed = ref.read(feedProvider(feedTag).notifier);
+    showMyPostMenu(
+      context,
+      ref,
+      post: post,
+      inArchive: inArchive,
+      remove: () => list == null ? feed.hidePost(post.id) : list.removeWhere((item) => item.id == post.id),
+      edited: (saved) => list == null ? feed.postEdited(saved) : list.postEdited(saved),
+    );
   }
 
   /// Takes the post off the feed at once, with Undo; the ranking hears of it only once the Undo bar has gone.
@@ -313,20 +324,7 @@ class _PostMoreButton extends ConsumerWidget {
           );
           return;
         }
-        showAppSheet<void>(
-          context: context,
-          showDragHandle: true,
-          builder: (sheetContext) => SafeArea(
-            child: ListTile(
-              leading: const Icon(Icons.edit_outlined),
-              title: Text(l10n.editPost),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                _edit(context, ref);
-              },
-            ),
-          ),
-        );
+        _showMine(context, ref);
       },
     );
   }

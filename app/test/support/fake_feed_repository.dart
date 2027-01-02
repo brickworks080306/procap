@@ -122,6 +122,52 @@ class FakeFeedRepository implements FeedRepository {
     savedPostIds.remove(postId);
   }
 
+  /// The reader's archived posts, newest first, and the ids of posts they deleted, as the database would hold them.
+  final List<Post> archivedPosts = [];
+  final List<String> deletedPostIds = [];
+
+  /// While set, every archive, delete and restore fails with this error.
+  Object? ownPostError;
+
+  @override
+  Future<List<Post>> fetchArchivedPage({Post? after}) async {
+    final error = fetchError;
+    if (error != null) throw error;
+    final start = after == null ? 0 : archivedPosts.indexWhere((post) => post.id == after.id) + 1;
+    return archivedPosts.skip(start).take(feedPageSize).map(_withMarks).toList();
+  }
+
+  @override
+  Future<void> archivePost(String postId) async {
+    final error = ownPostError;
+    if (error != null) throw error;
+    final index = posts.indexWhere((post) => post.id == postId);
+    if (index < 0) throw StateError('archive_my_post refused $postId');
+    archivedPosts.insert(0, posts.removeAt(index));
+  }
+
+  @override
+  Future<void> deletePost(String postId) async {
+    final error = ownPostError;
+    if (error != null) throw error;
+    final before = posts.length + archivedPosts.length;
+    posts.removeWhere((post) => post.id == postId);
+    archivedPosts.removeWhere((post) => post.id == postId);
+    if (posts.length + archivedPosts.length == before) throw StateError('delete_my_post refused $postId');
+    deletedPostIds.add(postId);
+  }
+
+  @override
+  Future<void> restorePost(String postId) async {
+    final error = ownPostError;
+    if (error != null) throw error;
+    final index = archivedPosts.indexWhere((post) => post.id == postId);
+    if (index < 0) throw StateError('restore_my_post refused $postId');
+    posts
+      ..add(archivedPosts.removeAt(index))
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
   /// The post as the reader would get it: with their own like and save.
   Post _withMarks(Post post) =>
       post.withLike(post.likedByMe || likedPostIds.contains(post.id)).withSave(savedPostIds.contains(post.id));

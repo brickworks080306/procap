@@ -3107,6 +3107,54 @@ abstract class AppLocalizations {
   /// **'Edit post'**
   String get editPost;
 
+  /// No description provided for @archivePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archivePost;
+
+  /// No description provided for @deletePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deletePost;
+
+  /// No description provided for @postArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Post archived. Only you can see it, in Settings → Archive.'**
+  String get postArchived;
+
+  /// No description provided for @postDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Post deleted'**
+  String get postDeleted;
+
+  /// No description provided for @showOnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on profile'**
+  String get showOnProfile;
+
+  /// No description provided for @postBackOnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on your profile'**
+  String get postBackOnProfile;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @archiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts you archive show here. Only you can see them.'**
+  String get archiveEmpty;
+
   /// No description provided for @editedLabel.
   ///
   /// In en, this message translates to:

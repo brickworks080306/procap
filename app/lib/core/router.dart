@@ -64,6 +64,7 @@ import '../features/profile/edit_profile_screen.dart';
 import '../features/profile/person_screen.dart';
 import '../features/profile/profile_providers.dart';
 import '../features/profile/profile_screen.dart';
+import '../features/profile/archive_screen.dart';
 import '../features/profile/saved_screen.dart';
 import '../features/feed/my_boosts_screen.dart';
 import '../features/profile/settings_screen.dart';
@@ -274,6 +275,7 @@ final List<RouteBase> _profileRoutes = [
   _route(path: 'edit', builder: (context, state) => const _EditOwnProfileRoute()),
   _route(path: 'settings', builder: (context, state) => const SettingsScreen()),
   _route(path: 'saved', builder: (context, state) => const SavedScreen()),
+  _route(path: 'archive', builder: (context, state) => const ArchiveScreen()),
   _route(path: 'boosts', builder: (context, state) => const MyBoostsScreen()),
   _route(
     path: 'levels',
