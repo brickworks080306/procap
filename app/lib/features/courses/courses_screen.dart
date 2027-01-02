@@ -98,7 +98,7 @@ class _LockedHero extends StatelessWidget {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              const LevelBadge(level: sellCoursesLevel, size: 88, icon: Icons.school_outlined, locked: true),
+              const LevelBadge(level: sellCoursesLevel, size: 88, locked: true),
               Positioned(
                 right: -4,
                 bottom: -4,
@@ -148,7 +148,7 @@ class _StudioHero extends ConsumerWidget {
           Row(
             spacing: Spacing.x3,
             children: [
-              const LevelBadge(level: sellCoursesLevel, size: 64, icon: Icons.school_outlined),
+              const LevelBadge(level: sellCoursesLevel, size: 64),
               Expanded(child: Text(l10n.coursesStudioTitle, style: text.titleLarge?.copyWith(color: Colors.white))),
             ],
           ),

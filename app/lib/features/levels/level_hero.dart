@@ -82,7 +82,7 @@ class _MedalOnRibbon extends StatelessWidget {
           alignment: Alignment.topCenter,
           children: [
             Positioned(top: 48, child: CustomPaint(size: const Size(64, 56), painter: _Ribbon(levelColors[level - 1]))),
-            LevelBadge(level: level, size: 84, icon: levelIcons[level - 1]),
+            LevelBadge(level: level, size: 84),
           ],
         ),
       );

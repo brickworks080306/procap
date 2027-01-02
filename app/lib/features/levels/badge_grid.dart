@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'level_strip.dart';
 import 'levels_repository.dart';
+import 'medal_picture.dart';
 
 /// Every ordinary badge on the Levels screen: earned ones as real-looking medals, the rest faded with how to earn them. Level
 /// badges are left out; the road above shows those.
@@ -52,8 +53,7 @@ class BadgeGrid extends StatelessWidget {
   }
 }
 
-/// A badge's medal: a picture of struck metal and enamel (drawn by tool/make_badges.py); a level badge shows its
-/// number. Grey and faded until earned.
+/// A badge's medal; a level badge shows that level's medal. Grey and faded until earned.
 class BadgeMedal extends StatelessWidget {
   const BadgeMedal({super.key, required this.kind, this.earned = true, this.size = 72});
 
@@ -73,26 +73,6 @@ class BadgeMedal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (kind.level case final level?) return LevelBadge(level: level, size: size);
-    final picture = Image.asset(
-      'assets/badges/${_pictures[kind]}.webp',
-      width: size,
-      height: size,
-      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-      filterQuality: FilterQuality.medium,
-      excludeFromSemantics: true,
-    );
-    if (!earned) {
-      return Opacity(
-        opacity: 0.45,
-        child: ColorFiltered(colorFilter: ColorFilter.saturation(0), child: picture),
-      );
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: size * 0.12, offset: Offset(0, size * 0.06))],
-      ),
-      child: picture,
-    );
+    return MedalPicture(name: _pictures[kind]!, size: size, earned: earned);
   }
 }

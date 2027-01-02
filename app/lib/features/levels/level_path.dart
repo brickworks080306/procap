@@ -12,13 +12,10 @@ import 'levels_repository.dart';
 /// The level thresholds, as in the levels table. Shown on the road; the server decides the level itself.
 const levelStarts = [0, 200, 600, 1500, 4000, 10000];
 
-/// Each level's medal colour (Naya Saathi emerald, then bronze, silver, gold, platinum violet, diamond cyan): none of
+/// Each level's colour for rings, text and labels, after its medal (Naya Saathi emerald, then bronze, silver, gold, platinum violet, diamond cyan): none of
 /// them the app's blue, so medals stand out on it. The same in light and dark mode, as a medal is; dark enough for
 /// white text on top.
 const levelColors = [Color(0xFF2E7D5B), Color(0xFF8C5A2B), Color(0xFF5E6B7A), Color(0xFF8A6500), Color(0xFF6B4FA0), Color(0xFF0E7C93)];
-
-/// What each level's stop shows: from a first handshake to a diamond, by way of bigger and bigger buildings.
-const levelIcons = [Icons.handshake_outlined, Icons.house_outlined, Icons.apartment, Icons.location_city, Icons.domain, Icons.diamond_outlined];
 
 /// The six levels as stops on a winding road across a survey map, first at the top. The road is in colour as far
 /// as you have come, part of the way to the next stop, and faded beyond. Each stop is its medal, with a signboard
@@ -132,7 +129,9 @@ class _Stop extends StatelessWidget {
                 dimension: LevelPath._node + 18,
                 child: CircularProgressIndicator(value: progress, strokeWidth: 6, strokeCap: StrokeCap.round, color: metal, backgroundColor: metal.withValues(alpha: 0.2)),
               ),
-            LevelBadge(level: level, size: LevelPath._node, icon: levelIcons[level - 1], locked: !reached),
+            // A faded medal lets its background through, so the road must not show behind it.
+            if (!reached) CircleAvatar(radius: LevelPath._node / 2, backgroundColor: Theme.of(context).cardTheme.color ?? colors.surface),
+            LevelBadge(level: level, size: LevelPath._node, locked: !reached),
             if (!reached)
               Positioned(
                 right: -4,

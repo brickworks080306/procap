@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:procap/features/levels/badge_grid.dart';
+import 'package:procap/features/levels/level_path.dart';
+import 'package:procap/features/levels/level_strip.dart';
 import 'package:procap/features/levels/levels_repository.dart';
 import 'package:procap/features/sharing/share_card_screen.dart';
 
@@ -39,12 +41,16 @@ void main() {
     expect(find.text('New badge!'), findsNothing, reason: 'not shown twice');
   });
 
-  testWidgets('every ordinary badge has its medal picture', (tester) async {
-    for (final kind in BadgeKind.values.where((kind) => kind.level == null)) {
-      await tester.pumpWidget(MaterialApp(home: BadgeMedal(key: ValueKey(kind), kind: kind)));
+  testWidgets('every badge and level has its medal picture', (tester) async {
+    final medals = [
+      for (final kind in BadgeKind.values) BadgeMedal(kind: kind),
+      for (var level = 1; level <= levelStarts.length; level++) ...[LevelBadge(level: level), LevelBadge(level: level, size: 72)],
+    ];
+    for (final (index, medal) in medals.indexed) {
+      await tester.pumpWidget(MaterialApp(home: KeyedSubtree(key: ValueKey(index), child: medal)));
       final picture = tester.widget<Image>(find.byType(Image)).image;
       await tester.runAsync(() => precacheImage(picture, tester.element(find.byType(Image))));
-      expect(tester.takeException(), isNull, reason: kind.name);
+      expect(tester.takeException(), isNull, reason: '$picture');
     }
   });
 

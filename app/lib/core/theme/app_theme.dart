@@ -87,7 +87,6 @@ const likeRed = Color(0xFFFF5A5A);
 
 /// A neutral slate for things not unlocked yet, so they read as "not yet" rather than as the brand's blue.
 const procapLockedDay = Color(0xFFAEB4C0);
-const procapLockedNight = Color(0xFF475066);
 
 /// Chat bubbles' larger corner; the corner on the sender's side stays small, like a speech tail.
 const procapBubbleRadius = 19.0;

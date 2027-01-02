@@ -6,8 +6,8 @@ import '../../core/friendly_error_message.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
-import 'level_path.dart';
 import 'levels_repository.dart';
+import 'medal_picture.dart';
 
 /// Your level on your profile, under the card: its name, how far to the next one and your streak. Opens Levels.
 class LevelStrip extends ConsumerWidget {
@@ -57,49 +57,21 @@ String nextLevelLine(AppLocalizations l10n, MyLevel level) => switch (level.next
       null => l10n.topLevelReached,
     };
 
-/// The level's medal: a bevelled disc in the level's metal, lit from the top left, with its number or [icon].
-/// A [locked] medal is plain grey, for a level not reached yet.
+/// The level's medal, in its own metal: its emblem, or its number when too small for one. Grey and faded when
+/// [locked], for a level not reached yet.
 class LevelBadge extends StatelessWidget {
-  const LevelBadge({super.key, required this.level, this.size = 44, this.icon, this.locked = false});
+  const LevelBadge({super.key, required this.level, this.size = 44, this.locked = false});
 
   final int level;
   final double size;
-  final IconData? icon;
   final bool locked;
 
+  /// The numbered pictures are drawn for this size and below.
+  static const _numberedUpTo = 44.0;
+
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final metal = locked ? (Theme.of(context).brightness == Brightness.light ? procapLockedDay : procapLockedNight) : levelColors[level - 1];
-    final light = Color.lerp(metal, Colors.white, locked ? 0.55 : 0.5)!;
-    final dark = Color.lerp(metal, Colors.black, 0.3)!;
-    final mark = locked ? colors.surface : Colors.white;
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.09),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          // The rim, bright where the light falls and dark opposite, so the face sits inside it.
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [light, metal, dark]),
-          boxShadow: locked ? null : [BoxShadow(color: dark.withValues(alpha: 0.45), blurRadius: size / 5, offset: Offset(0, size / 12))],
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(center: const Alignment(-0.35, -0.45), radius: 0.95, colors: [Color.lerp(metal, Colors.white, 0.18)!, metal, dark]),
-            border: Border.all(color: dark.withValues(alpha: 0.6), width: size / 40),
-          ),
-          child: Center(
-            child: icon == null
-                ? Text('$level', style: TextStyle(fontSize: size * 0.4, fontWeight: FontWeight.w800, color: mark, shadows: [Shadow(color: dark, offset: Offset(0, size / 40), blurRadius: 2)]))
-                : Icon(icon, size: size * 0.42, color: mark, shadows: [Shadow(color: dark, offset: Offset(0, size / 40), blurRadius: 2)]),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      MedalPicture(name: size <= _numberedUpTo ? 'level_${level}_number' : 'level_$level', size: size, earned: !locked);
 }
 
 /// A flame with the streak's days, read out as "3-day streak".
