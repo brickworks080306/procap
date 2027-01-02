@@ -40,6 +40,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String get loginTitle => 'Enter your mobile number';
+
+  @override
+  String get loginSubtitle => 'We will send a 6-digit code by SMS.';
+
+  @override
   String get phoneLabel => 'Mobile number';
 
   @override
@@ -60,6 +66,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueButton => 'Continue';
 
   @override
+  String get changeNumber => 'Change number';
+
+  @override
   String get resendCode => 'Send the code again';
 
   @override
@@ -72,7 +81,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorWrongCode =>
-      'That code is not right. Check it and try again.';
+      'That code is not right. Check the SMS and try again.';
 
   @override
   String get errorTooManyTries =>
@@ -2743,6 +2752,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logIn => 'Log in';
+
+  @override
+  String get loginWithCode => 'Log in with a code instead';
 
   @override
   String get createNewAccount => 'Create new account';

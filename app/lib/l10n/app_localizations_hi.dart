@@ -40,6 +40,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get themeDark => 'गहरा';
 
   @override
+  String get loginTitle => 'अपना मोबाइल नंबर डालें';
+
+  @override
+  String get loginSubtitle => 'हम SMS से 6 अंकों का कोड भेजेंगे।';
+
+  @override
   String get phoneLabel => 'मोबाइल नंबर';
 
   @override
@@ -60,6 +66,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get continueButton => 'आगे बढ़ें';
 
   @override
+  String get changeNumber => 'नंबर बदलें';
+
+  @override
   String get resendCode => 'कोड फिर से भेजें';
 
   @override
@@ -72,7 +81,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorWrongCode =>
-      'यह कोड सही नहीं है। कोड देखें और फिर से कोशिश करें।';
+      'यह कोड सही नहीं है। SMS देखें और फिर से कोशिश करें।';
 
   @override
   String get errorTooManyTries =>
@@ -2715,6 +2724,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get logIn => 'लॉग इन करें';
+
+  @override
+  String get loginWithCode => 'कोड से लॉग इन करें';
 
   @override
   String get createNewAccount => 'नया अकाउंट बनाएँ';

@@ -106,7 +106,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Add Gmail'));
       await tester.pumpAndSettle();
-      expect(find.text('That code is not right. Check it and try again.'), findsOneWidget);
+      expect(find.text('That code is not right. Check the SMS and try again.'), findsOneWidget);
 
       await tester.enterText(find.widgetWithText(TextField, '6-digit code'), FakeEmailAccountsRepository.correctCode);
       await tester.pump();

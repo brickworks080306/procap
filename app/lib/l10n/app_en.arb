@@ -16,6 +16,8 @@
   },
   "themeLight": "Light",
   "themeDark": "Dark",
+  "loginTitle": "Enter your mobile number",
+  "loginSubtitle": "We will send a 6-digit code by SMS.",
   "phoneLabel": "Mobile number",
   "getCode": "Get code",
   "codeTitle": "Enter the code",
@@ -30,6 +32,7 @@
   },
   "codeLabel": "6-digit code",
   "continueButton": "Continue",
+  "changeNumber": "Change number",
   "resendCode": "Send the code again",
   "resendIn": "Send again in {seconds} seconds",
   "@resendIn": {
@@ -40,7 +43,7 @@
     }
   },
   "codeSentAgain": "New code sent",
-  "errorWrongCode": "That code is not right. Check it and try again.",
+  "errorWrongCode": "That code is not right. Check the SMS and try again.",
   "errorTooManyTries": "Too many tries. Please wait a few minutes and try again.",
   "errorAccountClosed": "This account was closed because it broke the ProCap rules three times.",
   "errorNoInternet": "No internet. Check your connection and try again.",
@@ -1131,6 +1134,7 @@
   "showPassword": "Show password",
   "hidePassword": "Hide password",
   "logIn": "Log in",
+  "loginWithCode": "Log in with a code instead",
   "createNewAccount": "Create new account",
   "haveAccount": "Already have an account? Log in",
   "signupTitle": "Create your account",

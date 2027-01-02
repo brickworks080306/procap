@@ -11,18 +11,22 @@ import '../../core/widgets/button_spinner.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/setup_status.dart';
 import 'auth_service.dart';
+import 'phone_number.dart';
 
-/// Signing up with an email: the person enters the code sent to [email]. The router sends them on once it is accepted.
-class EmailCodeScreen extends ConsumerStatefulWidget {
-  const EmailCodeScreen({super.key, required this.email});
+/// The person enters the code sent by SMS to a phone number (logging in with a code) or to an email (signing up with
+/// an email). The router sends them on once the code is accepted.
+class CodeScreen extends ConsumerStatefulWidget {
+  const CodeScreen({super.key, required this.sentTo, this.isEmail = false});
 
-  final String email;
+  /// A phone number in E.164 form (+919876543210), or an email address when [isEmail].
+  final String sentTo;
+  final bool isEmail;
 
   @override
-  ConsumerState<EmailCodeScreen> createState() => _EmailCodeScreenState();
+  ConsumerState<CodeScreen> createState() => _CodeScreenState();
 }
 
-class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
+class _CodeScreenState extends ConsumerState<CodeScreen> {
   static const _codeLength = 6;
   // Matches the server's one-code-per-minute limit (supabase/config.toml, max_frequency).
   static const _resendWait = Duration(seconds: 60);
@@ -64,8 +68,10 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
     });
     try {
       final auth = ref.read(authServiceProvider);
-      await ref.read(setupStatusProvider.notifier).expectAccountChoice();
-      await auth.verifyEmailCode(email: widget.email, code: code);
+      if (widget.isEmail) await ref.read(setupStatusProvider.notifier).expectAccountChoice();
+      await (widget.isEmail
+          ? auth.verifyEmailCode(email: widget.sentTo, code: code)
+          : auth.verifyCode(phoneE164: widget.sentTo, code: code));
     } catch (error) {
       if (!mounted) return;
       _codeController.clear();
@@ -80,7 +86,7 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       final auth = ref.read(authServiceProvider);
-      await auth.sendEmailCode(widget.email);
+      await (widget.isEmail ? auth.sendEmailCode(widget.sentTo) : auth.sendCode(widget.sentTo));
       _startResendCountdown();
       messenger.showSnackBar(SnackBar(content: Text(l10n.codeSentAgain)));
     } catch (error) {
@@ -102,7 +108,7 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
             Text(l10n.codeTitle, style: textTheme.headlineSmall),
             const SizedBox(height: Spacing.x2),
             Text(
-              l10n.emailCodeSentTo(widget.email),
+              widget.isEmail ? l10n.emailCodeSentTo(widget.sentTo) : l10n.codeSentTo(readablePhone(widget.sentTo)),
               style: textTheme.bodyLarge?.copyWith(color: secondary),
             ),
             const SizedBox(height: Spacing.x6),
@@ -110,7 +116,7 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
               controller: _codeController,
               autofocus: true,
               keyboardType: TextInputType.number,
-              // Android and iOS fill the code from the email automatically where they can.
+              // Android and iOS fill the code from the SMS automatically.
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(_codeLength)],
               textAlign: TextAlign.center,
@@ -133,7 +139,7 @@ class _EmailCodeScreenState extends ConsumerState<EmailCodeScreen> {
             ),
             TextButton(
               onPressed: () => context.pop(),
-              child: Text(l10n.changeEmail),
+              child: Text(widget.isEmail ? l10n.changeEmail : l10n.changeNumber),
             ),
           ],
         ),
