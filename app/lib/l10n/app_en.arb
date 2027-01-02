@@ -260,6 +260,10 @@
       }
     }
   },
+  "storyNext": "Next story",
+  "storyReplyHint": "Send message…",
+  "storyYouReplied": "You replied to their story",
+  "storyRepliedToYours": "Replied to your story",
   "storyNoViewsYet": "No one has viewed this story yet.",
   "storyDraw": "Draw",
   "storyText": "Text",

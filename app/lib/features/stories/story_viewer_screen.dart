@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/decode_width.dart';
 import '../../core/widgets/app_sheet.dart';
@@ -9,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../levels/person_level.dart';
 import 'stories_repository.dart';
 import 'stories_row.dart';
+import 'story_reply_bar.dart';
 import 'story_video.dart';
 import 'story_viewers_sheet.dart';
 
@@ -17,6 +19,7 @@ const storyShowTime = Duration(seconds: 5);
 
 /// Stories full screen and dark, like Instagram: a bar per story fills while it shows, then the next story plays and,
 /// after a person's last one, the next person's. Tap the right of the screen to skip ahead, the left to go back.
+/// Tap the name to see their profile, or write a reply at the bottom; the story waits meanwhile.
 class StoryViewerScreen extends StatefulWidget {
   const StoryViewerScreen({super.key, required this.authors, required this.start, required this.myId, required this.onSeen});
 
@@ -41,6 +44,12 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
   // Each person starts at their first unseen story, as on Instagram.
   late int _story = _firstUnseen(widget.start);
   final Set<String> _reported = {};
+
+  /// Whether the photo or video on screen has loaded: its time starts then, not while it downloads.
+  bool _ready = false;
+
+  /// While the reader writes a reply, looks at who viewed the story, or visits the person's profile.
+  bool _paused = false;
 
   late final _timer = AnimationController(vsync: this, duration: storyShowTime)
     ..addStatusListener((status) {
@@ -83,6 +92,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
       _author = author;
       _story = story;
     });
+    _ready = false;
     _timer
       ..duration = storyShowTime
       ..reset();
@@ -116,16 +126,47 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
 
   /// Your own story: who viewed it, in a sheet. The story waits while the sheet is open.
   Future<void> _showViewers(Story story) async {
-    _timer.stop();
+    _setPaused(true);
     await showAppSheet<void>(context: context, showDragHandle: true, isScrollControlled: true, builder: (_) => StoryViewersSheet(story: story));
-    if (mounted && _timer.value > 0) unawaited(_timer.forward());
+    _setPaused(false);
+  }
+
+  Future<void> _showProfile() async {
+    _setPaused(true);
+    await context.push('/people/${_current.authorId}');
+    _setPaused(false);
+  }
+
+  void _setPaused(bool paused) {
+    if (!mounted) return;
+    setState(() => _paused = paused);
+    _play();
+  }
+
+  void _play() {
+    if (_paused) {
+      _timer.stop();
+    } else if (_ready) {
+      unawaited(_timer.forward());
+    }
+  }
+
+  void _onReady() {
+    _ready = true;
+    _play();
+  }
+
+  void _onTap(TapUpDetails details) {
+    // While writing, a tap outside the box only puts the keyboard away.
+    if (_paused) return FocusScope.of(context).unfocus();
+    details.localPosition.dx < MediaQuery.sizeOf(context).width / 3 ? _previous() : _next();
   }
 
   void _previous() {
     if (_story > 0) return _show(_author, _story - 1);
     if (_author > 0) return _show(_author - 1, 0);
     _timer.reset();
-    unawaited(_timer.forward());
+    _play();
   }
 
   @override
@@ -136,104 +177,126 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> with SingleTicker
       data: darkTheme,
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (details) => details.localPosition.dx < MediaQuery.sizeOf(context).width / 3 ? _previous() : _next(),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (story.isVideo)
-                StoryVideo(
-                  key: ValueKey(story.id),
-                  url: story.mediaUrl,
-                  // The bar fills as the video plays; one that cannot play stays the usual time.
-                  onReady: (length) {
-                    if (length != null && length > Duration.zero) _timer.duration = length;
-                    unawaited(_timer.forward());
-                  },
-                )
-              else
-                Image.network(
-                  story.mediaUrl,
-                  key: ValueKey(story.id),
-                  fit: BoxFit.contain,
-                  cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
-                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                    // The time starts once the photo is on screen, not while it downloads.
-                    if (frame != null && !_timer.isAnimating && _timer.value == 0) {
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted && !_timer.isAnimating) unawaited(_timer.forward());
-                      });
-                    }
-                    return child;
-                  },
-                  errorBuilder: (context, error, stack) => const Center(child: Icon(Icons.broken_image_outlined, size: 48)),
-                ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.x3),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AnimatedBuilder(
-                        animation: _timer,
-                        builder: (context, _) => Row(
-                          spacing: 4,
+        body: Semantics(
+          label: l10n.storyNext,
+          onTap: _next,
+          explicitChildNodes: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: _onTap,
+            // A screen reader's tap has no place on the screen; the label around this moves on.
+            excludeFromSemantics: true,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (story.isVideo)
+                  StoryVideo(
+                    key: ValueKey(story.id),
+                    url: story.mediaUrl,
+                    paused: _paused,
+                    // The bar fills as the video plays; one that cannot play stays the usual time.
+                    onReady: (length) {
+                      if (length != null && length > Duration.zero) _timer.duration = length;
+                      _onReady();
+                    },
+                  )
+                else
+                  Image.network(
+                    story.mediaUrl,
+                    key: ValueKey(story.id),
+                    fit: BoxFit.contain,
+                    cacheWidth: decodeWidth(context, MediaQuery.sizeOf(context).width),
+                    frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                      if (frame != null && !_ready) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted && !_ready) _onReady();
+                        });
+                      }
+                      return child;
+                    },
+                    errorBuilder: (context, error, stack) => const Center(child: Icon(Icons.broken_image_outlined, size: 48)),
+                  ),
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.x3),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedBuilder(
+                          animation: _timer,
+                          builder: (context, _) => Row(
+                            spacing: 4,
+                            children: [
+                              for (var i = 0; i < _current.stories.length; i++)
+                                Expanded(
+                                  child: LinearProgressIndicator(
+                                    value: i < _story ? 1 : (i == _story ? _timer.value : 0),
+                                    minHeight: 3,
+                                    borderRadius: BorderRadius.circular(99),
+                                    color: Colors.white,
+                                    backgroundColor: Colors.white24,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: Spacing.x3),
+                        Row(
                           children: [
-                            for (var i = 0; i < _current.stories.length; i++)
-                              Expanded(
-                                child: LinearProgressIndicator(
-                                  value: i < _story ? 1 : (i == _story ? _timer.value : 0),
-                                  minHeight: 3,
-                                  borderRadius: BorderRadius.circular(99),
-                                  color: Colors.white,
-                                  backgroundColor: Colors.white24,
+                            Expanded(
+                              child: InkWell(
+                                onTap: _showProfile,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(minHeight: 48),
+                                  child: Row(
+                                    children: [
+                                      LevelPhoto(personId: _current.authorId, name: _current.name, photoPath: _current.photoPath, size: 36),
+                                      const SizedBox(width: Spacing.x3),
+                                      Expanded(
+                                        child: Text.rich(
+                                          TextSpan(children: [
+                                            TextSpan(text: _current.authorId == widget.myId ? l10n.yourStory : _current.name),
+                                            TextSpan(
+                                              text: '  ${storyAge(story.createdAt, DateTime.now(), l10n)}',
+                                              style: const TextStyle(fontFamily: procapMono, fontSize: 12, color: Colors.white70),
+                                            ),
+                                          ]),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
+                            ),
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                              icon: const Icon(Icons.close, color: Colors.white),
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: Spacing.x3),
-                      Row(
-                        children: [
-                          LevelPhoto(personId: _current.authorId, name: _current.name, photoPath: _current.photoPath, size: 36),
-                          const SizedBox(width: Spacing.x3),
-                          Expanded(
-                            child: Text.rich(
-                              TextSpan(children: [
-                                TextSpan(text: _current.authorId == widget.myId ? l10n.yourStory : _current.name),
-                                TextSpan(
-                                  text: '  ${storyAge(story.createdAt, DateTime.now(), l10n)}',
-                                  style: const TextStyle(fontFamily: procapMono, fontSize: 12, color: Colors.white70),
-                                ),
-                              ]),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
+                        const Spacer(),
+                        if (_current.authorId == widget.myId)
+                          Center(
+                            child: TextButton.icon(
+                              style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(0, 48)),
+                              onPressed: () => _showViewers(story),
+                              icon: const Icon(Icons.visibility_outlined),
+                              label: Text(l10n.storyViewedBy(story.viewCount)),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                            icon: const Icon(Icons.close, color: Colors.white),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                        ],
-                      ),
-                      const Spacer(),
-                      if (_current.authorId == widget.myId)
-                        Center(
-                          child: TextButton.icon(
-                            style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(0, 48)),
-                            onPressed: () => _showViewers(story),
-                            icon: const Icon(Icons.visibility_outlined),
-                            label: Text(l10n.storyViewedBy(story.viewCount)),
-                          ),
-                        ),
-                    ],
+                          )
+                        else
+                          // A new box for each story, so a half-written reply never goes to the next person.
+                          StoryReplyBar(key: ValueKey(story.id), storyId: story.id, authorId: _current.authorId, onWriting: _setPaused),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

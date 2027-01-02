@@ -532,6 +532,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get storyNext => 'अगली स्टोरी';
+
+  @override
+  String get storyReplyHint => 'मैसेज भेजें…';
+
+  @override
+  String get storyYouReplied => 'आपने इनकी स्टोरी का जवाब दिया';
+
+  @override
+  String get storyRepliedToYours => 'आपकी स्टोरी का जवाब दिया';
+
+  @override
   String get storyNoViewsYet => 'इस स्टोरी को अभी किसी ने नहीं देखा।';
 
   @override

@@ -191,6 +191,7 @@ class ChatRepository {
       'media_height': message.mediaHeight,
       'media_duration_ms': message.mediaDurationMs,
       'post_id': message.postId,
+      'story_id': message.storyId,
     }).select('created_at');
     return rows.isEmpty ? null : DateTime.parse(rows.single['created_at'] as String);
   }

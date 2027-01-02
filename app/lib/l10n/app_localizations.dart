@@ -959,6 +959,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No views yet} =1{Viewed by 1} other{Viewed by {count}}}'**
   String storyViewedBy(int count);
 
+  /// No description provided for @storyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get storyNext;
+
+  /// No description provided for @storyReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message…'**
+  String get storyReplyHint;
+
+  /// No description provided for @storyYouReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'You replied to their story'**
+  String get storyYouReplied;
+
+  /// No description provided for @storyRepliedToYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied to your story'**
+  String get storyRepliedToYours;
+
   /// No description provided for @storyNoViewsYet.
   ///
   /// In en, this message translates to:

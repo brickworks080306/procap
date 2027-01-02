@@ -21,6 +21,7 @@ class ChatMessage {
     this.mediaHeight,
     this.mediaDurationMs,
     this.postId,
+    this.storyId,
     this.status = MessageStatus.sent,
     this.localMedia,
   });
@@ -41,13 +42,16 @@ class ChatMessage {
 
   /// The post a [MessageKind.post] message shares.
   final String? postId;
+
+  /// The story this message replies to. Stories expire, so it may no longer be there.
+  final String? storyId;
   final MessageStatus status;
 
   /// The file itself while the reader's own photo or voice note is being sent (shown at once, kept for a retry).
   /// Never saved on the phone.
   final Uint8List? localMedia;
 
-  static const columns = 'id, conversation_id, sender_id, body, created_at, kind, media_path, media_width, media_height, media_duration_ms, post_id';
+  static const columns = 'id, conversation_id, sender_id, body, created_at, kind, media_path, media_width, media_height, media_duration_ms, post_id, story_id';
 
   /// From a database row, a live broadcast, or the copy saved on the phone (all the same shape).
   factory ChatMessage.fromRow(Map<String, dynamic> row) => ChatMessage(
@@ -62,6 +66,7 @@ class ChatMessage {
         mediaHeight: row['media_height'] as int?,
         mediaDurationMs: row['media_duration_ms'] as int?,
         postId: row['post_id'] as String?,
+        storyId: row['story_id'] as String?,
       );
 
   Map<String, Object?> toRow() => {
@@ -76,6 +81,7 @@ class ChatMessage {
         'media_height': mediaHeight,
         'media_duration_ms': mediaDurationMs,
         'post_id': postId,
+        'story_id': storyId,
       };
 
   ChatMessage copyWith({MessageStatus? status, DateTime? createdAt}) => ChatMessage(
@@ -90,6 +96,7 @@ class ChatMessage {
         mediaHeight: mediaHeight,
         mediaDurationMs: mediaDurationMs,
         postId: postId,
+        storyId: storyId,
         status: status ?? this.status,
         localMedia: localMedia,
       );

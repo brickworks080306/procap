@@ -64,6 +64,20 @@ class MessageBubble extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(name, style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
               ),
+            if (message.storyId != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Spacing.x1,
+                children: [
+                  Icon(Icons.reply, size: 16, color: failed ? colors.onErrorContainer : foreground),
+                  Flexible(
+                    child: Text(
+                      mine ? l10n.storyYouReplied : l10n.storyRepliedToYours,
+                      style: theme.textTheme.bodySmall?.copyWith(color: failed ? colors.onErrorContainer : foreground),
+                    ),
+                  ),
+                ],
+              ),
             switch (message.kind) {
               MessageKind.photo => ChatPhoto(message: message),
               MessageKind.voice => VoiceNotePlayer(message: message, color: failed ? colors.onErrorContainer : foreground),

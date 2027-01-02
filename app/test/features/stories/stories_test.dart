@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/profile/person_screen.dart';
 import 'package:procap/features/stories/story_shapes.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:procap/core/video_picker.dart';
@@ -11,6 +12,7 @@ import 'package:procap/features/stories/story_viewer_screen.dart';
 import 'package:procap/l10n/app_localizations_en.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_chat_repository.dart';
 import '../../support/fake_image_picker.dart';
 import '../../support/fake_stories_repository.dart';
 import '../../support/fake_video_picker.dart';
@@ -186,6 +188,54 @@ void main() {
     expect(find.text('Meera Iyer'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Rohit Shah')).dy, lessThan(tester.getTopLeft(find.text('Meera Iyer')).dy));
     expect(find.text('5m'), findsOneWidget);
+  });
+
+  testWidgets('tapping the name opens their profile, and Back returns to the story', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(tester, stories: FakeStoriesRepository(row: [sampleStoryAuthor('meera', 'Meera Iyer')]));
+    await openFeed(tester);
+    await tester.tap(card("Meera Iyer's story"));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Meera Iyer', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PersonScreen>(find.byType(PersonScreen)).userId, 'meera');
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonScreen), findsNothing);
+    expect(find.byType(StoryViewerScreen), findsOneWidget);
+  });
+
+  testWidgets('a reply goes to the chat with the author and remembers the story; the story waits meanwhile', (tester) async {
+    usePhoneScreen(tester);
+    final chats = FakeChatRepository();
+    final stories = FakeStoriesRepository(row: [sampleStoryAuthor('meera', 'Meera Iyer', minutesAgo: [90, 60])]);
+    await pumpProCapApp(tester, stories: stories, chats: chats);
+    await openFeed(tester);
+    await tester.tap(card("Meera Iyer's story"));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '  Lovely flat! ');
+    await tester.pumpAndSettle();
+    await tapNext(tester);
+    expect(stories.seenIds, ['meera-0'], reason: 'a tap while writing only puts the keyboard away');
+
+    chats.sendError = Exception('offline');
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('  Lovely flat! '), findsOneWidget, reason: 'what they wrote is kept after an error');
+
+    chats.sendError = null;
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pumpAndSettle();
+    final sent = chats.sent.last;
+    expect((sent.conversationId, sent.body, sent.storyId), ('chat-with-meera', 'Lovely flat!', 'meera-0'));
+    expect(find.text('  Lovely flat! '), findsNothing);
+    expect(find.text('Sent'), findsOneWidget);
+
+    await tapNext(tester);
+    expect(stories.seenIds, ['meera-0', 'meera-1'], reason: 'and the stories go on');
   });
 
   testWidgets("a story with no views yet says so, and other people's stories show no viewers", (tester) async {

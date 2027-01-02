@@ -534,6 +534,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get storyNext => 'Next story';
+
+  @override
+  String get storyReplyHint => 'Send message…';
+
+  @override
+  String get storyYouReplied => 'You replied to their story';
+
+  @override
+  String get storyRepliedToYours => 'Replied to your story';
+
+  @override
   String get storyNoViewsYet => 'No one has viewed this story yet.';
 
   @override
