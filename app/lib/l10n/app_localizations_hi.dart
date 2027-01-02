@@ -2376,18 +2376,37 @@ class AppLocalizationsHi extends AppLocalizations {
   String get insightsFollowers => 'नए फ़ॉलोअर';
 
   @override
-  String insightsUp(int percent, int days) {
-    return '▲ $percent% पिछले $days दिनों से';
-  }
-
-  @override
-  String insightsDown(int percent, int days) {
-    return '▼ $percent% पिछले $days दिनों से';
+  String insightsPercentVs(int percent, int days) {
+    return '$percent% पिछले $days दिनों से';
   }
 
   @override
   String insightsSame(int days) {
     return 'पिछले $days दिनों जितना';
+  }
+
+  @override
+  String get insightsSameShort => 'कोई बदलाव नहीं';
+
+  @override
+  String insightsUpFrom(int before) {
+    return 'पहले $before था, अब ज़्यादा';
+  }
+
+  @override
+  String insightsDownFrom(int before) {
+    return 'पहले $before था, अब कम';
+  }
+
+  @override
+  String get insightsMore => 'ज़्यादा';
+
+  @override
+  String get insightsFewer => 'कम';
+
+  @override
+  String insightsPercent(int percent) {
+    return '$percent%';
   }
 
   @override

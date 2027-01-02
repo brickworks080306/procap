@@ -4031,23 +4031,53 @@ abstract class AppLocalizations {
   /// **'New followers'**
   String get insightsFollowers;
 
-  /// No description provided for @insightsUp.
+  /// No description provided for @insightsPercentVs.
   ///
   /// In en, this message translates to:
-  /// **'▲ {percent}% vs the {days} days before'**
-  String insightsUp(int percent, int days);
-
-  /// No description provided for @insightsDown.
-  ///
-  /// In en, this message translates to:
-  /// **'▼ {percent}% vs the {days} days before'**
-  String insightsDown(int percent, int days);
+  /// **'{percent}% vs the {days} days before'**
+  String insightsPercentVs(int percent, int days);
 
   /// No description provided for @insightsSame.
   ///
   /// In en, this message translates to:
   /// **'Same as the {days} days before'**
   String insightsSame(int days);
+
+  /// No description provided for @insightsSameShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No change'**
+  String get insightsSameShort;
+
+  /// No description provided for @insightsUpFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Up from {before}'**
+  String insightsUpFrom(int before);
+
+  /// No description provided for @insightsDownFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Down from {before}'**
+  String insightsDownFrom(int before);
+
+  /// No description provided for @insightsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get insightsMore;
+
+  /// No description provided for @insightsFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get insightsFewer;
+
+  /// No description provided for @insightsPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String insightsPercent(int percent);
 
   /// No description provided for @insightsReachSoon.
   ///

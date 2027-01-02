@@ -5,8 +5,8 @@ import 'package:procap/core/home_shell.dart';
 import 'package:procap/core/view_tracker.dart';
 import 'package:procap/features/consent/privacy_choices_screen.dart';
 import 'package:procap/features/feed/post_card.dart';
-import 'package:procap/features/insights/insights_charts.dart';
 import 'package:procap/features/insights/insights_repository.dart';
+import 'package:procap/features/insights/skyline_chart.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_feed_repository.dart';
@@ -43,14 +43,16 @@ void main() {
   testWidgets('the tiles show the week and how it compares with the week before', (tester) async {
     await openInsights(tester, FakeInsightsRepository(summary: busyWeek));
 
-    expect(find.text('38'), findsOneWidget);
-    expect(find.text('▲ 100% vs the 7 days before'), findsNWidgets(2), reason: 'visits doubled; followers went from 0 to 4');
+    expect(find.text('38'), findsNWidgets(2), reason: 'the chosen figure is also the big one');
+    expect(find.text('100% vs the 7 days before'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget, reason: 'visits doubled');
+    expect(find.text('Up from 0'), findsOneWidget, reason: 'followers went from 0 to 4, which has no percentage');
     expect(find.text('210'), findsOneWidget);
-    expect(find.text('▼ 20% vs the 7 days before'), findsOneWidget, reason: 'post views fell from 500 to 400');
-    expect(find.text('Same as the 7 days before'), findsOneWidget, reason: 'likes, comments, shares held at 12');
+    expect(find.text('20%'), findsOneWidget, reason: 'post views fell from 500 to 400');
+    expect(find.text('No change'), findsOneWidget, reason: 'likes, comments, shares held at 12');
   });
 
-  testWidgets('the daily chart follows the chosen tile and names its best day; cities show as a ring', (tester) async {
+  testWidgets('the skyline follows the chosen tile, names its best day and tells the number of a touched day', (tester) async {
     InsightsDay day(int visits, int views) =>
         InsightsDay(day: DateTime(2026, 12, 1), profileVisits: visits, postViews: views, engagement: 0, followersNet: 0);
     await openInsights(
@@ -66,14 +68,18 @@ void main() {
       ),
     );
 
-    expect(find.byType(TrendChart), findsOneWidget);
+    expect(find.byType(SkylineChart), findsOneWidget);
     expect(find.text('Best day: 9'), findsOneWidget, reason: 'profile visits is the first tile');
 
     await tester.tap(find.text('People reached'));
     await tester.pumpAndSettle();
     expect(find.text('Best day: 90'), findsOneWidget, reason: 'the reach tile follows post views per day');
 
-    await tester.scrollUntilVisible(find.byType(DonutChart), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tapAt(tester.getTopLeft(find.byType(SkylineChart)) + const Offset(10, 100));
+    await tester.pumpAndSettle();
+    expect(find.text('Dec 1: 90'), findsOneWidget, reason: 'the first tower is the first day');
+
+    await tester.scrollUntilVisible(find.text('Jaipur · 12 people'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Jaipur · 12 people'), findsOneWidget);
     expect(find.text('Kota · 6 people'), findsOneWidget);
   });
@@ -85,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(insights.summaryDays, [7, 30]);
-    expect(find.text('▲ 100% vs the 30 days before'), findsNWidgets(2));
+    expect(find.text('100% vs the 30 days before'), findsOneWidget);
   });
 
   testWidgets('reach says when it will be ready before the first hourly count', (tester) async {

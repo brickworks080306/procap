@@ -82,6 +82,10 @@ const procapMint = Color(0xFF3CCB98);
 const procapViolet = Color(0xFF9B7BEA);
 const procapPink = Color(0xFFF0628A);
 
+/// The night sky over the insights skyline, and the warm light in its windows; the same in day and night.
+const procapMidnight = Color(0xFF050B1F);
+const procapWindowLight = Color(0xFFFFD79A);
+
 /// A liked heart, on posts and comments.
 const likeRed = Color(0xFFFF5A5A);
 

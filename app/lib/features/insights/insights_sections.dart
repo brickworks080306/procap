@@ -9,10 +9,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/load_more_footer.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
-import '../levels/level_path.dart';
+import '../levels/level_strip.dart';
 import '../levels/person_level.dart';
 import '../profile/city.dart';
-import 'insights_charts.dart';
+import 'colour_bar.dart';
 import 'insights_repository.dart';
 import 'post_insights_sheet.dart';
 
@@ -78,33 +78,20 @@ class TopPostsSection extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: Spacing.x2),
                 child: Row(
                   children: [
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        post.photoUrl == null
-                            ? Container(
-                                width: 52,
-                                height: 52,
-                                decoration: BoxDecoration(
-                                  color: insightColors[rank % insightColors.length].withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(Radii.container),
-                                ),
-                                child: const Icon(Icons.notes_outlined),
-                              )
-                            : ClipRRect(
-                                borderRadius: BorderRadius.circular(Radii.container),
-                                child: Image.network(post.photoUrl!, width: 52, height: 52, fit: BoxFit.cover, cacheWidth: 156),
-                              ),
-                        Positioned(
-                          left: -6,
-                          top: -6,
-                          child: CircleAvatar(
-                            radius: 11,
-                            backgroundColor: insightColors[rank % insightColors.length],
-                            child: Text('${rank + 1}', style: text.labelSmall?.copyWith(color: procapNavy, fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ],
+                    SizedBox(
+                      width: 28,
+                      child: Text('${rank + 1}', style: text.titleLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    ),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(Radii.container),
+                      child: post.photoUrl == null
+                          ? Container(
+                              width: 64,
+                              height: 64,
+                              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                              child: const Icon(Icons.notes_outlined),
+                            )
+                          : Image.network(post.photoUrl!, width: 64, height: 64, fit: BoxFit.cover, cacheWidth: 192),
                     ),
                     const SizedBox(width: Spacing.x3),
                     Expanded(
@@ -113,7 +100,7 @@ class TopPostsSection extends ConsumerWidget {
                         children: [
                           Text(post.body?.isNotEmpty == true ? post.body! : l10n.insightsPhotoPost, maxLines: 1, overflow: TextOverflow.ellipsis),
                           const SizedBox(height: Spacing.x1),
-                          ColourBar(fraction: post.reached / most, color: insightColors[rank % insightColors.length], height: 8),
+                          ColourBar(fraction: post.reached / most, color: Theme.of(context).colorScheme.primary),
                           const SizedBox(height: Spacing.x1),
                           Text(l10n.insightsTopPostLine(post.reached, post.likes, post.comments, post.shares), style: text.bodySmall),
                         ],
@@ -143,65 +130,63 @@ class AudienceSection extends ConsumerWidget {
       if (groups.isEmpty) return Text(l10n.insightsAudienceEmpty);
       final cities = groups.where((g) => g.isCity).toList();
       final levels = groups.where((g) => !g.isCity).toList();
-      final levelTotal = levels.fold(0, (sum, group) => sum + group.people);
       String cityName(AudienceGroup group) => cityLabel(group.label, l10n) ?? l10n.cityOther;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (cities.isNotEmpty) ...[
             Text(l10n.insightsCities, style: text.titleSmall),
-            const SizedBox(height: Spacing.x2),
-            Row(
-              children: [
-                DonutChart(
-                  values: [for (final city in cities) city.people],
-                  colors: insightColors,
-                  centre: ExcludeSemantics(child: Icon(Icons.location_city, size: 32, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                ),
-                const SizedBox(width: Spacing.x4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final (index, city) in cities.indexed)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Spacing.x1),
-                          child: Row(
-                            children: [
-                              CircleAvatar(radius: 6, backgroundColor: insightColors[index % insightColors.length]),
-                              const SizedBox(width: Spacing.x2),
-                              Expanded(child: Text('${cityName(city)} · ${l10n.insightsPeople(city.people)}')),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            for (final city in cities) _AudienceRow(label: cityName(city), group: city, among: cities, icon: const Icon(Icons.location_city)),
             const SizedBox(height: Spacing.x4),
           ],
           if (levels.isNotEmpty) ...[
             Text(l10n.insightsLevels, style: text.titleSmall),
-            for (final group in levels)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Spacing.x1),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${l10n.levelName(group.label)} · ${l10n.insightsPeople(group.people)}'),
-                    const SizedBox(height: Spacing.x1),
-                    ColourBar(
-                      fraction: group.people / levelTotal,
-                      color: levelColors[((int.tryParse(group.label) ?? 1) - 1).clamp(0, levelColors.length - 1)],
-                    ),
-                  ],
-                ),
+            for (final level in levels)
+              _AudienceRow(
+                label: l10n.levelName(level.label),
+                group: level,
+                among: levels,
+                icon: LevelBadge(level: int.tryParse(level.label) ?? 1, size: 32),
               ),
           ],
         ],
       );
     });
+  }
+}
+
+/// A city or level, how many of the viewers it holds, and its share of [among] as a bar.
+class _AudienceRow extends StatelessWidget {
+  const _AudienceRow({required this.label, required this.group, required this.among, required this.icon});
+
+  final String label;
+  final AudienceGroup group;
+  final List<AudienceGroup> among;
+  final Widget icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final total = among.fold(0, (sum, other) => sum + other.people);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.x2),
+      child: Row(
+        spacing: Spacing.x3,
+        children: [
+          ExcludeSemantics(child: SizedBox(width: 32, child: Center(child: icon))),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Spacing.x1,
+              children: [
+                Text('$label · ${l10n.insightsPeople(group.people)}'),
+                ColourBar(fraction: group.people / total, color: Theme.of(context).colorScheme.primary),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
