@@ -21,6 +21,16 @@ class FoundPlace {
   /// The city or town it belongs to, to tell places with the same name apart.
   final String? near;
   final LatLng position;
+
+  static final _spacesAndMarks = RegExp(r'[\s\p{P}]', unicode: true);
+  static final _hindi = RegExp('[\u0900-\u097f]');
+
+  /// Whether [typed] is this place's name or the start of it, not only a similar spelling. Hindi letters are never
+  /// matched by similar spelling, so a place found with them is the one typed.
+  bool isNamed(String typed) {
+    String plain(String text) => text.toLowerCase().replaceAll(_spacesAndMarks, '');
+    return _hindi.hasMatch(typed) || plain(name).startsWith(plain(typed));
+  }
 }
 
 /// Place names, from ProCap's own copy of OpenStreetMap's list.

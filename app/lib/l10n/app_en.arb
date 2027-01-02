@@ -636,7 +636,7 @@
   "addLocation": "Add location",
   "removeLocation": "Remove location",
   "placeAdded": "Location added",
-  "placeHint": "Search above, or move the map to put the pin on the place. People see it to about 100 metres.",
+  "placeHint": "Type the area's name, or move the map to put the pin on the place. People see it to about 100 metres.",
   "searchPlace": "Search a place",
   "placeNotFound": "No place found with this name. Move the map to the place and type the name yourself.",
   "placesCredit": "Place names from OpenStreetMap",

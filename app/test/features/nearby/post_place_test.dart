@@ -143,6 +143,36 @@ void main() {
       expect(areaName(tester), 'Green Villas');
     });
 
+    testWidgets('typing the name of a known area moves the pin there, without tapping anything', (tester) async {
+      const sindhiCamp = FoundPlace(name: 'Sindhi Camp', near: 'Jaipur', position: LatLng(26.924, 75.801));
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: FakePlacesRepository(found: [sindhiCamp], areaName: 'Bani Park'));
+      await tester.enterText(nameBox, 'sindhi camp');
+      await tester.pump(const Duration(milliseconds: 700));
+      await restMap(tester);
+      expect(areaName(tester), 'sindhi camp', reason: 'what they typed stays');
+
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [(lat: 26.924, lng: 75.801, name: 'sindhi camp')]);
+    });
+
+    testWidgets('the pin goes to the typed area even when the place is used straight away', (tester) async {
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: FakePlacesRepository(found: [jagatpura]));
+      await tester.enterText(nameBox, 'Jagatpura');
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [(lat: 26.83, lng: 75.86, name: 'Jagatpura')]);
+    });
+
+    testWidgets('a name of their own that only looks like a known area leaves the pin alone', (tester) async {
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: FakePlacesRepository(found: [jagatpura]));
+      await tester.enterText(nameBox, 'Jagat Villas');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [(lat: 26.912, lng: 75.787, name: 'Jagat Villas')]);
+    });
+
     testWidgets('finding nothing, or being offline, still lets them add the place', (tester) async {
       final places = FakePlacesRepository();
       final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: places);

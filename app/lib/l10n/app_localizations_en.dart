@@ -1393,7 +1393,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeHint =>
-      'Search above, or move the map to put the pin on the place. People see it to about 100 metres.';
+      'Type the area\'s name, or move the map to put the pin on the place. People see it to about 100 metres.';
 
   @override
   String get searchPlace => 'Search a place';

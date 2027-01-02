@@ -44,7 +44,7 @@ final _startProvider = FutureProvider.autoDispose<LatLng>((ref) async {
 });
 
 /// Choose a place for a post, as in WhatsApp: search for it or move the map under the pin, and add it. The area's name
-/// fills in by itself; anyone can type their own instead.
+/// fills in by itself. Typing a name there instead moves the pin to that place, if it is a known one.
 /// Returns a [PostPlace], or null when closed.
 class PlacePickerScreen extends ConsumerStatefulWidget {
   const PlacePickerScreen({super.key});
@@ -68,12 +68,16 @@ class _PlacePickerScreenState extends ConsumerState<PlacePickerScreen> {
   /// They typed the area's name themselves, so moving the map must not replace it.
   bool _namedByHand = false;
 
+  /// Runs once they pause typing the area's name.
+  Timer? _namePause;
+
   /// Why "Go to my area" did not work, on the page itself: a snack bar would cover the main button.
   String? _areaProblem;
 
   @override
   void dispose() {
     _pause?.cancel();
+    _namePause?.cancel();
     _searchBox.dispose();
     _name.dispose();
     super.dispose();
@@ -131,6 +135,7 @@ class _PlacePickerScreenState extends ConsumerState<PlacePickerScreen> {
   Future<void> _choose(FoundPlace place) async {
     _closeSearch();
     _chosen = place;
+    _namePause?.cancel();
     _namedByHand = false;
     _name.text = place.name;
     await _map?.animateCamera(CameraUpdate.newLatLngZoom(place.position, 15));
@@ -154,10 +159,42 @@ class _PlacePickerScreenState extends ConsumerState<PlacePickerScreen> {
   }
 
   /// Within about 100 m, as exact as a post's place is kept.
-  bool _isSamePlace(LatLng a, LatLng b) =>
-      (a.latitude - b.latitude).abs() < 0.001 && (a.longitude - b.longitude).abs() < 0.001;
+  bool _isSamePlace(LatLng a, LatLng b) => _isWithin(0.001, a, b);
+
+  bool _isWithin(double degrees, LatLng a, LatLng b) =>
+      (a.latitude - b.latitude).abs() < degrees && (a.longitude - b.longitude).abs() < degrees;
+
+  void _nameTyped(String text, LatLng start) {
+    _namedByHand = text.trim().isNotEmpty;
+    _namePause?.cancel();
+    _namePause = Timer(const Duration(milliseconds: 600), () => _goToNamedArea(start));
+  }
+
+  /// Moves the pin to the area whose name was typed. A name of their own, such as a new project's, moves nothing.
+  Future<void> _goToNamedArea(LatLng start) async {
+    final typed = _name.text.trim();
+    if (typed.length < 3) return;
+    final from = await _centre(start);
+    FoundPlace? place;
+    try {
+      place = (await ref.read(placesRepositoryProvider).search(typed, from: from)).firstOrNull;
+    } on Exception {
+      return; // They can still move the map themselves.
+    }
+    // Ignored if they typed on meanwhile.
+    if (!mounted || place == null || _name.text.trim() != typed || !place.isNamed(typed)) return;
+    // Already there, about a kilometre around: a pin put exactly on a plot stays on it.
+    if (_isWithin(0.01, place.position, from)) return;
+    _chosen = place;
+    await _map?.animateCamera(CameraUpdate.newLatLngZoom(place.position, 15));
+  }
 
   Future<void> _add(LatLng start) async {
+    // Tapped straight after typing a name: the pin goes there first, so the name and the point agree.
+    if (_namePause?.isActive ?? false) {
+      _namePause!.cancel();
+      await _goToNamedArea(start);
+    }
     final centre = await _centre(start);
     if (!mounted) return;
     // To about 110 m, as the database keeps it, so a post never pins a home exactly.
@@ -255,7 +292,7 @@ class _PlacePickerScreenState extends ConsumerState<PlacePickerScreen> {
                   Text(problem, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error)),
                 TextField(
                   controller: _name,
-                  onChanged: (text) => _namedByHand = text.trim().isNotEmpty,
+                  onChanged: (text) => _nameTyped(text, start),
                   textCapitalization: TextCapitalization.words,
                   inputFormatters: [CodePointLimitFormatter(_maxAreaNameLength)],
                   decoration: InputDecoration(labelText: l10n.placeName, hintText: l10n.placeNameExample),

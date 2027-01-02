@@ -2438,7 +2438,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeHint.
   ///
   /// In en, this message translates to:
-  /// **'Search above, or move the map to put the pin on the place. People see it to about 100 metres.'**
+  /// **'Type the area\'s name, or move the map to put the pin on the place. People see it to about 100 metres.'**
   String get placeHint;
 
   /// No description provided for @searchPlace.
