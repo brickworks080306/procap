@@ -16,10 +16,10 @@ N = OUT * 3
 ICONS = os.path.expanduser('~/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
 POPPINS = 'assets/fonts/Poppins-Bold.ttf'
 
-SILVER, NAVY = np.array((.91, .92, .95)), np.array((.012, .035, .16))
+GOLD, NAVY = np.array((1.0, .83, .60)), np.array((.012, .035, .16))
 STAR, PENCIL, HEART, FLAME, GAMEPAD = 0xf01d4, 0xe21a, 0xe25b, 0xe6e3, 0xe5e8
 
-# file name: colour of the emblem, emblem, number cut into it and filled with dark enamel. The rest is silver on navy.
+# file name: colour of the emblem, emblem, number cut into it and filled with dark enamel. The rest is champagne gold on navy.
 MEDALS = {
     'founding_member': ((.20, .50, 1.0), STAR, None),
     'first_post': ((.12, .85, .50), PENCIL, None),
@@ -76,7 +76,7 @@ def studio(nx, ny, nz):
     strip = .75 * step(.60, .76, rx) * step(.98, .84, rx) * step(.75, .2, np.abs(ry))
     bounce = .30 * step(.55, .95, ry)
     horizon = -.20 * np.exp(-((ry - .22) / .16) ** 2)
-    return np.clip(sky + box + strip + bounce + horizon, .02, None)
+    return 1.15 * np.clip(sky + box + strip + bounce + horizon, .02, None)
 
 
 def render(name):
@@ -91,7 +91,7 @@ def render(name):
     width, rise = {HEART: (.36, .17), FLAME: (.20, .11), PENCIL: (.09, .085)}.get(icon, (.10, .085))
     relief = domed(emblem, width, rise)
     tinted = gaussian_filter(emblem.astype(float), 1.8)[..., None]
-    metal = SILVER * (1 - tinted) + np.array(tint) * tinted
+    metal = GOLD * (1 - tinted) + np.array(tint) * tinted
     if icon == STAR:  # Faceted to a point, as on a real star medal.
         relief = np.clip(distance_transform_edt(emblem) * PX * .62, 0, .12)
         leaves = laurel()
