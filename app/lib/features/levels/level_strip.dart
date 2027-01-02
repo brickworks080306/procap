@@ -24,7 +24,7 @@ class LevelStrip extends ConsumerWidget {
           child: Row(
             spacing: Spacing.x3,
             children: [
-              LevelBadge(level: value.level),
+              LevelBadge(level: value.level, size: 56),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
