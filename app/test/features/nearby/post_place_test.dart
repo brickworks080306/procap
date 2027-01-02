@@ -4,9 +4,11 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:procap/features/nearby/nearby_map.dart';
 import 'package:procap/features/nearby/nearby_overview.dart';
 import 'package:procap/features/nearby/nearby_repository.dart';
+import 'package:procap/features/nearby/places_repository.dart';
 
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_friends_map.dart';
+import '../../support/fake_places_repository.dart';
 import '../../support/pump_app.dart';
 
 /// A place on a post: added while writing it, and opened from its dot on the Map.
@@ -63,10 +65,10 @@ void main() {
   });
 
   group('writing a post', () {
-    Future<FakeFeedRepository> openPicker(WidgetTester tester, FakeDeviceArea area) async {
+    Future<FakeFeedRepository> openPicker(WidgetTester tester, FakeDeviceArea area, {FakePlacesRepository? places}) async {
       usePhoneScreen(tester);
       final feeds = FakeFeedRepository();
-      await pumpProCapApp(tester, feeds: feeds, deviceArea: area);
+      await pumpProCapApp(tester, feeds: feeds, deviceArea: area, places: places);
       await openFeed(tester);
       await openComposer(tester);
       await tester.enterText(find.byType(TextField).first, 'Site visit on Sunday');
@@ -90,6 +92,72 @@ void main() {
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
       expect(feeds.createdPlaces, [(lat: 26.912, lng: 75.787, name: 'Raja Park')]);
       expect(feeds.createdKinds, [null], reason: 'the kind is optional');
+    });
+
+    const jagatpura = FoundPlace(name: 'Jagatpura', near: 'Jaipur', position: LatLng(26.83, 75.86));
+    final nameBox = find.widgetWithText(TextField, 'Area name (optional)');
+
+    Future<void> search(WidgetTester tester, String text) async {
+      await tester.enterText(find.widgetWithText(TextField, 'Search a place'), text);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> restMap(WidgetTester tester) async {
+      tester.widget<MapStandIn>(find.byType(MapStandIn)).onCameraIdle!();
+      await tester.pumpAndSettle();
+    }
+
+    String areaName(WidgetTester tester) => tester.widget<TextField>(nameBox).controller!.text;
+
+    testWidgets('a place found by name is sent with its real position and name', (tester) async {
+      final places = FakePlacesRepository(found: [jagatpura], areaName: 'Another colony');
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: places);
+      await search(tester, 'jagat');
+      expect(places.searches, ['jagat'], reason: 'asked once typing pauses');
+      expect(find.text('Jaipur'), findsOneWidget, reason: 'which Jagatpura it is');
+      expect(find.text('Place names from OpenStreetMap'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Jagatpura'));
+      await restMap(tester);
+      expect(areaName(tester), 'Jagatpura', reason: 'the chosen name stays once the map gets there');
+
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [(lat: 26.83, lng: 75.86, name: 'Jagatpura')]);
+    });
+
+    testWidgets('the area under the pin is named by itself, but never over a name typed by hand', (tester) async {
+      final places = FakePlacesRepository(areaName: 'Bani Park');
+      await openPicker(tester, FakeDeviceArea(permitted: true), places: places);
+      await restMap(tester);
+      expect(areaName(tester), 'Bani Park');
+
+      places.areaName = null;
+      await restMap(tester);
+      expect(areaName(tester), '', reason: 'the old name does not stay on a place without one');
+
+      places.areaName = 'Sodala';
+      await tester.enterText(nameBox, 'Green Villas');
+      await restMap(tester);
+      expect(areaName(tester), 'Green Villas');
+    });
+
+    testWidgets('finding nothing, or being offline, still lets them add the place', (tester) async {
+      final places = FakePlacesRepository();
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true), places: places);
+      await search(tester, 'xyz');
+      expect(find.textContaining('No place found with this name'), findsOneWidget);
+
+      places.error = Exception('offline');
+      await search(tester, 'xyza');
+      expect(find.text('Try again'), findsOneWidget);
+
+      await tapVisible(tester, find.byTooltip('Clear'));
+      await restMap(tester);
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces.single?.name, isNull);
     });
 
     testWidgets('a post with a place can be a listing, a site visit or a rental', (tester) async {

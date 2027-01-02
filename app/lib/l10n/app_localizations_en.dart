@@ -1393,7 +1393,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get placeHint =>
-      'Move the map to put the pin on the place. People see it to about 100 metres.';
+      'Search above, or move the map to put the pin on the place. People see it to about 100 metres.';
+
+  @override
+  String get searchPlace => 'Search a place';
+
+  @override
+  String get placeNotFound =>
+      'No place found with this name. Move the map to the place and type the name yourself.';
+
+  @override
+  String get placesCredit => 'Place names from OpenStreetMap';
 
   @override
   String get placeName => 'Area name (optional)';

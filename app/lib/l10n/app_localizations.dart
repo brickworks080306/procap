@@ -2438,8 +2438,26 @@ abstract class AppLocalizations {
   /// No description provided for @placeHint.
   ///
   /// In en, this message translates to:
-  /// **'Move the map to put the pin on the place. People see it to about 100 metres.'**
+  /// **'Search above, or move the map to put the pin on the place. People see it to about 100 metres.'**
   String get placeHint;
+
+  /// No description provided for @searchPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a place'**
+  String get searchPlace;
+
+  /// No description provided for @placeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No place found with this name. Move the map to the place and type the name yourself.'**
+  String get placeNotFound;
+
+  /// No description provided for @placesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Place names from OpenStreetMap'**
+  String get placesCredit;
 
   /// No description provided for @placeName.
   ///

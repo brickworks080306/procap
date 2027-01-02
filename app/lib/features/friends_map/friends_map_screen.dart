@@ -32,12 +32,14 @@ final mapViewProvider = Provider<
       required void Function(MapLibreMapController) onMapCreated,
       required VoidCallback onStyleLoaded,
       void Function(LatLng)? onTap,
+      VoidCallback? onCameraIdle,
     })>(
-  (ref) => ({required initialCamera, required onMapCreated, required onStyleLoaded, onTap}) => MapLibreMap(
+  (ref) => ({required initialCamera, required onMapCreated, required onStyleLoaded, onTap, onCameraIdle}) => MapLibreMap(
         styleString: mapStyleUrl,
         initialCameraPosition: initialCamera,
         onMapCreated: onMapCreated,
         onStyleLoadedCallback: onStyleLoaded,
+        onCameraIdle: onCameraIdle,
         // A tap on a dot counts too, not only on the map around it.
         featureTapsTriggersMapClick: true,
         onMapClick: onTap == null ? null : (_, place) => onTap(place),

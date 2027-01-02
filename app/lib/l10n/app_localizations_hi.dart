@@ -1390,7 +1390,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get placeHint =>
-      'मैप को खिसकाकर पिन सही जगह पर लाएँ। लोगों को जगह करीब 100 मीटर तक दिखेगी।';
+      'ऊपर जगह खोजें, या मैप खिसकाकर पिन सही जगह पर लाएँ। लोगों को जगह करीब 100 मीटर तक दिखेगी।';
+
+  @override
+  String get searchPlace => 'जगह खोजें';
+
+  @override
+  String get placeNotFound =>
+      'इस नाम की जगह नहीं मिली। मैप को जगह पर लाएँ और नाम खुद लिखें।';
+
+  @override
+  String get placesCredit => 'जगहों के नाम OpenStreetMap से';
 
   @override
   String get placeName => 'इलाके का नाम (ज़रूरी नहीं)';
