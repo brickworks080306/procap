@@ -1406,6 +1406,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'फ़ोन में लोकेशन की अनुमति दें, या मैप खुद खिसकाएँ।';
 
   @override
+  String get placeKindQuestion => 'यह क्या है? (ज़रूरी नहीं)';
+
+  @override
+  String get placeKindListing => 'लिस्टिंग';
+
+  @override
+  String get placeKindVisit => 'साइट विज़िट';
+
+  @override
+  String get placeKindRental => 'किराये पर';
+
+  @override
   String get useThisPlace => 'यह जगह चुनें';
 
   @override

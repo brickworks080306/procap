@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/photo_compress.dart';
+import '../nearby/nearby_repository.dart' show ListingKind;
 import '../nearby/place_picker_screen.dart' show PostPlace;
 import 'post.dart';
 import '../../core/time_cursor.dart';
@@ -189,12 +190,12 @@ class FeedRepository {
   }
 
   /// Uploads [photos] (already shrunk by the picker) into the person's folder, then saves the post.
-  Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const [], PostPlace? place}) async {
+  Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const [], PostPlace? place, ListingKind? kind}) async {
     final savedPhotos = await Future.wait([for (final photo in photos) _uploadPhoto(userId, photo)]);
     await _client.from('posts').insert({
       'body': body,
       'photos': savedPhotos,
-      if (place != null) ...{'lat': place.lat, 'lng': place.lng, 'locality': place.name},
+      if (place != null) ...{'lat': place.lat, 'lng': place.lng, 'locality': place.name, 'listing_kind': kind?.name},
     });
   }
 

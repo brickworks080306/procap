@@ -49,7 +49,7 @@ void main() {
 
     final sheet = find.byType(BottomSheet);
     Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
-    expect(inSheet('Visits'), findsOneWidget, reason: 'an ordinary post has no kind');
+    expect(inSheet('Site visit'), findsOneWidget, reason: 'an ordinary post has no kind');
     expect(inSheet('Malviya Nagar'), findsOneWidget);
     expect(inSheet('0.8 km away'), findsNWidgets(2));
     expect(inSheet('About flat'), findsOneWidget);
@@ -89,16 +89,28 @@ void main() {
 
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
       expect(feeds.createdPlaces, [(lat: 26.912, lng: 75.787, name: 'Raja Park')]);
+      expect(feeds.createdKinds, [null], reason: 'the kind is optional');
+    });
+
+    testWidgets('a post with a place can be a listing, a site visit or a rental', (tester) async {
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true));
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.text('Rental'));
+      await tapVisible(tester, find.text('Site visit'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdKinds, [ListingKind.visit]);
     });
 
     testWidgets('a place can be removed again', (tester) async {
       final feeds = await openPicker(tester, FakeDeviceArea(permitted: true));
       await tapVisible(tester, find.text('Use this place'));
       expect(find.text('Location added'), findsOneWidget);
+      await tapVisible(tester, find.text('Listing'));
       await tapVisible(tester, find.byTooltip('Remove location'));
 
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
       expect(feeds.createdPlaces, [null]);
+      expect(feeds.createdKinds, [null], reason: 'the kind goes with the place');
     });
 
     testWidgets('never asks for the phone location unless told to go there, and refusing is fine', (tester) async {

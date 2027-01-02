@@ -2465,6 +2465,30 @@ abstract class AppLocalizations {
   /// **'Allow location on your phone, or move the map yourself.'**
   String get placeNeedsLocation;
 
+  /// No description provided for @placeKindQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it? (optional)'**
+  String get placeKindQuestion;
+
+  /// No description provided for @placeKindListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing'**
+  String get placeKindListing;
+
+  /// No description provided for @placeKindVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Site visit'**
+  String get placeKindVisit;
+
+  /// No description provided for @placeKindRental.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get placeKindRental;
+
   /// No description provided for @useThisPlace.
   ///
   /// In en, this message translates to:

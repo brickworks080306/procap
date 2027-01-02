@@ -11,6 +11,8 @@ import '../../core/widgets/button_spinner.dart';
 import '../../core/widgets/emoji_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../nearby/nearby_overview.dart';
+import '../nearby/nearby_repository.dart';
 import '../nearby/place_picker_screen.dart';
 import 'feed_controller.dart';
 import 'feed_repository.dart';
@@ -34,6 +36,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   final _bodyController = TextEditingController();
   late final List<Uint8List> _photos = [...widget.initialPhotos.take(maxPhotosPerPost)];
   PostPlace? _place;
+  ListingKind? _kind;
   bool _sending = false;
   String? _error;
 
@@ -76,7 +79,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       _error = null;
     });
     try {
-      await ref.read(feedRepositoryProvider).createPost(userId: userId, body: body.isEmpty ? null : body, photos: _photos, place: _place);
+      await ref.read(feedRepositoryProvider).createPost(userId: userId, body: body.isEmpty ? null : body, photos: _photos, place: _place, kind: _kind);
       providers.invalidate(feedProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.posted)));
       if (mounted) context.pop();
@@ -163,18 +166,37 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             label: Text(_photos.length >= maxPhotosPerPost ? l10n.photoLimitReached(maxPhotosPerPost) : l10n.addPhotos),
           ),
           const SizedBox(height: Spacing.x3),
-          if (_place case final place?)
+          if (_place case final place?) ...[
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.location_on),
               title: Text(place.name ?? l10n.placeAdded),
               trailing: IconButton(
                 tooltip: l10n.removeLocation,
-                onPressed: _sending ? null : () => setState(() => _place = null),
+                onPressed: _sending
+                    ? null
+                    : () => setState(() {
+                          _place = null;
+                          _kind = null;
+                        }),
                 icon: const Icon(Icons.close),
               ),
-            )
-          else
+            ),
+            // The Map's filters find the post by this.
+            Text(l10n.placeKindQuestion, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: Spacing.x1),
+            Wrap(
+              spacing: Spacing.x2,
+              children: [
+                for (final kind in ListingKind.values)
+                  ChoiceChip(
+                    label: Text(listingKindLabel(l10n, kind)),
+                    selected: _kind == kind,
+                    onSelected: _sending ? null : (chosen) => setState(() => _kind = chosen ? kind : null),
+                  ),
+              ],
+            ),
+          ] else
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: _sending ? null : _addPlace,

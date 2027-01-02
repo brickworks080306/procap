@@ -1409,6 +1409,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Allow location on your phone, or move the map yourself.';
 
   @override
+  String get placeKindQuestion => 'What is it? (optional)';
+
+  @override
+  String get placeKindListing => 'Listing';
+
+  @override
+  String get placeKindVisit => 'Site visit';
+
+  @override
+  String get placeKindRental => 'Rental';
+
+  @override
   String get useThisPlace => 'Use this place';
 
   @override

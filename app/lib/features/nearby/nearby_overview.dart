@@ -7,10 +7,11 @@ import '../../l10n/app_localizations.dart';
 import '../feed/post_card.dart';
 import 'nearby_repository.dart';
 
+/// What one post is; the Map's filters use the plural.
 String listingKindLabel(AppLocalizations l10n, ListingKind kind) => switch (kind) {
-      ListingKind.listing => l10n.nearbyListings,
-      ListingKind.visit => l10n.nearbyVisits,
-      ListingKind.rental => l10n.nearbyRentals,
+      ListingKind.listing => l10n.placeKindListing,
+      ListingKind.visit => l10n.placeKindVisit,
+      ListingKind.rental => l10n.placeKindRental,
     };
 
 /// A small overview of the postings at a tapped pin, closest first. Tapping one opens the whole post.

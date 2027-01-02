@@ -168,7 +168,7 @@ class _NearbyViewState extends ConsumerState<NearbyView> {
                   child: ChoiceChip(
                     // A kind's chip carries its pin colour: the map's key.
                     avatar: kind == null ? null : CircleAvatar(radius: 6, backgroundColor: listingKindColours[kind]),
-                    label: Text(kind == null ? l10n.all : listingKindLabel(l10n, kind)),
+                    label: Text(_filterLabel(l10n, kind)),
                     selected: _kind == kind,
                     onSelected: (_) => setState(() => _kind = kind),
                   ),
@@ -234,3 +234,10 @@ class _NearbyViewState extends ConsumerState<NearbyView> {
     );
   }
 }
+
+String _filterLabel(AppLocalizations l10n, ListingKind? kind) => switch (kind) {
+      null => l10n.all,
+      ListingKind.listing => l10n.nearbyListings,
+      ListingKind.visit => l10n.nearbyVisits,
+      ListingKind.rental => l10n.nearbyRentals,
+    };
