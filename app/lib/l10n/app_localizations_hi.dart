@@ -2410,6 +2410,55 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get insightsReactions => 'लोगों ने क्या किया';
+
+  @override
+  String get insightsReactionsEmpty =>
+      'इस समय में कोई लाइक, कमेंट या शेयर नहीं।';
+
+  @override
+  String get insightsReactionsPerDay => 'हर दिन लाइक, कमेंट, शेयर';
+
+  @override
+  String get insightsInTotal => 'कुल';
+
+  @override
+  String insightsPerHundred(int count) {
+    return 'देखने वाले हर 100 लोगों पर $count लाइक, कमेंट, शेयर या सेव';
+  }
+
+  @override
+  String insightsSeenBy(int people) {
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: '$peopleString लोगों ने देखा',
+      one: '1 व्यक्ति ने देखा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFollowerGrowth => 'नए फ़ॉलोअर, जुड़ते हुए';
+
+  @override
+  String get insightsWeekdays => 'हफ़्ते के दिन के हिसाब से व्यू';
+
+  @override
+  String insightsBestWeekday(String day) {
+    return 'आपकी पोस्ट सबसे ज़्यादा $day को देखी जाती हैं';
+  }
+
+  @override
+  String insightsSoFar(String count) {
+    return 'अब तक $count';
+  }
+
+  @override
   String get insightsReachSoon => 'एक घंटे में तैयार';
 
   @override

@@ -84,7 +84,14 @@ const procapPink = Color(0xFFF0628A);
 
 /// The night sky over the insights skyline, and the warm light in its windows; the same in day and night.
 const procapMidnight = Color(0xFF050B1F);
+const procapNightSky = Color(0xFF0E1A40);
 const procapWindowLight = Color(0xFFFFD79A);
+
+/// Chart colours on the night cards, checked to stay apart for colour-blind people in this order.
+const chartPink = Color(0xFFE8557F);
+const chartBlue = Color(0xFF4F80E8);
+const chartGreen = Color(0xFF1FA97B);
+const chartAmber = Color(0xFFC98500);
 
 /// A liked heart, on posts and comments.
 const likeRed = Color(0xFFFF5A5A);

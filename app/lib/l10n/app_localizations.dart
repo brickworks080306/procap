@@ -4079,6 +4079,66 @@ abstract class AppLocalizations {
   /// **'{percent}%'**
   String insightsPercent(int percent);
 
+  /// No description provided for @insightsReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'How people react'**
+  String get insightsReactions;
+
+  /// No description provided for @insightsReactionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No likes, comments or shares in this time.'**
+  String get insightsReactionsEmpty;
+
+  /// No description provided for @insightsReactionsPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Likes, comments, shares per day'**
+  String get insightsReactionsPerDay;
+
+  /// No description provided for @insightsInTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'in total'**
+  String get insightsInTotal;
+
+  /// No description provided for @insightsPerHundred.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} likes, comments, shares or saves for every 100 people who saw it'**
+  String insightsPerHundred(int count);
+
+  /// No description provided for @insightsSeenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{people, plural, =1{Seen by 1 person} other{Seen by {people} people}}'**
+  String insightsSeenBy(int people);
+
+  /// No description provided for @insightsFollowerGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'New followers, adding up'**
+  String get insightsFollowerGrowth;
+
+  /// No description provided for @insightsWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Views by day of the week'**
+  String get insightsWeekdays;
+
+  /// No description provided for @insightsBestWeekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Most people see your posts on {day}'**
+  String insightsBestWeekday(String day);
+
+  /// Over a chart that adds up: the total on the last day.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} so far'**
+  String insightsSoFar(String count);
+
   /// No description provided for @insightsReachSoon.
   ///
   /// In en, this message translates to:

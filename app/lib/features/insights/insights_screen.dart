@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import 'insights_repository.dart';
 import 'insights_sections.dart';
 import 'insights_stage.dart';
+import 'trend_sections.dart';
 
 final insightsSummaryProvider = FutureProvider.autoDispose.family<InsightsSummary, int>(
   (ref, days) => ref.read(insightsRepositoryProvider).summary(days),
@@ -41,6 +42,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final trend = ref.watch(insightsTrendProvider(_days)).value ?? const [];
     final summary = ref.watch(insightsSummaryProvider(_days));
     return Scaffold(
       appBar: AppBar(title: Text(l10n.insights)),
@@ -55,7 +57,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               tile: _tile,
               onTile: (tile) => setState(() => _tile = tile),
               summary: summary.value,
-              trend: ref.watch(insightsTrendProvider(_days)).value ?? const [],
+              trend: trend,
             ),
             const SizedBox(height: Spacing.x6),
             switch (summary) {
@@ -63,6 +65,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Spacing.x6,
                   children: [
+                    if (trend.isNotEmpty) TrendSections(trend: trend),
                     TopPostsSection(days: _days),
                     AudienceSection(days: _days),
                     VisitorsSection(summary: value),

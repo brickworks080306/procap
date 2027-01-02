@@ -9,6 +9,7 @@ class FakeInsightsRepository implements InsightsRepository {
     this.groups = const [],
     this.visitorList = const [],
     PostInsights? post,
+    this.postDays = const [],
   })  : summaryValue = summary ?? emptySummary,
         post = post ?? const PostInsights(views: 0, reached: 0, likes: 0, comments: 0, shares: 0, saves: 0, boostViews: 0, boostReached: 0);
 
@@ -33,6 +34,7 @@ class FakeInsightsRepository implements InsightsRepository {
   final List<AudienceGroup> groups;
   final List<ProfileVisitor> visitorList;
   final PostInsights post;
+  final List<PostDay> postDays;
 
   final List<int> summaryDays = [];
   final List<String> viewedPostIds = [];
@@ -56,6 +58,9 @@ class FakeInsightsRepository implements InsightsRepository {
 
   @override
   Future<PostInsights> postInsights(String postId) async => post;
+
+  @override
+  Future<List<PostDay>> postTrend(String postId) async => postDays;
 
   @override
   Future<List<ProfileVisitor>> visitors({ProfileVisitor? after}) async => after == null ? visitorList : [];

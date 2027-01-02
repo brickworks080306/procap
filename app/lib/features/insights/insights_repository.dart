@@ -57,7 +57,16 @@ class InsightsSummary {
 
 /// One day of the trend line.
 class InsightsDay {
-  const InsightsDay({required this.day, required this.profileVisits, required this.postViews, required this.engagement, required this.followersNet});
+  const InsightsDay({
+    required this.day,
+    required this.profileVisits,
+    required this.postViews,
+    required this.engagement,
+    required this.followersNet,
+    this.likes = 0,
+    this.comments = 0,
+    this.shares = 0,
+  });
 
   factory InsightsDay.fromRow(Map<String, dynamic> row) => InsightsDay(
         day: DateTime.parse(row['day'] as String),
@@ -65,6 +74,9 @@ class InsightsDay {
         postViews: row['post_views'] as int,
         engagement: row['engagement'] as int,
         followersNet: row['followers_net'] as int,
+        likes: row['likes'] as int,
+        comments: row['comments'] as int,
+        shares: row['shares'] as int,
       );
 
   final DateTime day;
@@ -72,6 +84,9 @@ class InsightsDay {
   final int postViews;
   final int engagement;
   final int followersNet;
+  final int likes;
+  final int comments;
+  final int shares;
 }
 
 /// One of the person's best posts in the period.
@@ -127,6 +142,15 @@ class PostInsights {
   final int saves;
   final int boostViews;
   final int boostReached;
+}
+
+/// One day of a post: its views, and likes, comments and shares by other people.
+class PostDay {
+  const PostDay({required this.day, required this.views, required this.reactions});
+
+  final DateTime day;
+  final int views;
+  final int reactions;
 }
 
 /// A visitor who shows their name, as only a person who shows theirs sees.
@@ -203,6 +227,15 @@ class InsightsRepository {
       boostViews: row['boost_views'] as int,
       boostReached: row['boost_reached'] as int,
     );
+  }
+
+  /// The post's days since it was posted, at most the last 30, oldest first.
+  Future<List<PostDay>> postTrend(String postId) async {
+    final rows = await _client.rpc<List<dynamic>>('post_insights_trend', params: {'post': postId});
+    return [
+      for (final row in rows.cast<Map<String, dynamic>>())
+        PostDay(day: DateTime.parse(row['day'] as String), views: row['views'] as int, reactions: row['reactions'] as int),
+    ];
   }
 
   /// Visitors who show their names, newest first, after [after].

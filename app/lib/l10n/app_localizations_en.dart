@@ -2438,6 +2438,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insightsReactions => 'How people react';
+
+  @override
+  String get insightsReactionsEmpty =>
+      'No likes, comments or shares in this time.';
+
+  @override
+  String get insightsReactionsPerDay => 'Likes, comments, shares per day';
+
+  @override
+  String get insightsInTotal => 'in total';
+
+  @override
+  String insightsPerHundred(int count) {
+    return '$count likes, comments, shares or saves for every 100 people who saw it';
+  }
+
+  @override
+  String insightsSeenBy(int people) {
+    final intl.NumberFormat peopleNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String peopleString = peopleNumberFormat.format(people);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      people,
+      locale: localeName,
+      other: 'Seen by $peopleString people',
+      one: 'Seen by 1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insightsFollowerGrowth => 'New followers, adding up';
+
+  @override
+  String get insightsWeekdays => 'Views by day of the week';
+
+  @override
+  String insightsBestWeekday(String day) {
+    return 'Most people see your posts on $day';
+  }
+
+  @override
+  String insightsSoFar(String count) {
+    return '$count so far';
+  }
+
+  @override
   String get insightsReachSoon => 'Ready within an hour';
 
   @override

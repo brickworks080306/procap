@@ -3,7 +3,7 @@
 -- roll-up hides groups under 5 people; nobody reads anyone else's insights or the private tables.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(38);
 
 -- 1 owner, 2 shows their name on visits, 3 does not, 4 a private account, 5 to 8 more viewers in Jaipur, 9 in Ajmer.
 insert into auth.users (id, phone, aud, role)
@@ -116,12 +116,21 @@ select is((select reached || ' reached, ' || shares || ' shares' from public.my_
 select is((select views || ' views, ' || likes || ' likes, ' || comments || ' comments, ' || saves || ' saves'
            from public.post_insights('a1000100-0000-0000-0000-000000000001')),
   '3 views, 2 likes, 1 comments, 0 saves', 'a post''s own insights');
+select is((select views || ' views, ' || reactions || ' reactions' from public.post_insights_trend('a1000100-0000-0000-0000-000000000001')),
+  '3 views, 4 reactions', 'a post''s day: its views, and likes, comments and shares by others');
+select is((select likes || ' likes, ' || comments || ' comments, ' || shares || ' shares' from public.my_insights_trend(7)
+           where day = private_today.d), '1 likes, 1 comments, 2 shares', 'the days tell likes, comments and shares apart')
+from (select (now() at time zone 'Asia/Kolkata')::date as d) private_today;
 select throws_ok($$select public.my_insights(14)$$, '22023', null, 'only 7, 30 or 90 days');
 
 -- Nobody reads anyone else's.
 select pg_temp.as_person(2);
 select throws_ok($$select * from public.post_insights('a1000100-0000-0000-0000-000000000001')$$, '42501', null,
   'nobody reads insights of someone else''s post');
+select throws_ok($$select * from public.post_insights_trend('a1000100-0000-0000-0000-000000000001')$$, '42501', null,
+  'nor its days');
+select throws_ok($$select * from private.post_daily$$, '42501', null, 'the posts'' days are closed');
+select ok(not has_function_privilege('anon', 'public.post_insights_trend(uuid)', 'execute'), 'strangers cannot read a post''s days');
 select is((select profile_visits from public.my_insights(7)), 0, 'my_insights is always the caller''s own');
 select throws_ok($$select * from private.post_views$$, '42501', null, 'the private tables are closed');
 select throws_ok($$select * from private.insights_daily$$, '42501', null, 'the daily counters are closed');
@@ -149,6 +158,14 @@ select is((select string_agg(label || ' ' || people, ', ') from public.my_audien
   'levels are counted too');
 select pg_temp.as_person(2);
 select is((select count(*)::integer from public.my_audience(30)), 0, 'nobody reads another person''s audience');
+
+-- A post from 40 days ago shows its last 30 days.
+reset role;
+update public.posts set created_at = now() - interval '40 days' where id = 'a1000100-0000-0000-0000-000000000001';
+set local role authenticated;
+select pg_temp.as_person(1);
+select is((select count(*)::integer from public.post_insights_trend('a1000100-0000-0000-0000-000000000001')), 30,
+  'at most the last 30 days');
 
 select * from finish();
 rollback;

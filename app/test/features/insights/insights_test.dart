@@ -6,6 +6,7 @@ import 'package:procap/core/view_tracker.dart';
 import 'package:procap/features/consent/privacy_choices_screen.dart';
 import 'package:procap/features/feed/post_card.dart';
 import 'package:procap/features/insights/insights_repository.dart';
+import 'package:procap/features/insights/light_trail_chart.dart';
 import 'package:procap/features/insights/skyline_chart.dart';
 
 import '../../support/fake_auth_service.dart';
@@ -155,6 +156,95 @@ void main() {
     expect(find.text('Post insights'), findsOneWidget);
     expect(find.text('120'), findsOneWidget);
     expect(find.text('From your boost: 50 views, 30 people'), findsOneWidget);
+  });
+
+  testWidgets('the month shows how people react, followers adding up, and the weekday most people look', (tester) async {
+    // 30 November 2026 is a Monday; Sundays get the most views.
+    final month = [
+      for (var n = 0; n < 30; n++)
+        InsightsDay(
+          day: DateTime(2026, 11, 30 + n),
+          profileVisits: 1,
+          postViews: n % 7 == 6 ? 90 : 30,
+          engagement: 4,
+          followersNet: 2,
+          likes: 3,
+          comments: 1,
+        ),
+    ];
+    await openInsights(tester, FakeInsightsRepository(summary: busyWeek, trendDays: month));
+
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('How people react'), 200, scrollable: list);
+    await tester.pumpAndSettle();
+    expect(find.text('120'), findsOneWidget, reason: '90 likes and 30 comments');
+    expect(find.text('75%'), findsOneWidget);
+    expect(find.text('25%'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget, reason: 'nobody shared');
+    await tester.scrollUntilVisible(find.text('New followers, adding up'), 200, scrollable: list);
+    expect(find.text('60 so far'), findsOneWidget, reason: '2 more each day for 30 days');
+    await tester.scrollUntilVisible(find.text('Most people see your posts on Sunday'), 200, scrollable: list);
+    expect(find.text('90'), findsWidgets);
+  });
+
+  testWidgets('a week without reactions or followers says so and leaves out empty charts', (tester) async {
+    await openInsights(
+      tester,
+      FakeInsightsRepository(
+        summary: busyWeek,
+        trendDays: [
+          for (var n = 1; n <= 7; n++)
+            InsightsDay(day: DateTime(2026, 12, n), profileVisits: 1, postViews: 5, engagement: 0, followersNet: 0),
+        ],
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Your best posts'), 200, scrollable: find.byType(Scrollable).first);
+
+    expect(find.text('No likes, comments or shares in this time.'), findsOneWidget);
+    expect(find.byType(LightTrailChart), findsNothing);
+    expect(find.textContaining('Most people see your posts on'), findsNothing);
+  });
+
+  testWidgets('a post shows its views day by day, what people did, and the number of a touched day', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      feeds: FakeFeedRepository(posts: [samplePost(id: 'mine', authorId: me, body: 'Plots near Ajmer Road')]),
+      insights: FakeInsightsRepository(
+        post: const PostInsights(views: 100, reached: 50, likes: 6, comments: 2, shares: 1, saves: 1, boostViews: 0, boostReached: 0),
+        postDays: [
+          PostDay(day: DateTime(2026, 12, 1), views: 70, reactions: 7),
+          PostDay(day: DateTime(2026, 12, 2), views: 30, reactions: 2),
+        ],
+      ),
+    );
+    await openFeed(tester);
+    await tester.tap(find.descendant(of: find.byType(PostCard), matching: find.text('Insights')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Seen by 50 people'), findsOneWidget);
+    expect(find.text('Best day: 70'), findsOneWidget);
+    await tester.tapAt(tester.getTopRight(find.byType(LightTrailChart).first) + const Offset(-4, 60));
+    await tester.pumpAndSettle();
+    expect(find.text('Dec 2: 30'), findsOneWidget);
+    expect(find.text('60%'), findsOneWidget, reason: '6 likes of 10');
+    expect(find.text('20 likes, comments, shares or saves for every 100 people who saw it'), findsOneWidget);
+    expect(find.text('Likes, comments, shares per day'), findsOneWidget);
+  });
+
+  testWidgets('a post from today has no line yet', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(
+      tester,
+      feeds: FakeFeedRepository(posts: [samplePost(id: 'mine', authorId: me, body: 'Plots near Ajmer Road')]),
+      insights: FakeInsightsRepository(postDays: [PostDay(day: DateTime(2026, 12, 1), views: 7, reactions: 1)]),
+    );
+    await openFeed(tester);
+    await tester.tap(find.descendant(of: find.byType(PostCard), matching: find.text('Insights')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('How people react'), findsOneWidget);
+    expect(find.byType(LightTrailChart), findsNothing);
   });
 
   testWidgets('no Insights under someone else\'s post', (tester) async {

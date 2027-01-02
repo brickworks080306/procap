@@ -78,7 +78,7 @@ class _InsightsStageState extends State<InsightsStage> {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0E1A40), procapMidnight],
+          colors: [procapNightSky, procapMidnight],
         ),
       ),
       child: Column(
