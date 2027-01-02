@@ -144,7 +144,7 @@ select lives_ok($$insert into public.posts (body, lat, lng) values ('Just a thou
   'any post can have a place');
 select throws_ok($$insert into public.posts (body, price_paise) values ('Just a thought', 100)$$,
   '23514', null, 'a price only on a listing-type post');
-select results_eq($$select p.body from public.nearby_posts(26.901, 75.701, 1) n join public.posts p on p.id = n.post_id$$,
+select results_eq($$select p.body from public.nearby_posts(26.901, 75.701, 1) n join public.posts p on p.id = n.post_id order by n.distance_m$$,
   array['Just a thought', 'Farmhouse plot'], 'a post without a listing kind is on the map too');
 select results_eq($$select post_id from public.nearby_posts(26.855, 75.812, 3)$$,
   $$select id from public.posts where body = '2 BHK for rent'$$, 'within 3 km, only the close one');
