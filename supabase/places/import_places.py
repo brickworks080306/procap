@@ -1,8 +1,10 @@
 """Writes the SQL that fills private.places with Rajasthan's place names from OpenStreetMap. Run it again a few times a
 year for newly mapped places; each run replaces the whole list.
 
-    python supabase/places/import_places.py places.sql
-    supabase db query --linked -f places.sql
+    python supabase/places/import_places.py <an empty folder>
+    for part in <the folder>/*.sql; do supabase db query --linked -f "$part" || break; done
+
+The first part empties the list, so if a part fails, load all of them again.
 
 OpenStreetMap's data is free under the Open Database Licence, which asks for the credit shown under the search results.
 """
@@ -74,6 +76,9 @@ EXTRA_AREAS = {
 }
 
 SIZES = {"city": 100, "town": 20, "suburb": 4, "quarter": 4}
+# Some colonies are wrongly mapped as a city or town.
+COLONY = re.compile("(colony| nagar| lawn)$", re.IGNORECASE)
+PLACES_PER_PART = 4000  # one call to Supabase takes about 1 MB
 DEVANAGARI = re.compile("[\u0900-\u097f]")
 Place = dict[str, object]
 
@@ -103,7 +108,7 @@ def read(element: dict) -> Place | None:
     return {
         "id": f"{element['type']}/{element['id']}", "name": name, "name_hi": name_hi,
         "lat": round(point["lat"], 4), "lng": round(point["lon"], 4),
-        "is_area": "place" in tags or tags.get("landuse") == "residential", "size": SIZES.get(tags.get("place"), 1),
+        "is_area": "place" in tags or tags.get("landuse") == "residential", "size": 1 if COLONY.search(name) else SIZES.get(tags.get("place"), 1),
     }
 
 
@@ -141,16 +146,15 @@ def main() -> None:
     ]
     places = without_repeats([place for element in elements if (place := read(element))] + extras)
     add_near(places)
-    rows = json.dumps(places, ensure_ascii=False, separators=(",", ":"))
-    Path(sys.argv[1]).write_text(f"""begin;
-delete from private.places;
-insert into private.places (id, name, name_hi, near, lat, lng, is_area, size)
+    folder = Path(sys.argv[1])
+    for start in range(0, len(places), PLACES_PER_PART):
+        rows = json.dumps(places[start:start + PLACES_PER_PART], ensure_ascii=False, separators=(",", ":"))
+        empty_first = "" if start else "delete from private.places;\n"
+        (folder / f"places-{start // PLACES_PER_PART:02}.sql").write_text(f"""{empty_first}insert into private.places (id, name, name_hi, near, lat, lng, is_area, size)
 select id, name, name_hi, near, lat, lng, is_area, size
 from json_populate_recordset(null::private.places, $places${rows}$places$);
-commit;
-analyze private.places;
 """)
-    print(f"{len(places)} places written to {sys.argv[1]}")
+    print(f"{len(places)} places written to {folder}")
 
 
 if __name__ == "__main__":
