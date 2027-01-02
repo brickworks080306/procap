@@ -11,13 +11,14 @@ import '../../core/widgets/button_spinner.dart';
 import '../../core/widgets/emoji_button.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
+import '../nearby/place_picker_screen.dart';
 import 'feed_controller.dart';
 import 'feed_repository.dart';
 
 /// Same limit as the database.
 const maxPostLength = 2000;
 
-/// Write a post: text, up to [maxPhotosPerPost] photos, or both. One big Post button; after posting, the feed
+/// Write a post: text, up to [maxPhotosPerPost] photos, or both, and a place on the map if they like. One big Post button; after posting, the feed
 /// shows the new post on top.
 class NewPostScreen extends ConsumerStatefulWidget {
   const NewPostScreen({super.key, this.initialPhotos = const []});
@@ -32,6 +33,7 @@ class NewPostScreen extends ConsumerStatefulWidget {
 class _NewPostScreenState extends ConsumerState<NewPostScreen> {
   final _bodyController = TextEditingController();
   late final List<Uint8List> _photos = [...widget.initialPhotos.take(maxPhotosPerPost)];
+  PostPlace? _place;
   bool _sending = false;
   String? _error;
 
@@ -56,6 +58,11 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
     }
   }
 
+  Future<void> _addPlace() async {
+    final place = await Navigator.of(context).push(MaterialPageRoute<PostPlace>(builder: (_) => const PlacePickerScreen()));
+    if (place != null && mounted) setState(() => _place = place);
+  }
+
   Future<void> _send() async {
     final userId = ref.read(authServiceProvider).currentUserId;
     if (!_canSend || userId == null) return;
@@ -69,7 +76,7 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
       _error = null;
     });
     try {
-      await ref.read(feedRepositoryProvider).createPost(userId: userId, body: body.isEmpty ? null : body, photos: _photos);
+      await ref.read(feedRepositoryProvider).createPost(userId: userId, body: body.isEmpty ? null : body, photos: _photos, place: _place);
       providers.invalidate(feedProvider);
       messenger.showSnackBar(SnackBar(content: Text(l10n.posted)));
       if (mounted) context.pop();
@@ -155,6 +162,25 @@ class _NewPostScreenState extends ConsumerState<NewPostScreen> {
             icon: const Icon(Icons.add_photo_alternate_outlined),
             label: Text(_photos.length >= maxPhotosPerPost ? l10n.photoLimitReached(maxPhotosPerPost) : l10n.addPhotos),
           ),
+          const SizedBox(height: Spacing.x3),
+          if (_place case final place?)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.location_on),
+              title: Text(place.name ?? l10n.placeAdded),
+              trailing: IconButton(
+                tooltip: l10n.removeLocation,
+                onPressed: _sending ? null : () => setState(() => _place = null),
+                icon: const Icon(Icons.close),
+              ),
+            )
+          else
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: _sending ? null : _addPlace,
+              icon: const Icon(Icons.add_location_alt_outlined),
+              label: Text(l10n.addLocation),
+            ),
         ],
       ),
     );

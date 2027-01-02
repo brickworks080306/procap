@@ -88,7 +88,8 @@ file into production or the local test database), then `demo_extras.sql` and `de
 posts, communities, companies, chats and Q&A), loaded with `supabase/demo/demo_online.py load`, `extras` and `more`;
 `supabase/demo/demo_activity.sql` then adds a new post, like,
 comment or chat message every 3 minutes so the demo keeps moving. `supabase/demo/demo_bulk.py` adds 5,200 more people with
-posts, photos and property tours. Phones, voice notes and the share sheet are mobile
+posts, photos and property tours; `supabase/demo/demo_profiles.py` adds profile pictures for everyone, and followers, a
+big team, posts, stories and bytes around the demo person 9999900001. Phones, voice notes and the share sheet are mobile
 features and are limited in the browser.
 
 ```bash

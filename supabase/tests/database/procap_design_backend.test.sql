@@ -2,7 +2,7 @@
 -- the unread chat count. Each block proves who can and cannot read and write.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(42);
 
 -- Asha (1) and Ravi (2) in Jaipur; Neha (3) follows nobody.
 insert into auth.users (id, phone, aud, role)
@@ -140,8 +140,12 @@ insert into public.posts (body, listing_kind, price_paise, locality, lat, lng) v
   ('Farmhouse plot', 'listing', 500000000, 'Ajmer Road', 26.90000, 75.70000);
 select is((select lat from public.posts where body = '2 BHK for rent'), 26.854::numeric,
   'the place is rounded to about 110 m');
-select throws_ok($$insert into public.posts (body, lat, lng) values ('Just a thought', 26.9, 75.8)$$,
-  '23514', null, 'a place only on a listing-type post');
+select lives_ok($$insert into public.posts (body, lat, lng) values ('Just a thought', 26.901, 75.701)$$,
+  'any post can have a place');
+select throws_ok($$insert into public.posts (body, price_paise) values ('Just a thought', 100)$$,
+  '23514', null, 'a price only on a listing-type post');
+select results_eq($$select p.body from public.nearby_posts(26.901, 75.701, 1) n join public.posts p on p.id = n.post_id$$,
+  array['Just a thought', 'Farmhouse plot'], 'a post without a listing kind is on the map too');
 select results_eq($$select post_id from public.nearby_posts(26.855, 75.812, 3)$$,
   $$select id from public.posts where body = '2 BHK for rent'$$, 'within 3 km, only the close one');
 select is((select count(*) from public.nearby_posts(26.855, 75.812, 3, 'listing')), 0::bigint, 'narrowed to one kind');

@@ -1371,6 +1371,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyRentals => 'Rentals';
 
   @override
+  String get addLocation => 'Add location';
+
+  @override
+  String get removeLocation => 'Remove location';
+
+  @override
+  String get placeAdded => 'Location added';
+
+  @override
+  String get placeHint =>
+      'Move the map to put the pin on the place. People see it to about 100 metres.';
+
+  @override
+  String get placeName => 'Area name (optional)';
+
+  @override
+  String get placeNameExample => 'Like Malviya Nagar';
+
+  @override
+  String get goToMyArea => 'Go to my area';
+
+  @override
+  String get placeNeedsLocation =>
+      'Allow location on your phone, or move the map yourself.';
+
+  @override
+  String get useThisPlace => 'Use this place';
+
+  @override
+  String get seePost => 'See post';
+
+  @override
+  String get postTitle => 'Post';
+
+  @override
   String get nearbyEmpty => 'No postings near you yet.';
 
   @override

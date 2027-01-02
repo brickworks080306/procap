@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:procap/features/nearby/place_picker_screen.dart';
 import 'package:procap/features/feed/feed_repository.dart';
 import 'package:procap/features/feed/post.dart';
 
@@ -26,6 +27,9 @@ class FakeFeedRepository implements FeedRepository {
 
   /// The photos of every post created, in order.
   final List<List<Uint8List>> createdPhotos = [];
+
+  /// The place of every post created (null for none), in order.
+  final List<PostPlace?> createdPlaces = [];
 
   /// While set, every like and unlike fails with this error.
   Object? likeError;
@@ -190,10 +194,11 @@ class FakeFeedRepository implements FeedRepository {
   }
 
   @override
-  Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const []}) async {
+  Future<void> createPost({required String userId, String? body, List<Uint8List> photos = const [], PostPlace? place}) async {
     final error = createError;
     if (error != null) throw error;
     createdPhotos.add(photos);
+    createdPlaces.add(place);
     posts.insert(
       0,
       samplePost(

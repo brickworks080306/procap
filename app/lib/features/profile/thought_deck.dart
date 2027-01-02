@@ -13,6 +13,8 @@ import '../feed/post.dart';
 /// How far a card must be pulled down (or up) to show the next older (or newer) thought.
 const _swipeDistance = 70.0;
 
+final _moveButtonStyle = OutlinedButton.styleFrom(minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: Spacing.x2));
+
 /// Your thoughts on your profile, as the design: a big "Thoughts" heading, then one card at a time on a stack, the
 /// newest on top. Swipe the card down for older thoughts and up for newer ones, or switch to a plain list.
 class ThoughtDeck extends StatefulWidget {
@@ -128,6 +130,28 @@ class _ThoughtDeckState extends State<ThoughtDeck> {
             ? l10n.thoughtsSwipeHint
             : l10n.thoughtsSwipeBoth;
     return [
+      // Buttons as well as the swipe: people did not find the older thoughts by swiping.
+      Row(
+        spacing: Spacing.x2,
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              style: _moveButtonStyle,
+              onPressed: last ? null : () => _show(_current + 1),
+              icon: const Icon(Icons.arrow_downward),
+              label: Text(l10n.thoughtOlder, textAlign: TextAlign.center),
+            ),
+          ),
+          Expanded(
+            child: OutlinedButton.icon(
+              style: _moveButtonStyle,
+              onPressed: _current == 0 ? null : () => _show(_current - 1),
+              icon: const Icon(Icons.arrow_upward),
+              label: Text(l10n.thoughtNewer, textAlign: TextAlign.center),
+            ),
+          ),
+        ],
+      ),
       Semantics(
         customSemanticsActions: {
           if (_current + 1 < _items.length) CustomSemanticsAction(label: l10n.thoughtOlder): () => _show(_current + 1),
@@ -160,7 +184,6 @@ class _ThoughtDeckState extends State<ThoughtDeck> {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: Spacing.x2,
         children: [
-          Icon(Icons.arrow_downward, size: 15, color: mono.color),
           Flexible(child: Text('$hint · ${l10n.thoughtsPosition(_current + 1, '${_items.length}${widget.thoughts.hasMore ? '+' : ''}')}', style: mono)),
         ],
       ),

@@ -103,7 +103,8 @@ class BytesRow extends ConsumerWidget {
                                   child: Text(l10n.bytesEmpty, style: theme.textTheme.bodySmall?.copyWith(color: colors.onTileMuted)),
                                 ),
                               ),
-                            for (final byte in bytes) _ByteBubble(byte: byte),
+                            for (final (index, byte) in bytes.indexed)
+                              _ByteBubble(byte: byte, after: bytes.skip(index + 1)),
                           ],
                         ),
                       ),
@@ -150,20 +151,28 @@ class ByteRing extends StatelessWidget {
 }
 
 class _ByteBubble extends ConsumerWidget {
-  const _ByteBubble({required this.byte});
+  const _ByteBubble({required this.byte, required this.after});
 
   final ByteSummary byte;
+
+  /// The bytes to its right in the row.
+  final Iterable<ByteSummary> after;
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context, rootNavigator: true);
     try {
-      final opened = await ref.read(bytesRepositoryProvider).open(byte.id);
+      final repository = ref.read(bytesRepositoryProvider);
+      final opened = await repository.open(byte.id);
       await navigator.push(
         MaterialPageRoute<void>(
           fullscreenDialog: true,
-          builder: (context) => ByteViewerScreen(byte: byte, opened: opened),
+          builder: (context) => ByteViewerScreen(
+            bytes: [byte, ...after.where((next) => !next.opened)],
+            opened: opened,
+            open: repository.open,
+          ),
         ),
       );
     } on ByteGoneException {

@@ -18,7 +18,7 @@ import 'friends_map_repository.dart';
 const mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
 
 /// Jaipur, where the map opens before anyone is on it.
-const _jaipur = LatLng(26.91, 75.79);
+const jaipurCentre = LatLng(26.91, 75.79);
 
 final _locationAllowedProvider = FutureProvider.autoDispose<bool>(
     (ref) async => (await ref.watch(consentRepositoryProvider).currentChoices())[ConsentKind.location] == true);
@@ -31,12 +31,16 @@ final mapViewProvider = Provider<
       required CameraPosition initialCamera,
       required void Function(MapLibreMapController) onMapCreated,
       required VoidCallback onStyleLoaded,
+      void Function(LatLng)? onTap,
     })>(
-  (ref) => ({required initialCamera, required onMapCreated, required onStyleLoaded}) => MapLibreMap(
+  (ref) => ({required initialCamera, required onMapCreated, required onStyleLoaded, onTap}) => MapLibreMap(
         styleString: mapStyleUrl,
         initialCameraPosition: initialCamera,
         onMapCreated: onMapCreated,
         onStyleLoadedCallback: onStyleLoaded,
+        // A tap on a dot counts too, not only on the map around it.
+        featureTapsTriggersMapClick: true,
+        onMapClick: onTap == null ? null : (_, place) => onTap(place),
       ),
 );
 
@@ -127,7 +131,7 @@ class _FriendsMapScreenState extends ConsumerState<FriendsMapScreen> {
             SizedBox(
               height: 320,
               child: ref.watch(mapViewProvider)(
-                initialCamera: CameraPosition(target: first == null ? _jaipur : LatLng(first.lat, first.lng), zoom: 11),
+                initialCamera: CameraPosition(target: first == null ? jaipurCentre : LatLng(first.lat, first.lng), zoom: 11),
                 onMapCreated: (controller) => _map = controller,
                 onStyleLoaded: () => _drawFriends(friends.value ?? const []),
               ),

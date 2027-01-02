@@ -2393,6 +2393,72 @@ abstract class AppLocalizations {
   /// **'Rentals'**
   String get nearbyRentals;
 
+  /// No description provided for @addLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get addLocation;
+
+  /// No description provided for @removeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove location'**
+  String get removeLocation;
+
+  /// No description provided for @placeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location added'**
+  String get placeAdded;
+
+  /// No description provided for @placeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to put the pin on the place. People see it to about 100 metres.'**
+  String get placeHint;
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Area name (optional)'**
+  String get placeName;
+
+  /// No description provided for @placeNameExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Like Malviya Nagar'**
+  String get placeNameExample;
+
+  /// No description provided for @goToMyArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to my area'**
+  String get goToMyArea;
+
+  /// No description provided for @placeNeedsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow location on your phone, or move the map yourself.'**
+  String get placeNeedsLocation;
+
+  /// No description provided for @useThisPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this place'**
+  String get useThisPlace;
+
+  /// No description provided for @seePost.
+  ///
+  /// In en, this message translates to:
+  /// **'See post'**
+  String get seePost;
+
+  /// No description provided for @postTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postTitle;
+
   /// No description provided for @nearbyEmpty.
   ///
   /// In en, this message translates to:

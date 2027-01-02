@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+import 'package:procap/features/nearby/nearby_map.dart';
+import 'package:procap/features/nearby/nearby_overview.dart';
+import 'package:procap/features/nearby/nearby_repository.dart';
+
+import '../../support/fake_feed_repository.dart';
+import '../../support/fake_friends_map.dart';
+import '../../support/pump_app.dart';
+
+/// A place on a post: added while writing it, and opened from its dot on the Map.
+void main() {
+  NearbyPost at(String id, double? lat, double? lng, {ListingKind? kind, int? pricePaise, String? locality}) => NearbyPost(
+        post: samplePost(id: id, body: 'About $id'),
+        distanceMetres: 800,
+        kind: kind,
+        pricePaise: pricePaise,
+        locality: locality,
+        lat: lat,
+        lng: lng,
+      );
+
+  group('postsUnderTap', () {
+    const tap = LatLng(26.9, 75.8);
+    List<String> under(List<NearbyPost> items) =>
+        [for (final item in postsUnderTap(tap, items, degreesPerPixel: 0.0001)) item.post.id];
+
+    test('finds the dots within 24 pixels of the tap, closest first', () {
+      expect(under([at('near', 26.902, 75.8), at('far', 26.903, 75.8), at('exact', 26.9, 75.8)]), ['exact', 'near']);
+    });
+
+    test('a step east is shorter than the same step north, as on the map', () {
+      expect(under([at('east', 26.9, 75.8026), at('north', 26.9026, 75.8)]), ['east']);
+    });
+
+    test('skips posts without a place', () => expect(under([at('none', null, null)]), isEmpty));
+  });
+
+  testWidgets('a dot shows a small overview of each post there, and See post opens the whole post', (tester) async {
+    usePhoneScreen(tester);
+    await pumpProCapApp(tester);
+    final context = tester.element(find.byType(Scaffold).first);
+    showNearbyOverview(context, [
+      at('flat', 26.9, 75.8, kind: ListingKind.visit, pricePaise: 550000000, locality: 'Malviya Nagar'),
+      at('thought', 26.9, 75.8),
+    ]).ignore();
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(BottomSheet);
+    Finder inSheet(String text) => find.descendant(of: sheet, matching: find.text(text));
+    expect(inSheet('Visits'), findsOneWidget, reason: 'an ordinary post has no kind');
+    expect(inSheet('Malviya Nagar'), findsOneWidget);
+    expect(inSheet('0.8 km away'), findsNWidgets(2));
+    expect(inSheet('About flat'), findsOneWidget);
+    expect(inSheet('About thought'), findsOneWidget);
+
+    await tester.tap(find.text('See post').last);
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    expect(find.widgetWithText(AppBar, 'Post'), findsOneWidget);
+    expect(find.text('About thought'), findsOneWidget);
+  });
+
+  group('writing a post', () {
+    Future<FakeFeedRepository> openPicker(WidgetTester tester, FakeDeviceArea area) async {
+      usePhoneScreen(tester);
+      final feeds = FakeFeedRepository();
+      await pumpProCapApp(tester, feeds: feeds, deviceArea: area);
+      await openFeed(tester);
+      await openComposer(tester);
+      await tester.enterText(find.byType(TextField).first, 'Site visit on Sunday');
+      await tester.tap(find.text('Add location'));
+      await tester.pumpAndSettle();
+      return feeds;
+    }
+
+    Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the chosen place is sent with the post, to about 100 metres', (tester) async {
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true));
+      await tester.enterText(find.widgetWithText(TextField, 'Area name (optional)'), '  Raja Park ');
+      await tapVisible(tester, find.text('Use this place'));
+      expect(find.text('Raja Park'), findsOneWidget);
+
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [(lat: 26.912, lng: 75.787, name: 'Raja Park')]);
+    });
+
+    testWidgets('a place can be removed again', (tester) async {
+      final feeds = await openPicker(tester, FakeDeviceArea(permitted: true));
+      await tapVisible(tester, find.text('Use this place'));
+      expect(find.text('Location added'), findsOneWidget);
+      await tapVisible(tester, find.byTooltip('Remove location'));
+
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces, [null]);
+    });
+
+    testWidgets('never asks for the phone location unless told to go there, and refusing is fine', (tester) async {
+      final area = FakeDeviceArea(grants: false);
+      final feeds = await openPicker(tester, area);
+      expect(area.asked, 0);
+
+      await tapVisible(tester, find.text('Go to my area'));
+      expect(area.asked, 1);
+      expect(find.text('Allow location on your phone, or move the map yourself.'), findsOneWidget);
+
+      await tapVisible(tester, find.text('Use this place'));
+      await tapVisible(tester, find.widgetWithText(FilledButton, 'Post'));
+      expect(feeds.createdPlaces.single, isNotNull, reason: 'the middle of their city');
+    });
+  });
+}

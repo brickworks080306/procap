@@ -69,6 +69,27 @@ void main() {
     expect(find.textContaining('2 of 3'), findsOneWidget, reason: 'a small pull springs back');
   });
 
+  testWidgets('Older and Newer buttons move through the thoughts too', (tester) async {
+    await openThoughts(tester);
+    final older = find.widgetWithText(OutlinedButton, 'Older thought');
+    final newer = find.widgetWithText(OutlinedButton, 'Newer thought');
+    bool enabled(Finder button) => tester.widget<OutlinedButton>(button).enabled;
+    expect(enabled(newer), isFalse, reason: 'already the newest');
+
+    for (var step = 0; step < 2; step++) {
+      await tester.ensureVisible(older);
+      await tester.pumpAndSettle();
+      await tester.tap(older);
+      await tester.pumpAndSettle();
+    }
+    expect(find.descendant(of: topCard(), matching: find.text('Never close without the society NOC')), findsOneWidget);
+    expect(enabled(older), isFalse, reason: 'the oldest');
+
+    await tester.tap(newer);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 of 3'), findsOneWidget);
+  });
+
   testWidgets('it always looks like a stack: blank cards fill in behind when few thoughts are left', (tester) async {
     await openThoughts(tester);
     Finder blank() => find.byWidgetPredicate((widget) => widget.runtimeType.toString() == '_BlankCard');

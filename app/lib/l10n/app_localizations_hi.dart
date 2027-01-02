@@ -1368,6 +1368,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get nearbyRentals => 'किराया';
 
   @override
+  String get addLocation => 'लोकेशन जोड़ें';
+
+  @override
+  String get removeLocation => 'लोकेशन हटाएँ';
+
+  @override
+  String get placeAdded => 'लोकेशन जुड़ गई';
+
+  @override
+  String get placeHint =>
+      'मैप को खिसकाकर पिन सही जगह पर लाएँ। लोगों को जगह करीब 100 मीटर तक दिखेगी।';
+
+  @override
+  String get placeName => 'इलाके का नाम (ज़रूरी नहीं)';
+
+  @override
+  String get placeNameExample => 'जैसे मालवीय नगर';
+
+  @override
+  String get goToMyArea => 'मेरे इलाके पर जाएँ';
+
+  @override
+  String get placeNeedsLocation =>
+      'फ़ोन में लोकेशन की अनुमति दें, या मैप खुद खिसकाएँ।';
+
+  @override
+  String get useThisPlace => 'यह जगह चुनें';
+
+  @override
+  String get seePost => 'पोस्ट देखें';
+
+  @override
+  String get postTitle => 'पोस्ट';
+
+  @override
   String get nearbyEmpty => 'आपके पास अभी कोई पोस्टिंग नहीं।';
 
   @override

@@ -265,7 +265,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         ),
         // Native views cannot run in widget tests.
         tourVideoProvider.overrideWithValue((url) => Semantics(container: true, label: 'video $url', child: const SizedBox.expand())),
-        mapViewProvider.overrideWithValue(({required initialCamera, required onMapCreated, required onStyleLoaded}) => const SizedBox.expand()),
+        mapViewProvider.overrideWithValue(({required initialCamera, required onMapCreated, required onStyleLoaded, onTap}) => const SizedBox.expand()),
       ],
       child: ProCapApp(intro: intro),
     ),

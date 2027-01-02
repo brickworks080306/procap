@@ -19,12 +19,12 @@ import '../../support/pump_app.dart';
 void main() {
   const ravi = 'b0000000-0000-0000-0000-000000000002';
 
-  ByteSummary byte(String id, {bool opened = false}) => ByteSummary(
+  ByteSummary byte(String id, {bool opened = false, String caption = 'Site visit today'}) => ByteSummary(
     id: id,
     authorId: ravi,
     authorName: 'Ravi Meena',
     shape: ByteShape.star,
-    caption: 'Site visit today',
+    caption: caption,
     createdAt: DateTime.now(),
     opened: opened,
   );
@@ -145,7 +145,7 @@ void main() {
       expect(find.byType(ByteViewerScreen), findsOneWidget);
       expect(find.text('Site visit today'), findsOneWidget);
 
-      // It closes by itself once the photo has shown; in tests the photo fails to load, so tap to close.
+      // It closes by itself once the photo has shown; in tests the photo fails to load. A tap on the last one closes.
       await tester.tapAt(const Offset(200, 400));
       await tester.pumpAndSettle();
 
@@ -154,6 +154,33 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Ravi Meena, Opened'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(find.byType(ByteViewerScreen), findsNothing, reason: 'a byte opens only once');
+    });
+
+    testWidgets('a tap opens the next unopened byte, skipping ones that are gone; Back leaves the rest unopened', (tester) async {
+      final bytes = FakeBytesRepository(
+        row: [
+          byte('b1', caption: 'First'),
+          byte('b2', caption: 'Seen', opened: true),
+          byte('b3', caption: 'Gone'),
+          byte('b4', caption: 'Fourth'),
+          byte('b5', caption: 'Fifth'),
+        ],
+      );
+      await pumpProCapApp(tester, bytes: bytes);
+      await openMessages(tester);
+      await tester.tap(find.bySemanticsLabel('Ravi Meena').first);
+      await tester.pumpAndSettle();
+      expect(find.text('First'), findsOneWidget);
+
+      bytes.row.removeWhere((byte) => byte.id == 'b3');
+      await tester.tapAt(const Offset(200, 400));
+      await tester.pumpAndSettle();
+      expect(find.text('Fourth'), findsOneWidget);
+
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ByteViewerScreen), findsNothing);
+      expect(bytes.row.last.opened, isFalse, reason: 'Back does not use up the next byte');
     });
 
     testWidgets('without bytes from people you follow, says where they will show', (tester) async {

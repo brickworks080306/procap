@@ -6,12 +6,12 @@ import '../feed/post.dart';
 /// What a nearby posting is (the same list as the database).
 enum ListingKind { listing, visit, rental }
 
-/// A listing-type post near the reader: the post, how far it is, and its listing details.
+/// A post with a place near the reader: the post, how far it is, and its listing details, if it is a listing.
 class NearbyPost {
   const NearbyPost({
     required this.post,
     required this.distanceMetres,
-    required this.kind,
+    this.kind,
     this.pricePaise,
     this.locality,
     this.lat,
@@ -20,7 +20,9 @@ class NearbyPost {
 
   final Post post;
   final double distanceMetres;
-  final ListingKind kind;
+
+  /// Null for an ordinary post with a place.
+  final ListingKind? kind;
 
   /// Money is whole paise (database rule).
   final int? pricePaise;
@@ -43,7 +45,7 @@ class NearbyRepository {
 
   final SupabaseClient _client;
 
-  /// Listing-type posts within [radiusKm] of the point, nearest first, after [after]. [kind] null means all kinds.
+  /// Posts with a place within [radiusKm] of the point, nearest first, after [after]. [kind] null means all kinds.
   Future<List<NearbyPost>> nearby({
     required double lat,
     required double lng,
@@ -79,7 +81,7 @@ class NearbyRepository {
           NearbyPost(
             post: Post.fromRow(row, photoUrl: photoUrl),
             distanceMetres: distance,
-            kind: ListingKind.values.byName(row['listing_kind'] as String),
+            kind: ListingKind.values.asNameMap()[row['listing_kind']],
             pricePaise: row['price_paise'] as int?,
             locality: row['locality'] as String?,
             lat: (row['lat'] as num?)?.toDouble(),
