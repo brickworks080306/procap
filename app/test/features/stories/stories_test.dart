@@ -46,15 +46,12 @@ void main() {
 
     final x = [for (final label in ['Add to your story', "Meera Iyer's story", "Kabir Rao's story"]) tester.getCenter(card(label).first).dx];
     expect(x, orderedEquals([...x]..sort()), reason: 'your pin, then unseen, then seen');
-    // Each shows just a first name under its shape, as on Instagram.
+    // Each shows just a first name under its pin, as on Instagram.
     expect(find.text('Your story'), findsOneWidget);
     expect(find.text('Meera'), findsOneWidget);
     expect(find.text('Kabir'), findsOneWidget);
-    final shapes = [
-      for (final paint in tester.widgetList<CustomPaint>(find.byType(CustomPaint)))
-        if ((paint.painter ?? paint.foregroundPainter) case final ShapeOutline outline) outline.shape,
-    ];
-    expect(shapes, [hollowPinPath, housePath, housePath], reason: 'your story is a hollow pin, people you follow are houses');
+    final pins = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).where((paint) => paint.painter is StoryPinPainter);
+    expect(pins, hasLength(3), reason: 'everyone in the row is a map pin');
   });
 
   testWidgets('watching plays each story, marks it seen, moves on to the next person and closes after the last', (tester) async {

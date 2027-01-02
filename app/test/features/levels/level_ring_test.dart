@@ -51,7 +51,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Diamond')), findsOneWidget);
   });
 
-  testWidgets('an unwatched story is outlined in its person\'s level colour; a watched one fades', (tester) async {
+  testWidgets('an unwatched story\'s pin is in its person\'s level colour; a watched one fades', (tester) async {
     usePhoneScreen(tester);
     final levels = FakeLevelsRepository()
       ..personLevels['new'] = 4
@@ -66,8 +66,8 @@ void main() {
     );
     await openFeed(tester);
 
-    final outlines = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((paint) => paint.foregroundPainter).whereType<ShapeOutline>();
-    expect(outlines.where((outline) => outline.colour == levelColors[3]), hasLength(1), reason: "only Meera's unwatched story");
+    final pins = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((paint) => paint.painter).whereType<StoryPinPainter>();
+    expect(pins.where((pin) => pin.colour == levelColors[3]), hasLength(1), reason: "only Meera's unwatched story");
   });
 
   testWidgets('a person in search results is ringed in their level colour', (tester) async {

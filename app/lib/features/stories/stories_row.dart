@@ -26,15 +26,15 @@ final storiesRowProvider = FutureProvider.autoDispose<List<StoryAuthor>>((ref) {
   return myId == null ? Future.value(const []) : ref.watch(storiesRepositoryProvider).fetchRow(myId);
 });
 
-/// The size of a story shape in the row.
+/// The size of a story pin in the row.
 const _shapeWidth = 64.0;
 const _shapeHeight = 76.0;
 
 /// How strongly a story already watched shows: its photo, tile and name.
 const _seenAlpha = 0.6;
 
-/// The top of Home, as the design: your story as a map pin with a + (add a story, or watch yours), then a house per
-/// person you follow with a live story. Unseen stories have a bright outline; seen ones fade, like Instagram.
+/// The top of Home, as the design: your story as a map pin with a + (add a story, or watch yours), then a pin per
+/// person you follow with a live story. Unseen stories have a bright pin; seen ones fade, like Instagram.
 class StoriesRow extends ConsumerWidget {
   const StoriesRow({super.key});
 
@@ -57,7 +57,7 @@ class StoriesRow extends ConsumerWidget {
             authors: [?mine, ...others],
             start: author,
             myId: myId,
-            // Best effort: a view that fails to save only means the outline stays bright.
+            // Best effort: a view that fails to save only means the pin stays bright.
             onSeen: (story) => repository.markSeen(story.id).ignore(),
           ),
         ),
@@ -67,7 +67,7 @@ class StoriesRow extends ConsumerWidget {
 
     return SizedBox(
       height: _shapeHeight + 40,
-      // A lazy row, so only the shapes on screen load their photos.
+      // A lazy row, so only the pins on screen load their photos.
       child: CustomScrollView(
         scrollDirection: Axis.horizontal,
         slivers: [
@@ -77,7 +77,7 @@ class StoriesRow extends ConsumerWidget {
               itemCount: others.length + 1,
               itemBuilder: (context, index) => index == 0
                   ? _YourStory(mine: mine, onWatch: mine == null ? null : () => watch(mine))
-                  : _StoryHouse(author: others[index - 1], onTap: () => watch(others[index - 1])),
+                  : _PersonStory(author: others[index - 1], onTap: () => watch(others[index - 1])),
             ),
           ),
         ],
@@ -165,35 +165,30 @@ String storyAge(DateTime createdAt, DateTime now, AppLocalizations l10n) {
   return age.inHours < 1 ? l10n.storyAgeMinutes(age.inMinutes) : l10n.storyAgeHours(age.inHours);
 }
 
-/// A photo cut to [shape] with its outline drawn over it, a name under it, and one tap target for the whole thing.
-/// With [hollow], the shape is a solid hollow pin instead, and the photo shows through the round hole in its head.
-class _ShapedStory extends StatelessWidget {
-  const _ShapedStory({
-    required this.shape,
+/// A hollow map pin with a photo in the round hole in its head, a name under it, and one tap target for the whole thing.
+class _StoryPin extends StatelessWidget {
+  const _StoryPin({
     required this.photo,
-    required this.outline,
-    this.outlineBottom,
+    required this.colour,
+    required this.bottomColour,
     required this.name,
     required this.semanticLabel,
     required this.onTap,
     this.faded = false,
-    this.hollow = false,
   });
 
-  final Path Function(Size size) shape;
   final Widget photo;
-  final Color outline;
 
-  /// The hollow pin shades from [outline] at the top to this at the bottom.
-  final Color? outlineBottom;
+  /// The pin shades from [colour] at the top to [bottomColour] at its tip.
+  final Color colour;
+  final Color bottomColour;
   final String name;
   final String semanticLabel;
   final VoidCallback onTap;
 
-  /// Everything already seen: the caller dims the photo and outline, this dims the name. Drawn directly rather than
+  /// Everything already seen: the caller dims the photo and pin, this dims the name. Drawn directly rather than
   /// through an Opacity layer, which would cost an offscreen pass per story on every frame the row is on screen.
   final bool faded;
-  final bool hollow;
 
   /// The photo in the pin's hole, leaving a thin gap inside the ring, like Instagram's story ring.
   static const _holePhoto = _shapeWidth * pinHoleRadius * 2 - 6;
@@ -210,37 +205,22 @@ class _ShapedStory extends StatelessWidget {
         width: _shapeWidth + 14,
         child: Column(
           children: [
-            if (hollow)
-              CustomPaint(
-                painter: ShapeOutline(
-                  hollowPinPath,
-                  colour: outline,
-                  bottomColour: outlineBottom,
-                  fill: true,
-                  shadow: true,
-                ),
-                child: SizedBox(
-                  width: _shapeWidth,
-                  height: _shapeHeight,
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: (_shapeWidth - _holePhoto) / 2),
-                      child: ClipOval(
-                        child: SizedBox.square(dimension: _holePhoto, child: photo),
-                      ),
+            CustomPaint(
+              painter: StoryPinPainter(colour: colour, bottomColour: bottomColour),
+              child: SizedBox(
+                width: _shapeWidth,
+                height: _shapeHeight,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: (_shapeWidth - _holePhoto) / 2),
+                    child: ClipOval(
+                      child: SizedBox.square(dimension: _holePhoto, child: photo),
                     ),
                   ),
                 ),
-              )
-            else
-              CustomPaint(
-                foregroundPainter: ShapeOutline(shape, colour: outline, width: 2.5),
-                child: ClipPath(
-                  clipper: ShapeClipper(shape),
-                  child: SizedBox(width: _shapeWidth, height: _shapeHeight, child: photo),
-                ),
               ),
+            ),
             const SizedBox(height: 5),
             Text(
               name,
@@ -259,7 +239,7 @@ class _ShapedStory extends StatelessWidget {
   );
 }
 
-/// A person's profile photo filling its shape, or their initials when they have none.
+/// A person's profile photo filling the pin's hole, or their initials when they have none.
 class _Face extends ConsumerWidget {
   const _Face({required this.name, required this.photoPath, this.faded = false});
 
@@ -279,7 +259,7 @@ class _Face extends ConsumerWidget {
         url,
         fit: BoxFit.cover,
         alignment: const Alignment(0, -0.4),
-        cacheWidth: decodeWidth(context, _shapeHeight), // cover in a tall shape: a square photo is drawn this wide
+        cacheWidth: decodeWidth(context, _StoryPin._holePhoto),
         gaplessPlayback: true,
         opacity: faded ? const AlwaysStoppedAnimation(_seenAlpha) : null,
         errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -301,8 +281,8 @@ class _Face extends ConsumerWidget {
   }
 }
 
-class _StoryHouse extends ConsumerWidget {
-  const _StoryHouse({required this.author, required this.onTap});
+class _PersonStory extends ConsumerWidget {
+  const _PersonStory({required this.author, required this.onTap});
 
   final StoryAuthor author;
   final VoidCallback onTap;
@@ -311,16 +291,14 @@ class _StoryHouse extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = ProcapColors.of(context);
     final level = ref.watch(personLevelProvider(author.authorId)).value;
-    return _ShapedStory(
-      shape: housePath,
-      photo: Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: _Face(name: author.name, photoPath: author.photoPath, faded: author.allSeen),
-      ),
-      // An unwatched story is outlined in the person's level colour; a watched one fades, as on Instagram.
-      outline: author.allSeen
-          ? colors.onTileMuted.withValues(alpha: 0.5)
-          : (level == null ? procapIce : levelColors[level - 1]),
+    // An unwatched story's pin is in the person's level colour; a watched one fades, as on Instagram.
+    final pinColour = author.allSeen
+        ? colors.onTileMuted.withValues(alpha: 0.5)
+        : (level == null ? procapIce : levelColors[level - 1]);
+    return _StoryPin(
+      photo: _Face(name: author.name, photoPath: author.photoPath, faded: author.allSeen),
+      colour: pinColour,
+      bottomColour: pinColour,
       faded: author.allSeen,
       name: author.name.split(' ').first,
       semanticLabel: AppLocalizations.of(context).storyOf(author.name),
@@ -346,19 +324,17 @@ class _YourStory extends ConsumerWidget {
       width: _shapeWidth + 24,
       child: Stack(
         children: [
-          _ShapedStory(
-            shape: hollowPinPath,
-            hollow: true,
+          _StoryPin(
             // Always your profile photo, like Instagram; the bright pin says there is a story to watch.
             photo: _Face(name: me?.fullName ?? '', photoPath: me?.photoPath),
             // Brand blue, shading down to its tip: bright with a live story to watch, softer without.
-            outline: switch ((mine != null, Theme.of(context).brightness)) {
+            colour: switch ((mine != null, Theme.of(context).brightness)) {
               (true, Brightness.light) => procapNavyGlow,
               (true, Brightness.dark) => procapIce,
               (false, Brightness.light) => procapCardLabel,
               (false, Brightness.dark) => const Color(0xFF4070D8),
             },
-            outlineBottom: switch ((mine != null, Theme.of(context).brightness)) {
+            bottomColour: switch ((mine != null, Theme.of(context).brightness)) {
               (true, Brightness.light) => procapNavy,
               (true, Brightness.dark) => procapCardLabel,
               (false, Brightness.light) => procapNavyGlow,
