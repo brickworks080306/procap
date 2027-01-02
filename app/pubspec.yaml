@@ -47,6 +47,8 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    # Badge medals, drawn by tool/make_badges.py.
+    - assets/badges/
     # Realty Rush sound effects (made by the game's own tool, not third-party).
     - assets/sounds/realty_rush/
     - assets/sounds/smash_city/

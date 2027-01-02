@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:procap/features/levels/badge_grid.dart';
 import 'package:procap/features/levels/levels_repository.dart';
 import 'package:procap/features/sharing/share_card_screen.dart';
 
@@ -36,6 +37,15 @@ void main() {
     await tester.tap(navButton('Profile'));
     await waitForCheck(tester);
     expect(find.text('New badge!'), findsNothing, reason: 'not shown twice');
+  });
+
+  testWidgets('every ordinary badge has its medal picture', (tester) async {
+    for (final kind in BadgeKind.values.where((kind) => kind.level == null)) {
+      await tester.pumpWidget(MaterialApp(home: BadgeMedal(key: ValueKey(kind), kind: kind)));
+      final picture = tester.widget<Image>(find.byType(Image)).image;
+      await tester.runAsync(() => precacheImage(picture, tester.element(find.byType(Image))));
+      expect(tester.takeException(), isNull, reason: kind.name);
+    }
   });
 
   testWidgets('badges already celebrated are not shown again', (tester) async {

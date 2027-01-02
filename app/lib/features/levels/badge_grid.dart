@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 import 'level_strip.dart';
 import 'levels_repository.dart';
 
-/// Every ordinary badge on the Levels screen: earned ones in navy, the rest faded with how to earn them. Level
+/// Every ordinary badge on the Levels screen: earned ones as real-looking medals, the rest faded with how to earn them. Level
 /// badges are left out; the road above shows those.
 class BadgeGrid extends StatelessWidget {
   const BadgeGrid({super.key, required this.earned});
@@ -52,47 +52,47 @@ class BadgeGrid extends StatelessWidget {
   }
 }
 
-/// A badge's round medal: a bevelled disc in the badge's own colour with a white icon; a level badge
-/// shows its number. Faded until earned.
+/// A badge's medal: a picture of struck metal and enamel (drawn by tool/make_badges.py); a level badge shows its
+/// number. Grey and faded until earned.
 class BadgeMedal extends StatelessWidget {
-  const BadgeMedal({super.key, required this.kind, this.earned = true, this.size = 56});
+  const BadgeMedal({super.key, required this.kind, this.earned = true, this.size = 72});
 
   final BadgeKind kind;
   final bool earned;
   final double size;
 
-  /// Each badge's icon and colour; the colour shows faintly until the badge is earned.
-  static const _looks = {
-    BadgeKind.foundingMember: (Icons.workspace_premium, procapAmber),
-    BadgeKind.firstPost: (Icons.edit_note, procapMint),
-    BadgeKind.likedPost: (Icons.favorite, procapPink),
-    BadgeKind.streak7: (Icons.local_fire_department, procapCoral),
-    BadgeKind.streak30: (Icons.whatshot, Color(0xFFE5484D)),
-    BadgeKind.games10: (Icons.sports_esports, procapViolet),
+  static const _pictures = {
+    BadgeKind.foundingMember: 'founding_member',
+    BadgeKind.firstPost: 'first_post',
+    BadgeKind.likedPost: 'liked_post',
+    BadgeKind.streak7: 'streak_7',
+    BadgeKind.streak30: 'streak_30',
+    BadgeKind.games10: 'games_10',
   };
 
   @override
   Widget build(BuildContext context) {
     if (kind.level case final level?) return LevelBadge(level: level, size: size);
-    final (icon, tint) = _looks[kind]!;
-    if (!earned) return IconBubble(icon: icon, size: size, tint: tint);
-    final deep = Color.lerp(tint, Colors.black, 0.35)!;
-    return ExcludeSemantics(
-      child: Container(
-        width: size,
-        height: size,
-        padding: EdgeInsets.all(size * 0.08),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          // A bevelled rim, bright where the light falls.
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(tint, Colors.white, 0.45)!, tint, deep]),
-          boxShadow: [BoxShadow(color: deep.withValues(alpha: 0.45), blurRadius: 10, offset: const Offset(0, 4))],
-        ),
-        child: DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: const Alignment(-0.4, -0.5), colors: [tint, deep])),
-          child: Icon(icon, size: size * 0.46, color: Colors.white),
-        ),
+    final picture = Image.asset(
+      'assets/badges/${_pictures[kind]}.webp',
+      width: size,
+      height: size,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+    if (!earned) {
+      return Opacity(
+        opacity: 0.45,
+        child: ColorFiltered(colorFilter: ColorFilter.saturation(0), child: picture),
+      );
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: size * 0.12, offset: Offset(0, size * 0.06))],
       ),
+      child: picture,
     );
   }
 }
