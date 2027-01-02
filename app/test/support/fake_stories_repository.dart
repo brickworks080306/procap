@@ -36,6 +36,16 @@ class FakeStoriesRepository implements StoriesRepository {
         myId,
       );
 
+  /// Stories that are still live, by id, for the preview above a reply in a chat.
+  final Map<String, LiveStory> live = {};
+  final List<String> liveAsked = [];
+
+  @override
+  Future<LiveStory?> fetchLive(String storyId) async {
+    liveAsked.add(storyId);
+    return live[storyId];
+  }
+
   @override
   Future<void> post({required String userId, required Uint8List photo}) async {
     posted.add(photo);

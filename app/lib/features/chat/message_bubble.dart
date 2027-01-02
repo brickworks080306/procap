@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../stories/stories_repository.dart';
+import '../stories/story_preview.dart';
 import 'chat_controller.dart';
 import 'chat_media.dart';
 import 'chat_message.dart';
@@ -64,7 +66,7 @@ class MessageBubble extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(name, style: theme.textTheme.labelLarge?.copyWith(color: colors.primary)),
               ),
-            if (message.storyId != null)
+            if (message.storyId case final storyId?) ...[
               Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: Spacing.x1,
@@ -78,6 +80,9 @@ class MessageBubble extends StatelessWidget {
                   ),
                 ],
               ),
+              // A reply is sent while the story is live, so the story of an older one has expired: nothing to ask for.
+              if (DateTime.now().difference(message.createdAt) < storyLifetime) StoryPreview(storyId: storyId),
+            ],
             switch (message.kind) {
               MessageKind.photo => ChatPhoto(message: message),
               MessageKind.voice => VoiceNotePlayer(message: message, color: failed ? colors.onErrorContainer : foreground),

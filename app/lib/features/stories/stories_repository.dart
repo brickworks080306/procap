@@ -50,6 +50,12 @@ class StoryAuthor {
   DateTime get latest => stories.last.createdAt;
 }
 
+/// One story that is still live, as its author's only one, and when it stops being live.
+typedef LiveStory = ({StoryAuthor author, DateTime expiresAt});
+
+/// How long a story can be watched (the same as the database).
+const storyLifetime = Duration(hours: 24);
+
 final storiesRepositoryProvider = Provider<StoriesRepository>((ref) => StoriesRepository(Supabase.instance.client));
 
 /// Posts and reads stories. Who can see which story, and for how long, is decided by the database.
@@ -90,6 +96,38 @@ class StoriesRepository {
       );
     }
     return sortStoryAuthors(byAuthor.values, myId);
+  }
+
+  /// The story while it is live and the reader may see it, otherwise null.
+  Future<LiveStory?> fetchLive(String storyId) async {
+    final row = await _client
+        .from('stories')
+        .select('media_path, created_at, expires_at, author_id, author:profiles!stories_author_id_fkey(full_name, avatar_path), views:story_views(count)')
+        .eq('id', storyId)
+        // Authors can read their own expired stories too.
+        .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+        .maybeSingle();
+    if (row == null) return null;
+    final mediaPath = row['media_path'] as String;
+    final profile = row['author'] as Map<String, dynamic>;
+    final views = (row['views'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final story = Story(
+      id: storyId,
+      mediaUrl: await _client.storage.from('stories').createSignedUrl(mediaPath, 3600),
+      isVideo: mediaPath.endsWith('.mp4'),
+      createdAt: DateTime.parse(row['created_at'] as String),
+      seen: true,
+      viewCount: views.single['count'] as int,
+    );
+    return (
+      author: StoryAuthor(
+        authorId: row['author_id'] as String,
+        name: profile['full_name'] as String,
+        photoPath: profile['avatar_path'] as String?,
+        stories: [story],
+      ),
+      expiresAt: DateTime.parse(row['expires_at'] as String),
+    );
   }
 
   /// Uploads [photo] into the person's folder (re-encoded, which also removes where it was taken), then saves the story.

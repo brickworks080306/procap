@@ -10,6 +10,8 @@ import 'package:procap/features/moderation/report_reason.dart';
 import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
+import 'package:procap/features/stories/story_preview.dart';
+import 'package:procap/features/stories/story_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -18,6 +20,7 @@ import '../../support/fake_chat_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/fake_report_repository.dart';
+import '../../support/fake_stories_repository.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -111,6 +114,60 @@ void main() {
 
     expect(find.byType(ChatScreen), findsNothing);
     expect(find.text('You can start 5 chats with people who are not your friends. When you follow each other, you can chat freely.'), findsOneWidget);
+  });
+
+  group('a reply to a story', () {
+    ChatMessage reply({int hoursAgo = 0}) => ChatMessage(
+          id: 'r1',
+          conversationId: chatId,
+          senderId: ravi,
+          body: 'Lovely flat!',
+          storyId: 's1',
+          createdAt: DateTime.now().toUtc().subtract(Duration(hours: hoursAgo)),
+        );
+    Finder preview() => find.descendant(of: find.byType(StoryPreview), matching: find.bySemanticsLabel('Your story'));
+
+    Future<FakeStoriesRepository> openReply(WidgetTester tester, {Duration? storyLeft, int hoursAgo = 0}) async {
+      usePhoneScreen(tester);
+      final stories = FakeStoriesRepository();
+      if (storyLeft != null) {
+        stories.live['s1'] = (author: sampleStoryAuthor(FakeAuthService.userId, 'Me'), expiresAt: DateTime.now().add(storyLeft));
+      }
+      await pumpProCapApp(tester, chats: chatWithRavi(messages: [reply(hoursAgo: hoursAgo)]), stories: stories);
+      await openFeed(tester);
+      await openChatWithRavi(tester);
+      expect(find.text('Replied to your story'), findsOneWidget);
+      return stories;
+    }
+
+    testWidgets('shows the story while it is live, and a tap plays it', (tester) async {
+      await openReply(tester, storyLeft: const Duration(hours: 2));
+      expect(preview(), findsOneWidget);
+      await tester.tap(preview());
+      await tester.pumpAndSettle();
+      expect(find.byType(StoryViewerScreen), findsOneWidget);
+    });
+
+    testWidgets('loses the picture the moment the story expires, and keeps the words', (tester) async {
+      final stories = await openReply(tester, storyLeft: const Duration(minutes: 10));
+      expect(preview(), findsOneWidget);
+      stories.live.clear();
+      await tester.pump(const Duration(minutes: 11));
+      await tester.pumpAndSettle();
+      expect(preview(), findsNothing);
+      expect(find.text('Lovely flat!'), findsOneWidget);
+    });
+
+    testWidgets('shows no picture of a deleted story', (tester) async {
+      await openReply(tester);
+      expect(find.byType(StoryPreview), findsOneWidget);
+      expect(preview(), findsNothing);
+    });
+
+    testWidgets('does not ask for the story of a reply over a day old', (tester) async {
+      final stories = await openReply(tester, hoursAgo: 25);
+      expect(stories.liveAsked, isEmpty);
+    });
   });
 
   testWidgets('long-pressing someone else\'s message reports it; your own cannot be reported', (tester) async {
