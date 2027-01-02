@@ -12,12 +12,6 @@ class FakeAuthService implements AuthService {
 
   final _changes = StreamController<String?>.broadcast();
 
-  /// Numbers a code was sent to, in order.
-  final List<String> codesSentTo = [];
-
-  /// When set, the next sendCode call fails with this error.
-  Object? sendCodeError;
-
   @override
   bool isSignedIn;
 
@@ -26,23 +20,6 @@ class FakeAuthService implements AuthService {
 
   @override
   Stream<String?> get changes => _changes.stream;
-
-  @override
-  Future<void> sendCode(String phoneE164) async {
-    final error = sendCodeError;
-    if (error != null) {
-      sendCodeError = null;
-      throw error;
-    }
-    codesSentTo.add(phoneE164);
-  }
-
-  @override
-  Future<void> verifyCode({required String phoneE164, required String code}) async {
-    if (code != correctCode) throw const AuthApiException('Token has expired or is invalid', code: 'otp_expired');
-    isSignedIn = true;
-    _changes.add(userId);
-  }
 
   @override
   bool hasGoogle = false;

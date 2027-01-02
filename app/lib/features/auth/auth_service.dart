@@ -7,7 +7,7 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService(Supabase.
 /// Emits on every sign-in and sign-out; watch it to react to either.
 final authChangesProvider = StreamProvider<String?>((ref) => ref.watch(authServiceProvider).changes);
 
-/// Password log-in, codes by SMS or email, and Google. Screens and tests use this, never the Supabase SDK directly.
+/// Password log-in, email codes for signing up, and Google. Screens and tests use this, never the Supabase SDK directly.
 class AuthService {
   AuthService(this._auth);
 
@@ -22,13 +22,6 @@ class AuthService {
   /// otherwise restart setup checks and reload screens. It carries the id, not just "something changed": Riverpod
   /// drops an update equal to the last one, so the empty signed-out start and a sign-in must differ.
   Stream<String?> get changes => _auth.onAuthStateChange.map((state) => state.session?.user.id).distinct();
-
-  /// Sends a 6-digit code by SMS to [phoneE164], for example +919876543210, to log in to the account made with that
-  /// number. It makes no new account: new accounts sign up with a username and password.
-  Future<void> sendCode(String phoneE164) => _auth.signInWithOtp(phone: phoneE164, shouldCreateUser: false);
-
-  Future<void> verifyCode({required String phoneE164, required String code}) =>
-      _auth.verifyOTP(phone: phoneE164, token: code, type: OtpType.sms);
 
   /// Sends a 6-digit code to [email] to sign up with it (or log in, if it already has an account).
   Future<void> sendEmailCode(String email) => _auth.signInWithOtp(email: email);

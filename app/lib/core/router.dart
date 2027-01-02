@@ -8,12 +8,11 @@ import '../features/business/business_screen.dart';
 import '../features/auth/add_email_screen.dart';
 import '../features/auth/auth_service.dart';
 import '../features/auth/choose_account_screen.dart';
-import '../features/auth/code_screen.dart';
+import '../features/auth/email_code_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/sign_in_return.dart';
 import '../features/auth/login_details_screen.dart';
 import '../features/auth/login_screen.dart';
-import '../features/auth/phone_screen.dart';
 import '../features/auth/signup_screen.dart';
 import '../features/companies/company_screen.dart';
 import '../features/companies/contact_requests_screen.dart';
@@ -118,18 +117,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) =>
                 ForgotPasswordScreen(identifier: state.extra is String ? state.extra! as String : ''),
           ),
-          _route(
-            path: 'phone',
-            builder: (context, state) => const PhoneScreen(),
-            routes: [
-              _route(
-                path: 'code',
-                // Without a phone number (e.g. an old link) there is nothing to verify: back to the number.
-                redirect: (context, state) => state.extra is String ? null : '/login/phone',
-                builder: (context, state) => CodeScreen(sentTo: state.extra! as String),
-              ),
-            ],
-          ),
         ],
       ),
       _route(
@@ -145,7 +132,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           _route(
             path: 'email',
             redirect: (context, state) => state.extra is String ? null : SetupPath.signup,
-            builder: (context, state) => CodeScreen(sentTo: state.extra! as String, isEmail: true),
+            builder: (context, state) => EmailCodeScreen(email: state.extra! as String),
           ),
         ],
       ),

@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     await enterCodeAndPassword(tester, '000000');
 
-    expect(find.text('That code is not right. Check the SMS and try again.'), findsOneWidget);
+    expect(find.text('That code is not right. Check it and try again.'), findsOneWidget);
     expect(logins.reset, isNull);
     expect(auth.passwordSignIns, isEmpty);
   });

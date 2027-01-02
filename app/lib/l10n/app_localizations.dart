@@ -155,18 +155,6 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get themeDark;
 
-  /// No description provided for @loginTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your mobile number'**
-  String get loginTitle;
-
-  /// No description provided for @loginSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We will send a 6-digit code by SMS.'**
-  String get loginSubtitle;
-
   /// No description provided for @phoneLabel.
   ///
   /// In en, this message translates to:
@@ -203,12 +191,6 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueButton;
 
-  /// No description provided for @changeNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Change number'**
-  String get changeNumber;
-
   /// No description provided for @resendCode.
   ///
   /// In en, this message translates to:
@@ -230,7 +212,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorWrongCode.
   ///
   /// In en, this message translates to:
-  /// **'That code is not right. Check the SMS and try again.'**
+  /// **'That code is not right. Check it and try again.'**
   String get errorWrongCode;
 
   /// No description provided for @errorTooManyTries.
@@ -4576,12 +4558,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log in'**
   String get logIn;
-
-  /// No description provided for @loginWithCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with a code instead'**
-  String get loginWithCode;
 
   /// No description provided for @createNewAccount.
   ///

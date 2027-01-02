@@ -1,6 +1,6 @@
 # 0018: Passwords, usernames and up to 3 accounts per phone number
 
-Date: 2026-12-18. Status: accepted. Replaces parts of 0017 (one phone, one account; Google accounts confirming a phone).
+Date: 2026-12-18. Status: accepted; log-in by code removed by 0024. Replaces parts of 0017 (one phone, one account; Google accounts confirming a phone).
 
 ## Context
 

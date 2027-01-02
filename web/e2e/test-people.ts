@@ -48,7 +48,7 @@ export async function updateRows(table: string, filter: string, values: Record<s
   if (!response.ok) throw new Error(`update of ${table} failed: ${response.status} ${await response.text()}`);
 }
 
-/** A test person with a profile. [phone] (a Supabase test OTP number) lets them sign in with a code. */
+/** A test person with a profile and the password web-test-password. With [phone], they sign in with that number. */
 export async function makePerson(
   name: string,
   profile: Record<string, unknown> = {},
@@ -56,7 +56,7 @@ export async function makePerson(
 ): Promise<TestPerson> {
   const run = Math.random().toString(36).slice(2, 8);
   const sign = phone
-    ? { phone, phone_confirm: true }
+    ? { phone, phone_confirm: true, password: "web-test-password" }
     : { email: `web-${run}@example.test`, password: "web-test-password", email_confirm: true };
   const response = await fetch(`${supabaseUrl}/auth/v1/admin/users`, { method: "POST", headers: admin, body: JSON.stringify(sign) });
   if (!response.ok) throw new Error(`creating ${name} failed: ${response.status} ${await response.text()}`);

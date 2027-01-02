@@ -78,7 +78,7 @@ void _fitsInHindi(String address, {_Start start = _Start.signedIn}) {
 }
 
 void main() {
-  for (final page in ['/login', '/login/forgot', '/login/phone', '/signup']) {
+  for (final page in ['/login', '/login/forgot', '/signup']) {
     _fitsInHindi(page, start: _Start.signedOut);
   }
   _fitsInHindi('the consent screen', start: _Start.needsConsent);

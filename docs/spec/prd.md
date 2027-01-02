@@ -155,7 +155,7 @@ The test for every screen is that a person who uses only Facebook and WhatsApp c
 
 1. **Five bottom tabs, never more:** Home, Learn, Play, Chat, Profile. Each has an icon and a word.
 2. **Copy familiar patterns:** the feed behaves like Facebook, chat like WhatsApp, reels like Instagram.
-3. **Log in with a username, phone number or email and a password,** like Instagram; an SMS code and Continue with Google are the other ways in. Sign up proves a phone number or an email with a code, then picks a username and password. Up to 3 accounts per phone number (decided 2026-12-18, `docs/adr/0018-passwords-and-usernames.md`).
+3. **Log in with a username, phone number or email and a password,** like Instagram; Continue with Google is the other way in. There is no log-in by code (decided 2027-01-02, `docs/adr/0024-no-login-by-code.md`); a forgotten password is reset with a code to the account's phone or email. Sign up proves a phone number or an email with a code, then picks a username and password. Up to 3 accounts per phone number (decided 2026-12-18, `docs/adr/0018-passwords-and-usernames.md`).
 4. **Language picked on the first screen.** Hindi first, simple everyday words.
 5. **One main action per screen,** as one large button.
 6. **Voice and video before typing:** voice notes, voice search, video lessons.

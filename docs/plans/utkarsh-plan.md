@@ -30,7 +30,7 @@ These affect both partners, so they are settled in week 1 and written as ADRs in
 | Folders | `app/lib/features/<feature>/` holding its screens, state and data access; `app/lib/core/` for theme, router, Supabase client and translations | One obvious home per feature; each partner works in their own folders |
 | Live messages | Supabase Realtime **Broadcast** on private channels, for chat, typing and Quiz Battle | Postgres Changes checks access rules once per subscriber and slows down as chat grows |
 | Media during the build | Photos in Supabase Storage; video on Bunny Stream, pay as you go from week 3 | Free tier where possible; video needs real testing early on low-cost phones |
-| OTP during the build | Supabase test phone numbers. A Send SMS hook to MSG91 and WhatsApp is added before launch | Free, and the hook is a small change |
+| OTP during the build | Sign-up test numbers (`TEST_PHONE_CODES`). MSG91 keys for `phone-signup` are added before launch; there is no log-in by code (ADR 0024) | Free, and the keys are a small change |
 | Points | Utkarsh's areas never compute rank. They only add rows to `point_events` through one server function that Rashika owns | Ranks are Rashika's; one door in keeps the fraud rules in one place |
 | Web | One Next.js app in `web/`, with route groups for public pages, `/company` and `/admin` | One codebase, one deploy, Astryx throughout |
 
@@ -401,7 +401,7 @@ Translate every string in Utkarsh's areas; check the layout with longer Hindi te
 - **Needs:** all screens.
 
 ### Task 11.4: Switch to real services (M)
-Supabase Pro, the Send SMS hook to WhatsApp OTP with MSG91 SMS as the fallback (the hook also enforces at most 5 codes per number in 10 minutes, moved here from Task 1.5), and the production video setup. Apply every row of `docs/production-settings.md`. This starts spending money, so Claude asks the user before signing up.
+Supabase Pro, MSG91 keys for the `phone-signup` function's sign-up and Forgot password codes (it already limits codes per number; there is no log-in by code, ADR 0024), and the production video setup. Apply every row of `docs/production-settings.md`. This starts spending money, so Claude asks the user before signing up.
 - **Done when:** a real phone number signs in through WhatsApp OTP; the costs show in each vendor's dashboard.
 - **Needs:** 0.5.
 

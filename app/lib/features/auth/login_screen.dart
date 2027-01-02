@@ -12,8 +12,9 @@ import 'login_repository.dart';
 import 'password_field.dart';
 import '../../core/widgets/procap_wordmark.dart';
 
-/// Logging in, like Instagram: username, phone number or email, and the password. A code by SMS and Google are the
-/// other ways in; new people tap Create new account.
+/// Logging in, like Instagram: username, phone number or email, and the password, or Google. There is no log-in by
+/// code (decided 2027-01-02, ADR 0024): codes only prove a phone or email when signing up and when resetting a
+/// forgotten password. New people tap Create new account.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -102,8 +103,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 onPressed: _ready && !_working ? _logIn : null,
                 child: _working ? const ButtonSpinner() : Text(l10n.logIn),
               ),
-              const SizedBox(height: Spacing.x2),
-              TextButton(onPressed: () => context.push('/login/phone'), child: Text(l10n.loginWithCode)),
               const SizedBox(height: Spacing.x4),
               GoogleButton(onError: (message) => setState(() => _error = message)),
               const SizedBox(height: Spacing.x8),

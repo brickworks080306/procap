@@ -183,7 +183,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Earlier'), findsOneWidget);
       expect(find.text('Live now'), findsNothing);
-      expect(find.bySemanticsLabel('Last week site, Nov 20'), findsOneWidget);
+      // The year is added once it is no longer this year, so only the start is fixed.
+      expect(find.bySemanticsLabel(RegExp('^Last week site, Nov 20')), findsOneWidget);
     });
   });
 

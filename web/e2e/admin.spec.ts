@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 import { admin, insertRows, makePerson, openPage, supabaseUrl, updateRows, uploadTestImage } from "./test-people";
 
-// Supabase test OTP numbers (supabase/config.toml): the code is always 123456 and no SMS is sent.
+// Staff made with these numbers sign in with the number and the test password (makePerson).
 const staffPhone = "919999900001";
 const notStaffPhone = "919999900002";
 // Has no account until the last test: the earlier tests use it as a number nobody signed up with.
@@ -24,10 +24,8 @@ test.beforeEach(() => {
 async function signIn(page: Page, phone: string, area: "/admin" | "/company" = "/admin") {
   const problems = await openPage(page, area);
   await expect(page).toHaveURL(new RegExp(`${area}/login$`));
-  await page.getByRole("button", { name: "Sign in with a code instead" }).click();
-  await page.getByLabel("Phone number").fill(phone.slice(2));
-  await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel("Code from SMS").fill("123456");
+  await page.getByLabel("Username, phone or email").fill(phone.slice(2));
+  await page.getByLabel("Password").fill("web-test-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   return problems;
 }
@@ -274,13 +272,15 @@ test("an admin who opens the company area is sent to Admin → Companies", async
   await expect(page).toHaveURL(/\/admin\/companies$/);
 });
 
-test("a stranger is sent to sign in, and a number with no account looks like any other", async ({ page }) => {
+test("a stranger is sent to sign in with a password or Google, never a code, and a number with no account looks like a wrong password", async ({ page }) => {
   await openPage(page, "/admin/staff");
   await expect(page).toHaveURL(/\/admin\/login$/);
-  await page.getByRole("button", { name: "Sign in with a code instead" }).click();
-  await page.getByLabel("Phone number").fill("9999900003");
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByLabel("Code from SMS")).toBeVisible();
+  await expect(page.getByText(/code/i)).toHaveCount(0);
+  await expect(page.getByText("Forgot your password?", { exact: false })).toBeVisible();
+  await page.getByLabel("Username, phone or email").fill("9999900003");
+  await page.getByLabel("Password").fill("web-test-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Wrong username or password.", { exact: false })).toBeVisible();
 });
 
 test("staff sign in with a username and password; a wrong password says so", async ({ page }) => {
@@ -338,18 +338,20 @@ test("Google sign-in is offered, and an account Google does not know is told how
   await expect(page.getByText("That did not work.", { exact: false })).toBeVisible();
 });
 
-test("after ten tries for one number, the page asks to wait", async ({ page }) => {
+test("after ten wrong passwords for one name, the page asks to wait", async ({ page }) => {
+  // A new name each run: login_handle counts tries per name for 15 minutes.
+  const name = `nobody.${Date.now()}`;
   await openPage(page, "/admin/login");
   for (let attempt = 1; attempt <= 10; attempt++) {
-    await page.getByRole("button", { name: "Sign in with a code instead" }).click();
-    await page.getByLabel("Phone number").fill("9999900003");
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByLabel("Code from SMS")).toBeVisible();
+    await page.getByLabel("Username, phone or email").fill(name);
+    await page.getByLabel("Password").fill("not the password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page.getByText("Wrong username or password.", { exact: false })).toBeVisible();
     await page.reload();
   }
-  await page.getByRole("button", { name: "Sign in with a code instead" }).click();
-  await page.getByLabel("Phone number").fill("9999900003");
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByLabel("Username, phone or email").fill(name);
+  await page.getByLabel("Password").fill("not the password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Too many tries. Wait a minute and try again.")).toBeVisible();
 });
 
