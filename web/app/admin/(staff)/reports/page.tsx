@@ -59,38 +59,38 @@ export default async function ReportsPage() {
           <ListItem
             key={`${item.subject_type}:${item.subject_id}`}
             align="start"
-            label={item.content}
+            label={<Text>{item.content}</Text>}
             description={
-              <HStack gap={2} wrap="wrap">
-                <Text color="secondary">
-                  {m.subjectTypes[item.subject_type]} · {item.author_name ?? ""} · {item.report_count} {m.reportCount}
-                </Text>
-                {item.reasons.map((reason) => (
-                  <Token key={reason} label={m.reasons[reason]} />
-                ))}
-                {item.held ? <Token label={m.held} color="orange" /> : null}
-                <EditHistory item={item} versions={history.get(item.subject_id) ?? []} />
-                {item.media.map((path) => {
-                  const url = mediaUrls.get(path);
-                  if (!url) return null;
-                  // A voice note plays in the browser's own player; Astryx has no audio component.
-                  if (path.endsWith(".m4a")) return <audio key={path} controls src={url} aria-label={m.voiceNote} />;
-                  return (
-                    <Link key={path} href={url} isExternalLink label={m.openPhoto}>
-                      <Thumbnail src={url} alt={m.openPhoto} />
-                    </Link>
-                  );
-                })}
-              </HStack>
-            }
-            endContent={
-              <ActionForm action={resolveReports.bind(null, item.subject_type, item.subject_id)}>
-                <HStack gap={2}>
-                  <SubmitButton name="action" value="remove" variant="destructive" label={m.remove} />
-                  <SubmitButton name="action" value="warn" label={m.warn} />
-                  <SubmitButton name="action" value="dismiss" variant="ghost" label={m.dismiss} />
+              <VStack gap={2}>
+                <HStack gap={2} wrap="wrap">
+                  <Text color="secondary">
+                    {m.subjectTypes[item.subject_type]} · {item.author_name ?? ""} · {item.report_count} {m.reportCount}
+                  </Text>
+                  {item.reasons.map((reason) => (
+                    <Token key={reason} label={m.reasons[reason]} />
+                  ))}
+                  {item.held ? <Token label={m.held} color="orange" /> : null}
+                  <EditHistory item={item} versions={history.get(item.subject_id) ?? []} />
+                  {item.media.map((path) => {
+                    const url = mediaUrls.get(path);
+                    if (!url) return null;
+                    // A voice note plays in the browser's own player; Astryx has no audio component.
+                    if (path.endsWith(".m4a")) return <audio key={path} controls src={url} aria-label={m.voiceNote} />;
+                    return (
+                      <Link key={path} href={url} isExternalLink label={m.openPhoto}>
+                        <Thumbnail src={url} alt={m.openPhoto} />
+                      </Link>
+                    );
+                  })}
                 </HStack>
-              </ActionForm>
+                <ActionForm action={resolveReports.bind(null, item.subject_type, item.subject_id)}>
+                  <HStack gap={2}>
+                    <SubmitButton name="action" value="remove" variant="destructive" label={m.remove} />
+                    <SubmitButton name="action" value="warn" label={m.warn} />
+                    <SubmitButton name="action" value="dismiss" variant="ghost" label={m.dismiss} />
+                  </HStack>
+                </ActionForm>
+              </VStack>
             }
           />
         ))}

@@ -45,7 +45,7 @@ export default async function RequestsPage({ params, searchParams, base }: Compa
       {sent.length === 0 ? <Text>{m.requestsEmpty}</Text> : null}
       <List hasDividers>
         {sent.map((request) => (
-          <ListItem key={request.request_id} label={request.person_name} description={`${m.answers[request.answer]} · ${request.message}`} />
+          <ListItem key={request.request_id} label={request.person_name} description={<Text type="supporting">{`${m.answers[request.answer]} · ${request.message}`}</Text>} />
         ))}
       </List>
       {next ? <Button href={next} label={m.moreAssociates} /> : null}

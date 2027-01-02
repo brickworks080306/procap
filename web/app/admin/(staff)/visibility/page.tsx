@@ -61,18 +61,22 @@ export default async function VisibilityPage({ searchParams }: PageProps<"/admin
             <ListItem
               key={row.subject_id}
               label={row.name ?? ""}
-              description={`${m.levelNow} ${row.level} · ${m.setBy} ${row.set_by_name ?? ""} · ${new Date(row.set_at).toLocaleDateString("en-IN")}`}
-              endContent={
-                <HStack gap={2}>
-                  <Button
-                    variant="ghost"
-                    label={m.history}
-                    href={`/admin/visibility?${new URLSearchParams({ kind, history: row.subject_id })}`}
-                  />
-                  <ActionForm action={resetVisibilityLevel.bind(null, kind, row.subject_id)}>
-                    <SubmitButton variant="ghost" label={m.resetTo3} />
-                  </ActionForm>
-                </HStack>
+              description={
+                <VStack gap={1}>
+                  <Text type="supporting">
+                    {`${m.levelNow} ${row.level} · ${m.setBy} ${row.set_by_name ?? ""} · ${new Date(row.set_at).toLocaleDateString("en-IN")}`}
+                  </Text>
+                  <HStack gap={2}>
+                    <Button
+                      variant="ghost"
+                      label={m.history}
+                      href={`/admin/visibility?${new URLSearchParams({ kind, history: row.subject_id })}`}
+                    />
+                    <ActionForm action={resetVisibilityLevel.bind(null, kind, row.subject_id)}>
+                      <SubmitButton variant="ghost" label={m.resetTo3} />
+                    </ActionForm>
+                  </HStack>
+                </VStack>
               }
             />
           ))}

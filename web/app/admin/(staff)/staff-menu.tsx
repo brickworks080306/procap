@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Badge } from "@astryxdesign/core/Badge";
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { messages } from "../../../messages/en";
+import { ThemeSwitch } from "../../theme-root";
 import type { StaffPage } from "./staff-access";
 import { menuSections, pageIcons } from "./staff-pages";
 import type { QueuePage } from "./waiting-counts";
@@ -16,7 +17,7 @@ const m = messages.admin;
 export function StaffMenu({ pages, waiting }: { pages: readonly StaffPage[]; waiting: Partial<Record<QueuePage, string>> }) {
   const path = usePathname();
   return (
-    <SideNav>
+    <SideNav footer={<ThemeSwitch />}>
       <SideNavSection title={m.overview} isHeaderHidden>
         <SideNavItem
           as={NextLink}

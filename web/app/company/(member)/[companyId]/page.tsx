@@ -97,7 +97,7 @@ export default async function CompanyOverview({ params, base }: CompanyPageProps
         </StatCard>
       </Grid>
 
-      <Grid columns={{ minWidth: 320, repeat: "fit" }} gap={6}>
+      <Grid columns={{ minWidth: 260, repeat: "fit" }} gap={6}>
         <Card elevation="low" padding={5}>
           <VStack gap={4}>
             <Heading level={2}>{m.running}</Heading>

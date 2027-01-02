@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { BuildingOffice2Icon } from "@heroicons/react/24/solid";
 import { SideNav, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { messages } from "../../../messages/en";
+import { ThemeSwitch } from "../../theme-root";
 import { companyMenu, companyPageHref, companyPageIcons } from "./company-pages";
 
 const m = messages.company;
@@ -17,7 +18,7 @@ const m = messages.company;
 export function CompanyMenu({ companyId }: { companyId: string }) {
   const path = usePathname();
   return (
-    <SideNav>
+    <SideNav footer={<ThemeSwitch />}>
       {companyMenu.map((section) => (
         <SideNavSection key={section.title} title={m.menuSections[section.title]}>
           {section.pages.map((page) => {

@@ -1,5 +1,5 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Table } from "@astryxdesign/core/Table";
+import { proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { cityName, messages } from "../../../../messages/en";
@@ -48,6 +48,7 @@ export default async function GrowthPage() {
   const columns = (Object.keys(m.growthColumns) as (keyof typeof m.growthColumns)[]).map((key) => ({
     key,
     header: m.growthColumns[key],
+    width: proportional(1, { minWidth: 120 }),
   }));
   return (
     <VStack gap={4}>

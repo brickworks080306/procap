@@ -51,8 +51,8 @@ export default async function CompanyOffersPage({ params, base }: CompanyPagePro
               <ListItem
                 key={offer.id}
                 href={`${home}/offers/${offer.id}`}
-                label={`${m.offerKinds[offer.kind]}: ${offer.title}`}
-                description={`${offer.starts_on} – ${offer.ends_on} · ${countsByOffer.get(offer.id)?.view_count ?? 0} / ${countsByOffer.get(offer.id)?.opt_in_count ?? 0} ${m.offerCounts}`}
+                label={<Text>{`${m.offerKinds[offer.kind]}: ${offer.title}`}</Text>}
+                description={<Text type="supporting">{`${offer.starts_on} – ${offer.ends_on} · ${countsByOffer.get(offer.id)?.view_count ?? 0} / ${countsByOffer.get(offer.id)?.opt_in_count ?? 0} ${m.offerCounts}`}</Text>}
                 endContent={
                   <ActionForm action={removeOffer.bind(null, offer.id)}>
                     <SubmitButton variant="ghost" label={m.removeOffer} />

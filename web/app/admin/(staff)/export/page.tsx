@@ -77,46 +77,52 @@ export default async function ExportPage() {
           {exports.map((each) => (
             <ListItem
               key={each.id}
-              label={`${isExportDataset(each.dataset) ? m.exportDatasets[each.dataset] : each.dataset} · ${each.from_date} – ${each.to_date}`}
-              description={[
-                `${each.row_count.toLocaleString("en-IN")} ${m.exportRows}`,
-                each.include_contacts ? m.exportWithContacts : null,
-                new Date(each.created_at).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              endContent={
-                <HStack gap={2} vAlign="center" wrap="wrap">
-                  <Badge
-                    variant={statusVariant[each.status]}
-                    label={m.exportStatus[each.status]}
-                  />
-                  {each.status === "ready"
-                    ? Array.from({ length: each.parts }, (_, i) => i + 1).map(
-                        (part) => (
-                          <ActionForm
-                            key={part}
-                            action={downloadExportPart.bind(
-                              null,
-                              each.id,
-                              part,
-                            )}
-                          >
-                            <SubmitButton
-                              variant="secondary"
-                              label={
-                                each.parts === 1
-                                  ? m.exportDownload
-                                  : `${m.exportPart} ${part}`
-                              }
-                            />
-                          </ActionForm>
-                        ),
-                      )
-                    : null}
-                </HStack>
+              label={
+                <Text>{`${isExportDataset(each.dataset) ? m.exportDatasets[each.dataset] : each.dataset} · ${each.from_date} – ${each.to_date}`}</Text>
+              }
+              description={
+                <VStack gap={2}>
+                  <Text type="supporting">
+                    {[
+                      `${each.row_count.toLocaleString("en-IN")} ${m.exportRows}`,
+                      each.include_contacts ? m.exportWithContacts : null,
+                      new Date(each.created_at).toLocaleString("en-IN", {
+                        timeZone: "Asia/Kolkata",
+                      }),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                  <HStack gap={2} vAlign="center" wrap="wrap">
+                    <Badge
+                      variant={statusVariant[each.status]}
+                      label={m.exportStatus[each.status]}
+                    />
+                    {each.status === "ready"
+                      ? Array.from({ length: each.parts }, (_, i) => i + 1).map(
+                          (part) => (
+                            <ActionForm
+                              key={part}
+                              action={downloadExportPart.bind(
+                                null,
+                                each.id,
+                                part,
+                              )}
+                            >
+                              <SubmitButton
+                                variant="secondary"
+                                label={
+                                  each.parts === 1
+                                    ? m.exportDownload
+                                    : `${m.exportPart} ${part}`
+                                }
+                              />
+                            </ActionForm>
+                          ),
+                        )
+                      : null}
+                  </HStack>
+                </VStack>
               }
             />
           ))}

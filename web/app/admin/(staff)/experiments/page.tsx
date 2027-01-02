@@ -1,5 +1,5 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Table } from "@astryxdesign/core/Table";
+import { proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../../messages/en";
@@ -118,6 +118,7 @@ export default async function ExperimentsPage() {
   const columns = (Object.keys(m.experimentColumns) as (keyof typeof m.experimentColumns)[]).map((key) => ({
     key,
     header: m.experimentColumns[key],
+    width: proportional(1, { minWidth: 120 }),
   }));
   return (
     <VStack gap={6}>

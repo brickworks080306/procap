@@ -7,11 +7,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../messages/en";
-import { ThemeSwitch } from "../../theme-root";
 import { signOut } from "./actions";
 import { pagesFor, staffSession } from "./staff-access";
 import { StaffMenu } from "./staff-menu";
 import { waitingCounts } from "./waiting-counts";
+import { PageContent } from "../../_components/page-content";
 import { SubmitButton } from "../../_components/submit-button";
 
 const m = messages.admin;
@@ -28,12 +28,9 @@ async function StaffShell({ children }: { children: React.ReactNode }) {
   const { role } = await staffSession();
   const waiting = role ? await waitingCounts() : {};
   const signOutButton = (
-    <HStack gap={3} vAlign="center">
-      <ThemeSwitch />
-      <form action={signOut}>
-        <SubmitButton variant="ghost" label={m.signOut} />
-      </form>
-    </HStack>
+    <form action={signOut}>
+      <SubmitButton variant="ghost" label={m.signOut} />
+    </form>
   );
   return (
     <AppShell
@@ -52,7 +49,7 @@ async function StaffShell({ children }: { children: React.ReactNode }) {
       }
       sideNav={role ? <StaffMenu pages={pagesFor[role]} waiting={waiting} /> : undefined}
     >
-      {role ? children : <Banner status="warning" title={m.notStaff} />}
+      <PageContent>{role ? children : <Banner status="warning" title={m.notStaff} />}</PageContent>
     </AppShell>
   );
 }

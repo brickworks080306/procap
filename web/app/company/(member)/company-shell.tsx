@@ -1,12 +1,11 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { HStack } from "@astryxdesign/core/HStack";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { TopNav } from "@astryxdesign/core/TopNav";
 import { VStack } from "@astryxdesign/core/VStack";
 import { messages } from "../../../messages/en";
-import { ThemeSwitch } from "../../theme-root";
 import { signOut } from "./actions";
 import { CompanyHomeLink } from "./company-menu";
+import { PageContent } from "../../_components/page-content";
 import { SubmitButton } from "../../_components/submit-button";
 
 /** The frame of every company page: the name, which always leads back to the dashboard, and Sign out. */
@@ -19,18 +18,15 @@ export function CompanyShell({ sideNav, children }: { sideNav?: React.ReactNode;
         <TopNav
           heading={<CompanyHomeLink />}
           endContent={
-            <HStack gap={3} vAlign="center">
-              <ThemeSwitch />
-              <form action={signOut}>
-                <SubmitButton variant="ghost" label={messages.admin.signOut} />
-              </form>
-            </HStack>
+            <form action={signOut}>
+              <SubmitButton variant="ghost" label={messages.admin.signOut} />
+            </form>
           }
         />
       }
       sideNav={sideNav}
     >
-      {children}
+      <PageContent>{children}</PageContent>
     </AppShell>
   );
 }

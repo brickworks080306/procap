@@ -61,7 +61,7 @@ export default async function CompanyAssociatesPage({ params }: PageProps<"/comp
                     key={person.user_id}
                     startContent={<Avatar name={person.profile.full_name} size={40} tooltip={false} />}
                     label={person.profile.full_name}
-                    endContent={
+                    description={
                       <HStack gap={2}>
                         {status === "applied" ? (
                           <ActionForm action={approveAssociate.bind(null, companyId, person.user_id)}>

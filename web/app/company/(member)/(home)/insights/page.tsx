@@ -1,5 +1,5 @@
 import { Heading } from "@astryxdesign/core/Heading";
-import { Table } from "@astryxdesign/core/Table";
+import { proportional, Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient } from "../../../../../lib/supabase/server";
@@ -33,6 +33,7 @@ export default async function CityInsightsPage() {
   const columns = (Object.keys(m.insightsColumns) as (keyof typeof m.insightsColumns)[]).map((key) => ({
     key,
     header: m.insightsColumns[key],
+    width: proportional(1, { minWidth: 120 }),
   }));
   return (
     <VStack gap={4}>

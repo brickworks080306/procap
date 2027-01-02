@@ -1,21 +1,15 @@
 import { Heading } from "@astryxdesign/core/Heading";
 import type { CompanyPageProps } from "../../company-pages";
-import { Link } from "@astryxdesign/core/Link";
-import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { signedInClient, uuidPattern } from "../../../../../lib/supabase/server";
 import { messages } from "../../../../../messages/en";
-import { ActionForm } from "../../../../_components/action-form";
-import { stopBoost } from "./actions";
+import { type BoostRow, type BoostStatus, BoostTable } from "./boost-table";
 import { BoostForm, NewPostForm } from "./forms";
-import { SubmitButton } from "../../../../_components/submit-button";
 
 const m = messages.company;
 
 type CompanyPost = { id: string; body: string | null; created_at: string };
-type BoostStatus = keyof typeof m.boostStatus;
 type Boost = {
   id: string;
   post_id: string;
@@ -29,14 +23,6 @@ type Boost = {
   reach: number;
   click_count: number;
   lead_count: number;
-};
-
-const statusColor: Record<BoostStatus, "default" | "green" | "red" | "gray" | "blue"> = {
-  pending: "blue",
-  approved: "green",
-  rejected: "red",
-  stopped: "gray",
-  finished: "default",
 };
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
@@ -80,7 +66,7 @@ export default async function AdsPage({ params, base }: CompanyPageProps<PagePro
   if (!membership.data) return <Text>{m.notMember}</Text>;
   const companyPosts = posts.data ?? [];
   const postsById = new Map(companyPosts.map((post) => [post.id, post]));
-  const rows = (boosts.data ?? []).map((boost) => ({
+  const rows: BoostRow[] = (boosts.data ?? []).map((boost) => ({
     id: boost.id,
     post: postLabel(postsById.get(boost.post_id)),
     status: boost.status,
@@ -93,37 +79,6 @@ export default async function AdsPage({ params, base }: CompanyPageProps<PagePro
     clicks: boost.click_count,
     leads: boost.lead_count,
   }));
-  type Row = (typeof rows)[number];
-  const header = m.boostColumns;
-  const columns = [
-    { key: "post", header: header.post },
-    {
-      key: "status",
-      header: header.status,
-      renderCell: (row: Row) => (
-        <VStack gap={1}>
-          <Token label={m.boostStatus[row.status]} color={statusColor[row.status]} />
-          {row.reviewNote ? <Text color="secondary">{row.reviewNote}</Text> : null}
-          {row.status === "pending" || row.status === "approved" ? (
-            <ActionForm action={stopBoost.bind(null, row.id)}>
-              <SubmitButton variant="ghost" label={m.stopBoost} />
-            </ActionForm>
-          ) : null}
-        </VStack>
-      ),
-    },
-    { key: "days", header: header.days },
-    { key: "budget", header: header.budget },
-    { key: "spend", header: header.spend },
-    { key: "views", header: header.views },
-    { key: "reach", header: header.reach },
-    { key: "clicks", header: header.clicks },
-    {
-      key: "leads",
-      header: header.leads,
-      renderCell: (row: Row) => <Link href={`${home}/ads/${row.id}`}>{String(row.leads)}</Link>,
-    },
-  ];
   return (
     <VStack gap={6}>
       <VStack gap={2}>
@@ -147,7 +102,7 @@ export default async function AdsPage({ params, base }: CompanyPageProps<PagePro
 
       <VStack gap={3}>
         <Heading level={2}>{m.boosts}</Heading>
-        {rows.length === 0 ? <Text>{m.boostsEmpty}</Text> : <Table data={rows} columns={columns} idKey="id" />}
+        {rows.length === 0 ? <Text>{m.boostsEmpty}</Text> : <BoostTable rows={rows} home={home} />}
       </VStack>
     </VStack>
   );

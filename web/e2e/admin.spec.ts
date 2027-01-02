@@ -494,3 +494,35 @@ test("a company owner signs in, keeps the page up to date, adds an editor, posts
   await fetch(`${supabaseUrl}/rest/v1/companies?id=eq.${company.id}`, { method: "DELETE", headers: admin });
   expect(problems).toEqual([]);
 });
+
+test("on a phone, the bar fits, the colour switch is in the menu, and a boosts table scrolls by itself", async ({ page }) => {
+  const [{ id: ownerId }] = await fetch(`${supabaseUrl}/rest/v1/profiles?full_name=eq.Owner%20Priya&select=id&order=created_at.desc&limit=1`, {
+    headers: admin,
+  }).then((response) => response.json() as Promise<{ id: string }[]>);
+  const [company] = await insertRows<{ id: string }>("companies", { name: "Phone Width Homes", city: "jaipur" });
+  await insertRows("company_members", { company_id: company.id, user_id: ownerId, role: "owner" });
+  const [post] = await insertRows<{ id: string }>("posts", { author_id: ownerId, company_id: company.id, body: "Flats near Ajmer Road" });
+  const today = new Date().toISOString().slice(0, 10);
+  await insertRows("boosts", { company_id: company.id, post_id: post.id, starts_on: today, ends_on: today, budget_paise: 10000 });
+
+  const problems = await signIn(page, companyOwnerPhone, "/company");
+  await expect(page).not.toHaveURL(/login/);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(`/company/${company.id}/ads`);
+  await expect(page.getByRole("row").filter({ hasText: "Flats near Ajmer Road" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+
+  const name = await page.getByText("ProCap for companies").first().boundingBox();
+  const signOut = await page.getByRole("button", { name: "Sign out" }).boundingBox();
+  expect(name!.x + name!.width).toBeLessThanOrEqual(signOut!.x);
+  // The colour switch waits in the menu instead of covering the name.
+  await expect(page.getByText("Dark", { exact: true })).toBeHidden();
+
+  // On every width, the page's own boxes end inside the screen; only the table is wider.
+  for (const width of [360, 800, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    const post = await page.getByRole("button", { name: "Send for review" }).boundingBox();
+    expect(post!.x + post!.width).toBeLessThanOrEqual(width);
+  }
+  expect(problems).toEqual([]);
+});
