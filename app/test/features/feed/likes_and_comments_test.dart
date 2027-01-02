@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/fake_chat_repository.dart';
 import '../../support/fake_comments_repository.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_file_sharer.dart';
 import '../../support/fake_live_post_counts.dart';
@@ -317,12 +317,12 @@ void main() {
   testWidgets('Share sends the post as a card, with a message, to everyone ticked: chats and people you follow', (tester) async {
     usePhoneScreen(tester);
     final chats = FakeChatRepository(chats: [sampleChat(otherName: 'Ravi Meena')]);
-    final connections = FakeConnectionsRepository();
-    connections.followingList.addAll([samplePerson('n1', 'Neha Jain'), samplePerson('b0000000-0000-0000-0000-000000000002', 'Ravi Meena')]);
+    final network = FakeNetworkRepository();
+    network.followingList.addAll([samplePerson('n1', 'Neha Jain'), samplePerson('b0000000-0000-0000-0000-000000000002', 'Ravi Meena')]);
     await pumpProCapApp(
       tester,
       chats: chats,
-      connections: connections,
+      network: network,
       feeds: FakeFeedRepository(posts: [samplePost(id: 'p1', body: 'Plot near the ring road')]),
     );
     await openFeed(tester);

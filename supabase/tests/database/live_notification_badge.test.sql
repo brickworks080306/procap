@@ -9,8 +9,11 @@ insert into auth.users (id, phone, aud, role)
   from generate_series(1, 3) n;
 insert into public.profiles (id, full_name, city, confirmed_adult)
   select ('e1000000-0000-0000-0000-00000000000' || n)::uuid, 'Person ' || n, 'jaipur', true from generate_series(1, 3) n;
-insert into public.connections (requester_id, addressee_id, status, connected_at) values
-  ('e1000000-0000-0000-0000-000000000002', 'e1000000-0000-0000-0000-000000000001', 'accepted', now());
+insert into public.follows (follower_id, followee_id) values
+  ('e1000000-0000-0000-0000-000000000002', 'e1000000-0000-0000-0000-000000000001'),
+  ('e1000000-0000-0000-0000-000000000001', 'e1000000-0000-0000-0000-000000000002');
+
+delete from realtime.messages where topic like 'user:e1000000-%'; -- the signals of those two follows
 
 insert into public.notifications (user_id, kind, payload)
   values ('e1000000-0000-0000-0000-000000000001', 'post_liked', '{"post": "secret"}');

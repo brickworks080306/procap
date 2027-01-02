@@ -48,6 +48,6 @@
 
 | Item | Why |
 |---|---|
-| Name OpenFreeMap (map tiles for the friends map) in the privacy notice's list of processors, or self-host the tiles | Opening the friends map loads tiles around connections' areas from `tiles.openfreemap.org`, which sees the viewer's IP address and the region shown |
-| Say that connections can see when a person last opened the app (the friends map shows "seen 2 hours ago") | The area is refreshed on each app open |
+| Name OpenFreeMap (map tiles for the friends map) in the privacy notice's list of processors, or self-host the tiles | Opening the friends map loads tiles around friends' areas from `tiles.openfreemap.org`, which sees the viewer's IP address and the region shown |
+| Say that friends (people who follow each other) can see when a person last opened the app (the friends map shows "seen 2 hours ago") | The area is refreshed on each app open |
 | Name Google (Firebase Cloud Messaging) in the privacy notice's list of processors, and say that chat pushes show the sender and the start of the message unless "Show message text" is off | Push text, including chat previews, passes through Google's servers to reach the phone (ADR 0014) |

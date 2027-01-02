@@ -1,5 +1,5 @@
 -- Private accounts: strangers see none of the content (posts, comments, hashtags, portfolio, tours, follower lists,
--- search, feed) but still the counts; approved followers, connections and the owner see it all; following sends a
+-- search, feed) but still the counts; approved followers and the owner see it all; following sends a
 -- request, approval makes a follower, going public approves everyone waiting; notifications for each step.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -12,15 +12,16 @@ insert into public.profiles (id, full_name, city, confirmed_adult) values
   ('fc000000-0000-0000-0000-000000000001', 'Private owner', 'jaipur', true),
   ('fc000000-0000-0000-0000-000000000002', 'Old follower', 'jaipur', true),
   ('fc000000-0000-0000-0000-000000000003', 'Stranger', 'jaipur', true),
-  ('fc000000-0000-0000-0000-000000000004', 'Connection', 'jaipur', true),
+  ('fc000000-0000-0000-0000-000000000004', 'Friend', 'jaipur', true),
   ('fc000000-0000-0000-0000-000000000005', 'Waiting', 'jaipur', true),
   ('fc000000-0000-0000-0000-000000000006', 'Public person', 'jaipur', true);
 insert into public.consents (user_id, kind, granted, notice_version) values
   ('fc000000-0000-0000-0000-000000000003', 'personalised_feed', true, '2026-11-14');
 insert into public.follows (follower_id, followee_id) values
   ('fc000000-0000-0000-0000-000000000002', 'fc000000-0000-0000-0000-000000000001');
-insert into public.connections (requester_id, addressee_id, status, connected_at) values
-  ('fc000000-0000-0000-0000-000000000004', 'fc000000-0000-0000-0000-000000000001', 'accepted', now());
+insert into public.follows (follower_id, followee_id) values
+  ('fc000000-0000-0000-0000-000000000004', 'fc000000-0000-0000-0000-000000000001'),
+  ('fc000000-0000-0000-0000-000000000001', 'fc000000-0000-0000-0000-000000000004');
 insert into public.posts (id, author_id, body) values
   ('fd000000-0000-0000-0000-000000000001', 'fc000000-0000-0000-0000-000000000001', 'Private plot deal #secretdeal');
 insert into public.post_comments (post_id, author_id, body) values
@@ -54,7 +55,7 @@ select is((select count(*)::integer from public.ranked_feed(now()) where post_id
   '... nor its posts in the Home feed');
 select is((select count(*)::integer from public.ranked_tours(now()) r join public.tours t on t.id = r.tour_id
            where t.author_id = 'fc000000-0000-0000-0000-000000000001'), 0, '... nor its tours in the Tours tab');
-select is((select followers from public.follow_counts('fc000000-0000-0000-0000-000000000001')), 1::bigint,
+select is((select followers from public.follow_counts('fc000000-0000-0000-0000-000000000001')), 2::bigint,
   'the follower count stays public, as on Instagram');
 select is((select full_name from public.profiles where id = 'fc000000-0000-0000-0000-000000000001'), 'Private owner',
   'the name still shows, so the person can be found and asked');
@@ -67,7 +68,7 @@ select is(public.follow_status('fc000000-0000-0000-0000-000000000001'), 'request
 select pg_temp.as_person(2);
 select is(pg_temp.sees(), 1, 'an approved follower sees the posts');
 select pg_temp.as_person(4);
-select is(pg_temp.sees(), 1, 'a connection sees the posts');
+select is(pg_temp.sees(), 1, 'a friend sees the posts');
 select is(public.can_see_content('fc000000-0000-0000-0000-000000000001'), true, '... and no lock');
 select pg_temp.as_person(1);
 select is(pg_temp.sees(), 1, 'the owner sees their own posts');

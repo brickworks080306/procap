@@ -11,7 +11,7 @@ import 'chat_repository.dart';
 import 'group_invites.dart';
 import 'people_picker.dart';
 
-/// A new group, like WhatsApp: a name, then tick connections or people found by name, then Create group.
+/// A new group, like WhatsApp: a name, then tick friends or people found by name, then Create group.
 class NewGroupScreen extends ConsumerStatefulWidget {
   const NewGroupScreen({super.key});
 
@@ -99,7 +99,7 @@ class _NewGroupScreenState extends ConsumerState<NewGroupScreen> {
               child: Text(l10n.chooseMembers, style: theme.textTheme.titleMedium),
             ),
           ),
-          ConnectionsPicker(
+          FriendsPicker(
             selected: _chosen,
             onChanged: (personId, chosen) => setState(() => chosen ? _chosen.add(personId) : _chosen.remove(personId)),
           ),

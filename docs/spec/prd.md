@@ -18,7 +18,7 @@ ProCap serves three parties, and the associate is the one the product is designe
 
 | Party | Who | What they get | What they pay for |
 | --- | --- | --- | --- |
-| Associate | Brokers, channel partners and their sub-associates. Open join; verified tick after RERA check | Courses, certificates, badges, rank, games, a public profile link, teams, feed, reels, chat, offers from companies | Premium (about ₹99 a month), certificates and badges, courses, messages to non-connections after 5 free, team creation |
+| Associate | Brokers, channel partners and their sub-associates. Open join; verified tick after RERA check | Courses, certificates, badges, rank, games, a public profile link, teams, feed, reels, chat, offers from companies | Premium (about ₹99 a month), certificates and badges, courses, messages to people who are not friends after 5 free, team creation |
 | Company | Developers of plots, flats and villas | Company page, recruiting from the whole market, training sessions, offers and targets, ads, city insights | Free at launch. Paid recruiting contact, plans and ads switch on later |
 | Creator | An associate who has reached the creator rank | Tools to publish and sell courses | BrickBytes keeps 20 to 30% of each sale |
 | BrickBytes | Platform owner | All platform data, held under the consent terms; revenue from the three rows above | Running cost, moderation, support |
@@ -40,7 +40,7 @@ Every feature ships at launch, as decided; the last column says how deep each on
 | Prove | Badges | Awarded for tests, streaks, games, team wins | Full |
 | Prove | Rank ladder | One ladder from points; unlocks features | Full |
 | Network | Profile | Skills, education, experience, certificates, rank, verified tick, public web link | Full |
-| Network | Connections | Connect, follow, suggestions | Full |
+| Network | Follows | Follow, friends (people who follow each other), suggestions | Full |
 | Network | Chat | One-to-one and group chat, voice notes, photos | Full for text, voice, photo |
 | Network | Groups and communities | Groups, sub-groups, discussion threads with upvotes, questions and answers | Simple: groups and threads |
 | Network | Teams | In-app teams; one person can join many; team leaderboard | Full |
@@ -51,7 +51,7 @@ Every feature ships at launch, as decided; the last column says how deep each on
 | Social | Short updates | Tweet-style text posts | Full (same engine as feed) |
 | Social | Stories | 24-hour photo and video | Simple |
 | Social | Hashtags | Tag pages and city trending list | Full |
-| Social | Friends map | Live location of connections | Simple: last-seen area, refreshed when the app opens |
+| Social | Friends map | Live location of friends (people who follow each other) | Simple: last-seen area, refreshed when the app opens |
 | Play | Games | Property hunt, sales simulation, quiz battles | Three games; see Games |
 | Play | Competitions | Team against team, company against company, weekly city board | Full |
 | Company | Company page | Profile, projects, posts, followers | Full |
@@ -240,7 +240,7 @@ BrickBytes holds all platform data, and each use of it is covered by a named con
 | Profile, activity, teams, rank | Running the app, rank, leaderboards | Required to use the app | Edit, delete account |
 | Views, likes, watch time, searches; in about 1 in 10 sessions, where people tap (screen and position only) | Personalised feed and suggestions; tap heatmaps to find what people miss | Separate switch | Off gives a non-personalised feed and no taps |
 | Interests, city, rank | Ad targeting | Separate switch | Off gives non-targeted ads |
-| Location | Friends map for connections | Separate switch, with the phone's own permission | Off, or hide from chosen people |
+| Location | Friends map for friends (people who follow each other) | Separate switch, with the phone's own permission | Off, or hide from chosen people |
 | Chat content | Delivery, report handling, automated topic signals | Separate switch, stated in plain words | Off keeps chats for delivery and reports only |
 | Profile data shown to companies | Recruiting search, city insights | Separate switch | Hide from recruiters |
 | Profile visits, post views and shares (counted for everyone, as totals) | The owner's insights: how many saw them, from which cities and levels (groups under 5 hidden) | Required to use the app | None; nobody sees who viewed a post |
@@ -290,7 +290,7 @@ Six points need a decision from the partners before the build starts.
 | 2 | Recruiting reaches any associate | Developers are the paying side and may block an app that lets rivals take their people | Keep as is; or add an Open to offers switch; or cap requests per company |
 | 3 | Rank without real sales | A badge that does not prove selling ability carries less weight with developers | Keep as is; or add a developer-confirmed sales badge later |
 | 4 | Chat content analysed | Needs explicit consent; associates may move sensitive talk back to WhatsApp | Automated topic signals only, no human reading, never shared with companies |
-| 5 | Location on for connections | Needs a clear permission and an easy off switch | On after consent, with hide-from options |
+| 5 | Location on for friends | Needs a clear permission and an easy off switch | On after consent, with hide-from options |
 | 6 | First users through Meta ads using existing associate data | That data may belong to developer clients, and those associates did not agree to this use | Check client contracts; ask developers to invite their own associates |
 
 **Still to price:** ads, company plans, recruiting credits, certificate fees, message packs, team creation fee.

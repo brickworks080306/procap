@@ -3,29 +3,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../profile/city.dart';
 
-final connectionsRepositoryProvider = Provider<ConnectionsRepository>((ref) => ConnectionsRepository(Supabase.instance.client));
+final networkRepositoryProvider = Provider<NetworkRepository>((ref) => NetworkRepository(Supabase.instance.client));
 
-/// Connections per page of "My connections"; matches my_connections() in the database.
-const connectionsPageSize = 20;
-
-/// The reader's link to someone. A request they declined looks like [requested] to the sender, on purpose.
-enum ConnectionStatus {
-  none('none'),
-  requested('requested'),
-  requestReceived('request_received'),
-  connected('connected');
-
-  const ConnectionStatus(this.code);
-
-  final String code;
-
-  static ConnectionStatus fromCode(String code) => values.firstWhere((status) => status.code == code);
-}
+/// People per page of a network list; matches my_friends() and follow_list() in the database.
+const networkPageSize = 20;
 
 /// How many people follow someone, and how many they follow.
 typedef FollowCounts = ({int followers, int following});
 
-/// Someone in a network list: a request, a suggestion or a connection.
+/// Someone in a network list: a follower, a suggestion or a friend.
 class NetworkPerson {
   const NetworkPerson({
     required this.id,
@@ -43,7 +29,7 @@ class NetworkPerson {
   final City city;
   final String? companyName;
 
-  /// When they connected (my connections) or asked (requests); the cursor for the next page.
+  /// When the follow began, or when they asked (requests); the cursor for the next page.
   final DateTime? since;
 
   /// Whether the reader follows this person; only Followers and Following lists say.
@@ -63,43 +49,25 @@ class NetworkPerson {
 /// Whether I follow someone; requested while their private account has not said yes.
 enum FollowStatus { none, requested, following }
 
-/// Connections (request, accept, remove), follows and suggestions. Every change goes through a server function.
-class ConnectionsRepository {
-  ConnectionsRepository(this._client);
+/// Follows, follow requests, friends (people who follow each other) and suggestions.
+class NetworkRepository {
+  NetworkRepository(this._client);
 
   final SupabaseClient _client;
 
-  Future<ConnectionStatus> status(String personId) async =>
-      ConnectionStatus.fromCode(await _client.rpc<String>('connection_status', params: {'person': personId}));
-
-  /// Asks to connect, or accepts if they already asked. Returns the new status.
-  Future<ConnectionStatus> request(String personId) async =>
-      ConnectionStatus.fromCode(await _client.rpc<String>('request_connection', params: {'person': personId}));
-
-  Future<void> accept(String personId) => _client.rpc<void>('accept_connection', params: {'person': personId});
-
-  /// Cancels my request, declines theirs, or ends our connection.
-  Future<void> remove(String personId) => _client.rpc<void>('remove_connection', params: {'person': personId});
-
-  /// Requests waiting for my answer, newest first (up to 50).
-  Future<List<NetworkPerson>> requests() async {
-    final rows = await _client.rpc<List<dynamic>>('connection_requests');
-    return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>, sinceColumn: 'requested_at')];
-  }
-
-  /// Up to 20 people from my company, then my city, I am not linked to yet.
-  Future<List<NetworkPerson>> suggestions() async {
-    final rows = await _client.rpc<List<dynamic>>('connection_suggestions');
+  /// Up to 20 people I do not follow yet: those my contacts follow, from my company or my city.
+  Future<List<NetworkPerson>> peopleYouMayKnow() async {
+    final rows = await _client.rpc<List<dynamic>>('people_you_may_know');
     return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>)];
   }
 
-  /// My connections, newest first, [connectionsPageSize] at a time, after [after].
-  Future<List<NetworkPerson>> connections({NetworkPerson? after}) async {
-    final rows = await _client.rpc<List<dynamic>>('my_connections', params: {
+  /// My friends (we follow each other), newest first, [networkPageSize] at a time, after [after].
+  Future<List<NetworkPerson>> friends({NetworkPerson? after}) async {
+    final rows = await _client.rpc<List<dynamic>>('my_friends', params: {
       if (after?.since case final since?) 'before_at': since.toUtc().toIso8601String(),
       if (after != null) 'before_id': after.id,
     });
-    return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>, sinceColumn: 'connected_at')];
+    return [for (final row in rows) NetworkPerson.fromRow(row as Map<String, dynamic>, sinceColumn: 'followed_at')];
   }
 
   /// How many people follow [personId] and how many they follow; null for a profile the reader cannot see.
@@ -110,7 +78,7 @@ class ConnectionsRepository {
     return (followers: row['followers'] as int, following: row['following'] as int);
   }
 
-  /// The people who follow [personId] ([followers]) or whom they follow, newest first, [connectionsPageSize] at a time,
+  /// The people who follow [personId] ([followers]) or whom they follow, newest first, [networkPageSize] at a time,
   /// after [after]. Anyone's lists, like Instagram's; deleted and suspended accounts are left out.
   Future<List<NetworkPerson>> follows(String personId, {required bool followers, NetworkPerson? after}) async {
     final rows = await _client.rpc<List<dynamic>>('follow_list', params: {
@@ -142,7 +110,7 @@ class ConnectionsRepository {
   Future<void> cancelFollowRequest(String personId) =>
       _client.from('follow_requests').delete().eq('requester_id', _me).eq('target_id', personId);
 
-  /// People asking to follow my private account, newest first, [connectionsPageSize] at a time, after [after].
+  /// People asking to follow my private account, newest first, [networkPageSize] at a time, after [after].
   Future<List<NetworkPerson>> followRequests({NetworkPerson? after}) async {
     final rows = await _client.rpc<List<dynamic>>('my_follow_requests', params: {
       if (after?.since case final since?) 'before_at': since.toUtc().toIso8601String(),

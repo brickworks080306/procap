@@ -220,11 +220,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी रुचि, शहर और रैंक का इस्तेमाल होता है। बंद करने पर भी विज्ञापन दिखेंगे, पर आपके लिए चुने हुए नहीं।';
 
   @override
-  String get consentLocationTitle => 'मेरे कनेक्शन को मेरा इलाका दिखाएँ';
+  String get consentLocationTitle => 'मेरे दोस्तों को मेरा इलाका दिखाएँ';
 
   @override
   String get consentLocationDetail =>
-      'सिर्फ़ आपका इलाका, आपकी सही जगह कभी नहीं, और सिर्फ़ जब आप ऐप खोलें।';
+      'दोस्त वे हैं जिन्हें आप फ़ॉलो करते हैं और जो आपको भी फ़ॉलो करते हैं। उन्हें सिर्फ़ आपका इलाका दिखता है, सही जगह कभी नहीं, और सिर्फ़ जब आप ऐप खोलें।';
 
   @override
   String get consentChatAnalysisTitle => 'ProCap को चैट के विषय समझने दें';
@@ -756,16 +756,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatPartnerGone => 'यह अकाउंट डिलीट हो चुका है।';
 
   @override
-  String get connectButton => 'जुड़ें';
-
-  @override
   String get requestedButton => 'रिक्वेस्ट भेजी';
 
   @override
   String get acceptButton => 'मंज़ूर करें';
-
-  @override
-  String get connectedButton => 'जुड़े हुए';
 
   @override
   String get declineButton => 'हटाएँ';
@@ -852,13 +846,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get friendsMapHint =>
-      'देखें आपके कनेक्शन किस इलाके में हैं, और उन्हें अपना इलाका दिखाएँ। सिर्फ़ लगभग एक किलोमीटर का इलाका दिखता है, आपकी सही जगह कभी नहीं।';
+      'देखें आपके दोस्त किस इलाके में हैं, और उन्हें अपना इलाका दिखाएँ। दोस्त वे हैं जिन्हें आप फ़ॉलो करते हैं और जो आपको भी फ़ॉलो करते हैं। सिर्फ़ लगभग एक किलोमीटर का इलाका दिखता है, आपकी सही जगह कभी नहीं।';
 
   @override
   String get allowLocation => 'लोकेशन की अनुमति दें';
 
   @override
-  String get noFriendsOnMap => 'अभी आपका कोई कनेक्शन अपना इलाका नहीं दिखा रहा।';
+  String get noFriendsOnMap => 'अभी आपका कोई दोस्त अपना इलाका नहीं दिखा रहा।';
 
   @override
   String get hideMyArea => 'अपना इलाका इनसे छिपाएँ…';
@@ -901,9 +895,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get removeConnection => 'कनेक्शन हटाएँ';
-
-  @override
   String get requestCancelled => 'रिक्वेस्ट रद्द हो गई';
 
   @override
@@ -913,24 +904,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get myNetwork => 'मेरा नेटवर्क';
 
   @override
-  String get connectionRequests => 'रिक्वेस्ट';
-
-  @override
   String get peopleYouMayKnow => 'जिन्हें आप जानते होंगे';
 
   @override
-  String get myConnections => 'मेरे कनेक्शन';
+  String get myFriends => 'दोस्त';
 
   @override
-  String get noConnections =>
-      'अभी कोई कनेक्शन नहीं है। जिन्हें आप जानते हैं, उनसे जुड़ें।';
+  String get noFriends =>
+      'अभी कोई दोस्त नहीं है। जब आप और कोई एक-दूसरे को फ़ॉलो करें, तो वे यहाँ दिखेंगे।';
 
   @override
   String get noSuggestions => 'अभी कोई सुझाव नहीं है।';
 
   @override
   String get errorStrangerChatLimit =>
-      'जिनसे आप जुड़े नहीं हैं, उनसे आप 5 चैट शुरू कर सकते हैं। चैट करने के लिए इनसे जुड़ें।';
+      'जो आपके दोस्त नहीं हैं, उनके साथ आप 5 चैट शुरू कर सकते हैं। एक-दूसरे को फ़ॉलो करने पर आप खुलकर चैट कर सकते हैं।';
 
   @override
   String get reportMessage => 'मैसेज की शिकायत करें';
@@ -972,10 +960,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get addButton => 'जोड़ें';
 
   @override
-  String get errorNotConnected =>
-      'आप सिर्फ़ उन्हीं को जोड़ सकते हैं जिनसे आप जुड़े हैं।';
-
-  @override
   String get notifications => 'सूचनाएँ';
 
   @override
@@ -1002,16 +986,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String notifyCommentLiked(String name) {
     return '$name ने आपका कमेंट लाइक किया';
-  }
-
-  @override
-  String notifyConnectionRequested(String name) {
-    return '$name आपसे जुड़ना चाहते हैं';
-  }
-
-  @override
-  String notifyConnectionAccepted(String name) {
-    return '$name ने आपकी रिक्वेस्ट मंज़ूर की';
   }
 
   @override
@@ -1054,12 +1028,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get notifySettingCommentLikes => 'मेरे कमेंट पर लाइक';
-
-  @override
-  String get notifySettingRequests => 'जुड़ने की रिक्वेस्ट';
-
-  @override
-  String get notifySettingAccepted => 'मंज़ूर हुई रिक्वेस्ट';
 
   @override
   String get sendPhoto => 'फ़ोटो';
@@ -1211,7 +1179,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get deleteAccountWhat =>
-      'आपकी प्रोफ़ाइल, पोस्ट, कमेंट, मैसेज और कनेक्शन ProCap से तुरंत हट जाएँगे।';
+      'आपकी प्रोफ़ाइल, पोस्ट, कमेंट, मैसेज और फ़ॉलोअर्स ProCap से तुरंत हट जाएँगे।';
 
   @override
   String get deleteAccountUndo =>
@@ -1645,9 +1613,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get answersLabel => 'जवाब';
 
   @override
-  String get connectionsLabel => 'कनेक्शन';
-
-  @override
   String get noMatchingPeople => 'कोई नहीं मिला।';
 
   @override
@@ -2051,7 +2016,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get privateAccountHint =>
-      'आपकी पोस्ट, पोर्टफोलियो और टूर सिर्फ़ आपके फ़ॉलोअर्स और कनेक्शन देखेंगे।';
+      'आपकी पोस्ट, पोर्टफोलियो और टूर सिर्फ़ आपके फ़ॉलोअर्स देखेंगे।';
 
   @override
   String get privateProfileLocked =>

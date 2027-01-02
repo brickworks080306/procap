@@ -7,7 +7,7 @@ import '../../core/widgets/load_more_footer.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/undo_snack_bar.dart';
 import '../../l10n/app_localizations.dart';
-import 'connections_repository.dart';
+import 'network_repository.dart';
 import 'network_providers.dart';
 import 'network_screen.dart';
 import '../../core/widgets/empty_state.dart';
@@ -28,7 +28,7 @@ class _FollowRequestsScreenState extends ConsumerState<FollowRequestsScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      await ref.read(connectionsRepositoryProvider).approveFollowRequest(personId);
+      await ref.read(networkRepositoryProvider).approveFollowRequest(personId);
       ref.invalidate(followRequestsProvider);
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
@@ -36,7 +36,7 @@ class _FollowRequestsScreenState extends ConsumerState<FollowRequestsScreen> {
   }
 
   void _delete(String personId) {
-    final repository = ref.read(connectionsRepositoryProvider);
+    final repository = ref.read(networkRepositoryProvider);
     sendAfterUndo(
       context,
       AppLocalizations.of(context).requestDeleted,

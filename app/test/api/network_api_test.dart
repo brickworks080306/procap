@@ -1,9 +1,9 @@
-// Connections and follows through the app's repository against the local Supabase.
+// Follows and friends through the app's repository against the local Supabase.
 @Tags(['api'])
 library;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/network/network_repository.dart';
 import 'package:procap/features/profile/profile_repository.dart';
 
 import 'package:procap/features/chat/chat_repository.dart';
@@ -15,36 +15,33 @@ import 'package:procap/features/profile/city.dart';
 import 'test_people.dart';
 
 void main() {
-  test('a request is accepted and both people appear in each other\'s lists; suggestions leave them out', () async {
+  test('people who follow each other are friends; suggestions leave out anyone already followed', () async {
     final asha = await signUp('AshaNetwork');
     final ravi = await signUp('RaviNetwork');
-    final ashaNetwork = ConnectionsRepository(asha.client);
-    final raviNetwork = ConnectionsRepository(ravi.client);
+    final ashaNetwork = NetworkRepository(asha.client);
+    final raviNetwork = NetworkRepository(ravi.client);
 
-    expect((await ashaNetwork.suggestions()).map((person) => person.id), contains(ravi.id));
-    expect(await ashaNetwork.request(ravi.id), ConnectionStatus.requested);
-    expect((await ashaNetwork.suggestions()).map((person) => person.id), isNot(contains(ravi.id)));
-
-    expect((await raviNetwork.requests()).single.fullName, 'AshaNetwork');
-    await raviNetwork.accept(asha.id);
-
-    expect((await ashaNetwork.connections()).single.id, ravi.id);
-    expect((await raviNetwork.connections()).single.id, asha.id);
-    expect(await ashaNetwork.status(ravi.id), ConnectionStatus.connected);
-    expect((await ProfileRepository(asha.client).figures(asha.id)).connections, 1, reason: 'the card counts the connection');
-
+    expect((await ashaNetwork.peopleYouMayKnow()).map((person) => person.id), contains(ravi.id));
     expect(await ashaNetwork.follow(ravi.id), FollowStatus.following);
     expect(await ashaNetwork.follow(ravi.id), FollowStatus.following, reason: 'a retry is not an error');
+    expect((await ashaNetwork.peopleYouMayKnow()).map((person) => person.id), isNot(contains(ravi.id)));
+    expect(await ashaNetwork.friends(), isEmpty, reason: 'Ravi has not followed back');
+
+    await raviNetwork.follow(asha.id);
+    expect((await ashaNetwork.friends()).single.id, ravi.id);
+    expect((await raviNetwork.friends()).single.id, asha.id);
+
     await ashaNetwork.unfollow(ravi.id);
     expect(await ashaNetwork.followStatus(ravi.id), FollowStatus.none);
+    expect(await raviNetwork.friends(), isEmpty);
   });
 
   test('following a private account asks first; approving makes a follower', () async {
     final asha = await signUp('AshaPrivate');
     final ravi = await signUp('RaviPrivate');
     await ProfileRepository(ravi.client).setPrivateAccount(ravi.id, true);
-    final ashaNetwork = ConnectionsRepository(asha.client);
-    final raviNetwork = ConnectionsRepository(ravi.client);
+    final ashaNetwork = NetworkRepository(asha.client);
+    final raviNetwork = NetworkRepository(ravi.client);
 
     expect(await ashaNetwork.follow(ravi.id), FollowStatus.requested);
     expect(await ashaNetwork.canSeeContent(ravi.id), isFalse, reason: 'the lock shows until Ravi says yes');
@@ -58,14 +55,14 @@ void main() {
   test('anyone sees the Followers and Following lists and counts of a profile', () async {
     final asha = await signUp('AshaFollows');
     final ravi = await signUp('RaviFollows');
-    await ConnectionsRepository(asha.client).follow(ravi.id);
+    await NetworkRepository(asha.client).follow(ravi.id);
 
-    final ashaFollowing = await ConnectionsRepository(ravi.client).follows(asha.id, followers: false);
+    final ashaFollowing = await NetworkRepository(ravi.client).follows(asha.id, followers: false);
     expect(ashaFollowing.single.fullName, 'RaviFollows', reason: 'Ravi sees whom Asha follows');
-    expect(await ConnectionsRepository(ravi.client).follows(asha.id, followers: false, after: ashaFollowing.single), isEmpty);
-    expect((await ConnectionsRepository(asha.client).follows(ravi.id, followers: true)).single.id, asha.id);
+    expect(await NetworkRepository(ravi.client).follows(asha.id, followers: false, after: ashaFollowing.single), isEmpty);
+    expect((await NetworkRepository(asha.client).follows(ravi.id, followers: true)).single.id, asha.id);
 
-    expect(await ConnectionsRepository(asha.client).followCounts(ravi.id), (followers: 1, following: 0),
+    expect(await NetworkRepository(asha.client).followCounts(ravi.id), (followers: 1, following: 0),
         reason: "anyone can see the counts on someone else's profile");
   });
 
@@ -189,11 +186,11 @@ void main() {
     expect(await mine.items(asha.id, after: first.last), isEmpty);
   });
 
-  test('a connection sees a rounded area on the friends map, until it is hidden from them', () async {
+  test('a friend sees a rounded area on the friends map, until it is hidden from them', () async {
     final asha = await signUp('AshaMap');
     final ravi = await signUp('RaviMap');
-    await ConnectionsRepository(asha.client).request(ravi.id);
-    await ConnectionsRepository(ravi.client).accept(asha.id);
+    await NetworkRepository(asha.client).follow(ravi.id);
+    await NetworkRepository(ravi.client).follow(asha.id);
     await admin.from('consents').insert({'user_id': asha.id, 'kind': 'location', 'granted': true, 'notice_version': '2026-11-13'});
 
     await FriendsMapRepository(asha.client).setMyArea(26.912434, 75.787270);

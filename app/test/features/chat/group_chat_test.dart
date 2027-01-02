@@ -6,7 +6,7 @@ import 'package:procap/features/search/search_repository.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_chat_repository.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_live_signals_repository.dart';
 import '../../support/fake_search_repository.dart';
 import '../../support/pump_app.dart';
@@ -122,11 +122,11 @@ void main() {
         reason: 'catching up after a reconnect finds nothing new, so it does not mark again');
   });
 
-  testWidgets('a new group from my connections opens its chat, where others\' messages show their names', (tester) async {
+  testWidgets('a new group from my friends opens its chat, where others\' messages show their names', (tester) async {
     usePhoneScreen(tester);
     final chats = FakeChatRepository();
-    final connections = FakeConnectionsRepository(connections: [samplePerson(ravi, 'Ravi Meena'), samplePerson('n1', 'Neha Jain')]);
-    await pumpProCapApp(tester, chats: chats, connections: connections);
+    final network = FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena'), samplePerson('n1', 'Neha Jain')]);
+    await pumpProCapApp(tester, chats: chats, network: network);
     await openChatTab(tester);
 
     await tester.tap(find.text('New group'));
@@ -150,7 +150,7 @@ void main() {
 
   testWidgets('Create group waits for a name and at least one person', (tester) async {
     usePhoneScreen(tester);
-    await pumpProCapApp(tester, connections: FakeConnectionsRepository(connections: [samplePerson(ravi, 'Ravi Meena')]));
+    await pumpProCapApp(tester, network: FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena')]));
     await openChatTab(tester);
     await tester.tap(find.text('New group'));
     await tester.pumpAndSettle();
@@ -197,7 +197,7 @@ void main() {
       usePhoneScreen(tester);
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      await pumpProCapApp(tester, connections: FakeConnectionsRepository(connections: [samplePerson(ravi, 'Ravi Meena')]));
+      await pumpProCapApp(tester, network: FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena')]));
       await openChatTab(tester);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await tester.tap(find.text('New group'));

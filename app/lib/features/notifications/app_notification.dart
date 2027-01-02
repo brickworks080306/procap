@@ -9,8 +9,6 @@ enum NotificationKind {
   postCommented('post_commented', Icons.mode_comment_outlined),
   commentReplied('comment_replied', Icons.reply),
   commentLiked('comment_liked', Icons.favorite_border),
-  connectionRequested('connection_requested', Icons.person_add_alt_1),
-  connectionAccepted('connection_accepted', Icons.people_alt_outlined),
   newFollower('new_follower', Icons.person_add_alt),
   followRequested('follow_requested', Icons.lock_outline),
   followAccepted('follow_accepted', Icons.how_to_reg_outlined),
@@ -31,8 +29,6 @@ enum NotificationKind {
         NotificationKind.postCommented => l10n.notifySettingComments,
         NotificationKind.commentReplied => l10n.notifySettingReplies,
         NotificationKind.commentLiked => l10n.notifySettingCommentLikes,
-        NotificationKind.connectionRequested => l10n.notifySettingRequests,
-        NotificationKind.connectionAccepted => l10n.notifySettingAccepted,
         NotificationKind.newFollower => l10n.notifySettingNewFollowers,
         NotificationKind.followRequested => l10n.followRequests,
         NotificationKind.followAccepted => l10n.notifySettingFollowAccepted,
@@ -123,8 +119,6 @@ class AppNotification {
       NotificationKind.postCommented => l10n.notifyPostCommented(name),
       NotificationKind.commentReplied => l10n.notifyCommentReplied(name),
       NotificationKind.commentLiked => l10n.notifyCommentLiked(name),
-      NotificationKind.connectionRequested => l10n.notifyConnectionRequested(name),
-      NotificationKind.connectionAccepted => l10n.notifyConnectionAccepted(name),
       NotificationKind.newFollower => l10n.notifyNewFollower(name),
       NotificationKind.followRequested => l10n.notifyFollowRequested(name),
       NotificationKind.followAccepted => l10n.notifyFollowAccepted(name),
@@ -155,8 +149,6 @@ class AppNotification {
         NotificationKind.commentReplied ||
         NotificationKind.commentLiked =>
           subjectId == null ? null : '/home/posts/$subjectId/comments',
-        NotificationKind.connectionRequested => '/profile/network',
-        NotificationKind.connectionAccepted ||
         NotificationKind.newFollower ||
         NotificationKind.followAccepted ||
         NotificationKind.teamJoined =>

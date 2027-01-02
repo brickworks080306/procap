@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Version of the privacy notice people agree to; stored with every choice. Change it when the notice text changes.
-const consentNoticeVersion = '2026-12-10';
+const consentNoticeVersion = '2027-01-02';
 
 /// The consent choices from the PRD's data table. [code] matches consents.kind in the database.
 enum ConsentKind {

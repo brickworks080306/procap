@@ -12,20 +12,20 @@ import '../search/search_repository.dart';
 import '../../core/widgets/load_more_footer.dart';
 
 /// People to put in a group, with a tick box each: a search box for anyone by name, and below it the reader's
-/// connections, loading more while scrolling. People in [exclude] are left out. The server decides who joins at
-/// once (connections and followers) and who gets a request to join.
-class ConnectionsPicker extends ConsumerStatefulWidget {
-  const ConnectionsPicker({super.key, required this.selected, required this.onChanged, this.exclude = const {}});
+/// friends, loading more while scrolling. People in [exclude] are left out. The server decides who joins at
+/// once (people who follow the reader) and who gets a request to join.
+class FriendsPicker extends ConsumerStatefulWidget {
+  const FriendsPicker({super.key, required this.selected, required this.onChanged, this.exclude = const {}});
 
   final Set<String> selected;
   final void Function(String personId, bool chosen) onChanged;
   final Set<String> exclude;
 
   @override
-  ConsumerState<ConnectionsPicker> createState() => _ConnectionsPickerState();
+  ConsumerState<FriendsPicker> createState() => _FriendsPickerState();
 }
 
-class _ConnectionsPickerState extends ConsumerState<ConnectionsPicker> {
+class _FriendsPickerState extends ConsumerState<FriendsPicker> {
   String _query = '';
 
   /// People ticked from search, kept on screen at the top once the search box is cleared.
@@ -64,7 +64,7 @@ class _ConnectionsPickerState extends ConsumerState<ConnectionsPicker> {
           for (final hit in _chosenFromSearch.values)
             if (!widget.exclude.contains(hit.id))
               SliverToBoxAdapter(child: _tile(hit.id, hit.title, hit.photoPath, detail: hit.detail, hit: hit)),
-          _connections(l10n),
+          _friends(l10n),
         ],
       ],
     );
@@ -87,9 +87,9 @@ class _ConnectionsPickerState extends ConsumerState<ConnectionsPicker> {
     };
   }
 
-  Widget _connections(AppLocalizations l10n) => switch (ref.watch(myConnectionsProvider)) {
+  Widget _friends(AppLocalizations l10n) => switch (ref.watch(myFriendsProvider)) {
         AsyncValue(:final value?) when value.items.isEmpty =>
-          SliverToBoxAdapter(child: ListTile(title: Text(l10n.noConnections))),
+          SliverToBoxAdapter(child: ListTile(title: Text(l10n.noFriends))),
         AsyncValue(:final value?) => SliverList.builder(
             itemCount: value.items.length + 1,
             itemBuilder: (context, index) {
@@ -99,7 +99,7 @@ class _ConnectionsPickerState extends ConsumerState<ConnectionsPicker> {
                   child: LoadMoreFooter(
                     hasMore: value.hasMore,
                     error: value.loadMoreError,
-                    onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+                    onLoadMore: ref.read(myFriendsProvider.notifier).loadMore,
                   ),
                 );
               }

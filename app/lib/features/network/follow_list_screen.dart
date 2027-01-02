@@ -9,7 +9,7 @@ import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_service.dart';
 import '../profile/profile_photo.dart';
-import 'connect_button.dart';
+import 'follow_button.dart';
 import 'network_providers.dart';
 
 /// Someone's Followers or Following list, like Instagram's: newest first, a person per row with a Follow button; tap one

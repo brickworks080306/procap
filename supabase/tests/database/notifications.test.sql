@@ -1,8 +1,8 @@
--- Notifications: likes, comments, replies and connection requests notify; never yourself; a kind turned off stops;
+-- Notifications: likes, comments, replies and follows notify; never yourself; a kind turned off stops;
 -- repeats within a day collapse; at most 20 a day; people read and clear only their own.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(13);
 
 insert into auth.users (id, phone, aud, role) values
   ('a0000000-0000-0000-0000-000000000001', '910000000001', 'authenticated', 'authenticated'),
@@ -39,26 +39,11 @@ select throws_ok(
   '42501', null, 'nobody writes notifications directly'
 );
 
--- Connection requests and accepts.
-select public.request_connection('c0000000-0000-0000-0000-000000000003');
+-- Follows.
+select public.follow_person('c0000000-0000-0000-0000-000000000003');
 set local request.jwt.claims = '{"sub": "c0000000-0000-0000-0000-000000000003", "role": "authenticated"}';
 select results_eq($$select kind, actor_id::text from public.notifications$$,
-  $$values ('connection_requested', 'b0000000-0000-0000-0000-000000000002')$$, 'a connection request notifies');
-select public.accept_connection('b0000000-0000-0000-0000-000000000002');
-set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
-select ok(exists (select 1 from public.notifications where kind = 'connection_accepted'), 'accepting notifies the person who asked');
-
--- A declined request recreated after cancelling notifies nobody (the decline stays hidden).
-set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
-select public.request_connection('c0000000-0000-0000-0000-000000000003');
-set local request.jwt.claims = '{"sub": "c0000000-0000-0000-0000-000000000003", "role": "authenticated"}';
-select public.remove_connection('a0000000-0000-0000-0000-000000000001');
-set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
-select public.remove_connection('c0000000-0000-0000-0000-000000000003');
-select public.request_connection('c0000000-0000-0000-0000-000000000003');
-set local request.jwt.claims = '{"sub": "c0000000-0000-0000-0000-000000000003", "role": "authenticated"}';
-select is((select count(*) from public.notifications where kind = 'connection_requested' and actor_id = 'a0000000-0000-0000-0000-000000000001'),
-  1::bigint, 'Neha was told of Asha''s first request only, not of the hidden one after she declined');
+  $$values ('new_follower', 'b0000000-0000-0000-0000-000000000002')$$, 'a new follower notifies');
 
 -- Settings: Neha turns off likes.
 select lives_ok($$insert into public.notification_settings (kind, enabled) values ('post_liked', false)$$, 'people turn a kind off');

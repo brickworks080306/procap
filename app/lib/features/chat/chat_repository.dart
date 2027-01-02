@@ -105,7 +105,7 @@ class ChatRepository {
     );
   }
 
-  /// Creates a group with the reader as admin. Of [people], connections and followers join at once; anyone else
+  /// Creates a group with the reader as admin. Of [people], those who follow the reader join at once; anyone else
   /// is asked to join (see [sentGroupInviteCount]). Returns its id.
   Future<String> createGroup(String title, List<String> people) =>
       _client.rpc<String>('create_group', params: {'title': title, 'people': people});

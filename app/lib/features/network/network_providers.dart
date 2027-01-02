@@ -1,43 +1,36 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/paged_list.dart';
-import 'connections_repository.dart';
+import 'network_repository.dart';
 import 'team_repository.dart';
-
-final connectionStatusProvider = FutureProvider.autoDispose.family<ConnectionStatus, String>(
-  (ref, personId) => ref.watch(connectionsRepositoryProvider).status(personId),
-);
 
 /// False only for a private account the reader may not see yet: their profile shows a lock.
 final canSeeContentProvider = FutureProvider.autoDispose.family<bool, String>(
-  (ref, personId) => ref.watch(connectionsRepositoryProvider).canSeeContent(personId),
+  (ref, personId) => ref.watch(networkRepositoryProvider).canSeeContent(personId),
 );
 
 final followStatusProvider = FutureProvider.autoDispose.family<FollowStatus, String>(
-  (ref, personId) => ref.watch(connectionsRepositoryProvider).followStatus(personId),
+  (ref, personId) => ref.watch(networkRepositoryProvider).followStatus(personId),
 );
 
-final connectionRequestsProvider =
-    FutureProvider.autoDispose<List<NetworkPerson>>((ref) => ref.watch(connectionsRepositoryProvider).requests());
+final peopleYouMayKnowProvider =
+    FutureProvider.autoDispose<List<NetworkPerson>>((ref) => ref.watch(networkRepositoryProvider).peopleYouMayKnow());
 
-final connectionSuggestionsProvider =
-    FutureProvider.autoDispose<List<NetworkPerson>>((ref) => ref.watch(connectionsRepositoryProvider).suggestions());
+/// My friends (we follow each other), newest first.
+final myFriendsProvider =
+    AsyncNotifierProvider.autoDispose<MyFriendsController, PagedList<NetworkPerson>>(MyFriendsController.new);
 
-/// "My connections", newest first.
-final myConnectionsProvider =
-    AsyncNotifierProvider.autoDispose<MyConnectionsController, PagedList<NetworkPerson>>(MyConnectionsController.new);
-
-class MyConnectionsController extends PagedListController<NetworkPerson> {
+class MyFriendsController extends PagedListController<NetworkPerson> {
   @override
-  int get pageSize => connectionsPageSize;
+  int get pageSize => networkPageSize;
 
   @override
-  Future<List<NetworkPerson>> fetchPage(NetworkPerson? after) => ref.read(connectionsRepositoryProvider).connections(after: after);
+  Future<List<NetworkPerson>> fetchPage(NetworkPerson? after) => ref.read(networkRepositoryProvider).friends(after: after);
 }
 
 /// How many follow someone and how many they follow, on their profile card.
 final followCountsProvider = FutureProvider.autoDispose.family<FollowCounts?, String>(
-  (ref, personId) => ref.watch(connectionsRepositoryProvider).followCounts(personId),
+  (ref, personId) => ref.watch(networkRepositoryProvider).followCounts(personId),
 );
 
 /// Someone's Followers (followers: true) or Following list, newest first.
@@ -50,11 +43,11 @@ class FollowListController extends PagedListController<NetworkPerson> {
   final ({String personId, bool followers}) list;
 
   @override
-  int get pageSize => connectionsPageSize;
+  int get pageSize => networkPageSize;
 
   @override
   Future<List<NetworkPerson>> fetchPage(NetworkPerson? after) =>
-      ref.read(connectionsRepositoryProvider).follows(list.personId, followers: list.followers, after: after);
+      ref.read(networkRepositoryProvider).follows(list.personId, followers: list.followers, after: after);
 }
 
 /// People asking to follow my private account, newest first.
@@ -63,10 +56,10 @@ final followRequestsProvider =
 
 class FollowRequestsController extends PagedListController<NetworkPerson> {
   @override
-  int get pageSize => connectionsPageSize;
+  int get pageSize => networkPageSize;
 
   @override
-  Future<List<NetworkPerson>> fetchPage(NetworkPerson? after) => ref.read(connectionsRepositoryProvider).followRequests(after: after);
+  Future<List<NetworkPerson>> fetchPage(NetworkPerson? after) => ref.read(networkRepositoryProvider).followRequests(after: after);
 }
 
 /// The people above someone in their team tree, from the top down.

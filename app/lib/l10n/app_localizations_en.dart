@@ -221,11 +221,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uses your interests, city and rank. If off, you still see ads, but not chosen for you.';
 
   @override
-  String get consentLocationTitle => 'Show my area to my connections';
+  String get consentLocationTitle => 'Show my area to my friends';
 
   @override
   String get consentLocationDetail =>
-      'Only your area, never your exact place, and only when you open the app.';
+      'Friends are people you follow who follow you back. They see only your area, never your exact place, and only when you open the app.';
 
   @override
   String get consentChatAnalysisTitle => 'Let ProCap understand chat topics';
@@ -759,16 +759,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatPartnerGone => 'This account was deleted.';
 
   @override
-  String get connectButton => 'Connect';
-
-  @override
   String get requestedButton => 'Requested';
 
   @override
   String get acceptButton => 'Accept';
-
-  @override
-  String get connectedButton => 'Connected';
 
   @override
   String get declineButton => 'Delete';
@@ -856,13 +850,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsMapHint =>
-      'See which area your connections are in, and let them see yours. Only an area about a kilometre wide is shared, never your exact place.';
+      'See which area your friends are in, and let them see yours. Friends are people you follow who follow you back. Only an area about a kilometre wide is shared, never your exact place.';
 
   @override
   String get allowLocation => 'Allow location';
 
   @override
-  String get noFriendsOnMap => 'None of your connections share their area yet.';
+  String get noFriendsOnMap => 'None of your friends share their area yet.';
 
   @override
   String get hideMyArea => 'Hide my area from…';
@@ -905,9 +899,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get removeConnection => 'Remove connection';
-
-  @override
   String get requestCancelled => 'Request cancelled';
 
   @override
@@ -917,24 +908,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myNetwork => 'My network';
 
   @override
-  String get connectionRequests => 'Requests';
-
-  @override
   String get peopleYouMayKnow => 'People you may know';
 
   @override
-  String get myConnections => 'My connections';
+  String get myFriends => 'Friends';
 
   @override
-  String get noConnections =>
-      'No connections yet. Connect with people you may know.';
+  String get noFriends =>
+      'No friends yet. When you and someone follow each other, they show here.';
 
   @override
   String get noSuggestions => 'No suggestions right now.';
 
   @override
   String get errorStrangerChatLimit =>
-      'You can start 5 chats with people you are not connected to. Connect with this person to chat.';
+      'You can start 5 chats with people who are not your friends. When you follow each other, you can chat freely.';
 
   @override
   String get reportMessage => 'Report message';
@@ -976,10 +964,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addButton => 'Add';
 
   @override
-  String get errorNotConnected =>
-      'You can only add people you are connected with.';
-
-  @override
   String get notifications => 'Notifications';
 
   @override
@@ -1006,16 +990,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notifyCommentLiked(String name) {
     return '$name liked your comment';
-  }
-
-  @override
-  String notifyConnectionRequested(String name) {
-    return '$name wants to connect with you';
-  }
-
-  @override
-  String notifyConnectionAccepted(String name) {
-    return '$name accepted your request';
   }
 
   @override
@@ -1058,12 +1032,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifySettingCommentLikes => 'Likes on my comments';
-
-  @override
-  String get notifySettingRequests => 'Connection requests';
-
-  @override
-  String get notifySettingAccepted => 'Accepted requests';
 
   @override
   String get sendPhoto => 'Photo';
@@ -1215,7 +1183,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWhat =>
-      'Your profile, posts, comments, messages and connections disappear from ProCap at once.';
+      'Your profile, posts, comments, messages and followers disappear from ProCap at once.';
 
   @override
   String get deleteAccountUndo =>
@@ -1654,9 +1622,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answersLabel => 'Answers';
 
   @override
-  String get connectionsLabel => 'Connections';
-
-  @override
   String get noMatchingPeople => 'Nobody matches.';
 
   @override
@@ -2079,7 +2044,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privateAccountHint =>
-      'Only your followers and connections see your posts, portfolio and tours.';
+      'Only your followers see your posts, portfolio and tours.';
 
   @override
   String get privateProfileLocked =>

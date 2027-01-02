@@ -87,7 +87,8 @@ separate `procap-demo` Supabase project filled with made-up people from `supabas
 file into production or the local test database), then `demo_extras.sql` and `demo_more.sql` (40 people in all, with
 posts, communities, companies, chats and Q&A), loaded with `supabase/demo/demo_online.py load`, `extras` and `more`;
 `supabase/demo/demo_activity.sql` then adds a new post, like,
-comment or chat message every 3 minutes so the demo keeps moving. Phones, voice notes and the share sheet are mobile
+comment or chat message every 3 minutes so the demo keeps moving. `supabase/demo/demo_bulk.py` adds 5,200 more people with
+posts, photos and property tours. Phones, voice notes and the share sheet are mobile
 features and are limited in the browser.
 
 ```bash

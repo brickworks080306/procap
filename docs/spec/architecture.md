@@ -59,7 +59,7 @@ Each feature uses the same few building blocks, so there is little to operate.
 | AI feed | Every view, like, share and skip is logged; a scheduled job scores content per user by interest, city, freshness and popularity | Starts as rules; learning model later using the same log |
 | Hashtags | Tag table linked to posts; trending list per city from a scheduled job | Precomputed hourly |
 | Ads | Campaign, audience and budget tables; ads are inserted into the feed by the ranking function; impressions and clicks logged | Budget checks in the database |
-| Friends map | The app sends an approximate location when opened; shown to connections who are allowed | No background tracking, which saves battery and cost |
+| Friends map | The app sends an approximate location when opened; shown to friends (people who follow each other) who are allowed | No background tracking, which saves battery and cost |
 | Notifications | Events create notification rows; a function sends push through FCM with daily limits per user | Batched |
 | Recruiting, offers, training | Tables behind the company web dashboard | Same backend, different screens |
 | Moderation and admin | Report rows feed a queue in the admin panel; every action is logged | Automatic hold after repeated reports |
@@ -71,7 +71,7 @@ One Postgres database holds everything at launch, organised into ten areas.
 | Area | Main tables |
 | --- | --- |
 | Identity | users, profiles, verifications, consents, devices |
-| Network | connections, follows, teams, team\_members, groups, group\_members |
+| Network | follows, teams, team\_members, groups, group\_members |
 | Companies | companies, company\_members, offers, targets, recruit\_requests |
 | Content | posts, media, comments, reactions, hashtags, post\_hashtags, reports |
 | Chat | conversations, conversation\_members, messages, message\_receipts |
@@ -172,7 +172,7 @@ The consent table in the PRD is enforced in code, and the points below are part 
 - **Fewer fake accounts:** at most 3 accounts per phone number, and every account proves a phone or email with a code (ADR 0018).
 - **Paid video protection:** course lessons play through signed, expiring links.
 - **Server-side rules:** scores, points, purchases and test timing are decided on the server, never trusted from the app.
-- **Rate limits:** on OTP requests, messages to non-connections, contact requests and posting.
+- **Rate limits:** on OTP requests, messages to people who are not friends, contact requests and posting.
 - **Backups:** daily database backups, kept for 7 days on the Supabase Pro plan.
 - **Access logs and audit log:** who in BrickBytes viewed or changed what. Needed for the 72-hour breach reporting rule.
 - **Chat content:** stored for delivery and reports. Automated topic signals run only for users who switched that consent on; no staff screen shows chat text except for a reported message.
@@ -190,7 +190,7 @@ Every feature fits in 12 weeks only at the simple depth set in the PRD, with no 
 | 2 | Feed, posts, likes, comments, hashtags, photo upload, event logging | Posting and browsing work |
 | 3 | Reels, stories, short updates, video pipeline, rule-based ranking | Video works on a low-cost phone |
 | 4 | Chat one-to-one and groups, voice notes, push notifications | Two phones can chat |
-| 5 | Connections, groups and discussions, teams, leaderboards | Teams compete |
+| 5 | Follows, groups and discussions, teams, leaderboards | Teams compete |
 | 6 | Courses, lessons, quizzes, tests, certificates, badges, rank engine | A certificate can be earned |
 | 7 | Share cards, public web profiles, invite links, viral dashboard | A share brings an install |
 | 8 | Quiz Battle and Property Hunt | Two games playable |

@@ -1,8 +1,8 @@
--- Daily limits on actions people can undo (follow, follow request, connection request, team invite, company follow)
+-- Daily limits on actions people can undo (follow, follow request, team invite, company follow)
 -- count every action, so undoing it (unfollow, withdraw, remove) and repeating cannot get round the limit and notify everyone.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(4);
 
 insert into auth.users (id, phone, aud, role)
 select ('7e200000-0000-0000-0000-00000000000' || n)::uuid, '946800000' || n, 'authenticated', 'authenticated'
@@ -33,13 +33,6 @@ select throws_ok($t$do $$ begin
       delete from public.follows where followee_id = '7e200000-0000-0000-0000-000000000003';
     end loop;
   end $$$t$, 'rate_limited', 'following and unfollowing still counts toward 200 a day');
-
-select throws_ok($t$do $$ begin
-    for n in 1..51 loop
-      perform public.request_connection('7e200000-0000-0000-0000-000000000003');
-      perform public.remove_connection('7e200000-0000-0000-0000-000000000003');
-    end loop;
-  end $$$t$, 'rate_limited', 'asking to connect and taking it back still counts toward 50 a day');
 
 select throws_ok($t$do $$ begin
     for n in 1..201 loop

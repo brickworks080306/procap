@@ -488,13 +488,13 @@ abstract class AppLocalizations {
   /// No description provided for @consentLocationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Show my area to my connections'**
+  /// **'Show my area to my friends'**
   String get consentLocationTitle;
 
   /// No description provided for @consentLocationDetail.
   ///
   /// In en, this message translates to:
-  /// **'Only your area, never your exact place, and only when you open the app.'**
+  /// **'Friends are people you follow who follow you back. They see only your area, never your exact place, and only when you open the app.'**
   String get consentLocationDetail;
 
   /// No description provided for @consentChatAnalysisTitle.
@@ -1355,12 +1355,6 @@ abstract class AppLocalizations {
   /// **'This account was deleted.'**
   String get chatPartnerGone;
 
-  /// No description provided for @connectButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect'**
-  String get connectButton;
-
   /// No description provided for @requestedButton.
   ///
   /// In en, this message translates to:
@@ -1372,12 +1366,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accept'**
   String get acceptButton;
-
-  /// No description provided for @connectedButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Connected'**
-  String get connectedButton;
 
   /// No description provided for @declineButton.
   ///
@@ -1532,7 +1520,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsMapHint.
   ///
   /// In en, this message translates to:
-  /// **'See which area your connections are in, and let them see yours. Only an area about a kilometre wide is shared, never your exact place.'**
+  /// **'See which area your friends are in, and let them see yours. Friends are people you follow who follow you back. Only an area about a kilometre wide is shared, never your exact place.'**
   String get friendsMapHint;
 
   /// No description provided for @allowLocation.
@@ -1544,7 +1532,7 @@ abstract class AppLocalizations {
   /// No description provided for @noFriendsOnMap.
   ///
   /// In en, this message translates to:
-  /// **'None of your connections share their area yet.'**
+  /// **'None of your friends share their area yet.'**
   String get noFriendsOnMap;
 
   /// No description provided for @hideMyArea.
@@ -1619,12 +1607,6 @@ abstract class AppLocalizations {
   /// **'{name} from a company sent you an offer. Tap to see it'**
   String notifyContactRequest(String name);
 
-  /// No description provided for @removeConnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove connection'**
-  String get removeConnection;
-
   /// No description provided for @requestCancelled.
   ///
   /// In en, this message translates to:
@@ -1643,29 +1625,23 @@ abstract class AppLocalizations {
   /// **'My network'**
   String get myNetwork;
 
-  /// No description provided for @connectionRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'Requests'**
-  String get connectionRequests;
-
   /// No description provided for @peopleYouMayKnow.
   ///
   /// In en, this message translates to:
   /// **'People you may know'**
   String get peopleYouMayKnow;
 
-  /// No description provided for @myConnections.
+  /// No description provided for @myFriends.
   ///
   /// In en, this message translates to:
-  /// **'My connections'**
-  String get myConnections;
+  /// **'Friends'**
+  String get myFriends;
 
-  /// No description provided for @noConnections.
+  /// No description provided for @noFriends.
   ///
   /// In en, this message translates to:
-  /// **'No connections yet. Connect with people you may know.'**
-  String get noConnections;
+  /// **'No friends yet. When you and someone follow each other, they show here.'**
+  String get noFriends;
 
   /// No description provided for @noSuggestions.
   ///
@@ -1676,7 +1652,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorStrangerChatLimit.
   ///
   /// In en, this message translates to:
-  /// **'You can start 5 chats with people you are not connected to. Connect with this person to chat.'**
+  /// **'You can start 5 chats with people who are not your friends. When you follow each other, you can chat freely.'**
   String get errorStrangerChatLimit;
 
   /// No description provided for @reportMessage.
@@ -1757,12 +1733,6 @@ abstract class AppLocalizations {
   /// **'Add'**
   String get addButton;
 
-  /// No description provided for @errorNotConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'You can only add people you are connected with.'**
-  String get errorNotConnected;
-
   /// No description provided for @notifications.
   ///
   /// In en, this message translates to:
@@ -1804,18 +1774,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} liked your comment'**
   String notifyCommentLiked(String name);
-
-  /// No description provided for @notifyConnectionRequested.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} wants to connect with you'**
-  String notifyConnectionRequested(String name);
-
-  /// No description provided for @notifyConnectionAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} accepted your request'**
-  String notifyConnectionAccepted(String name);
 
   /// No description provided for @notifyGeneral.
   ///
@@ -1888,18 +1846,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Likes on my comments'**
   String get notifySettingCommentLikes;
-
-  /// No description provided for @notifySettingRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection requests'**
-  String get notifySettingRequests;
-
-  /// No description provided for @notifySettingAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Accepted requests'**
-  String get notifySettingAccepted;
 
   /// No description provided for @sendPhoto.
   ///
@@ -2138,7 +2084,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountWhat.
   ///
   /// In en, this message translates to:
-  /// **'Your profile, posts, comments, messages and connections disappear from ProCap at once.'**
+  /// **'Your profile, posts, comments, messages and followers disappear from ProCap at once.'**
   String get deleteAccountWhat;
 
   /// No description provided for @deleteAccountUndo.
@@ -2831,12 +2777,6 @@ abstract class AppLocalizations {
   /// **'Answers'**
   String get answersLabel;
 
-  /// No description provided for @connectionsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Connections'**
-  String get connectionsLabel;
-
   /// No description provided for @noMatchingPeople.
   ///
   /// In en, this message translates to:
@@ -3446,7 +3386,7 @@ abstract class AppLocalizations {
   /// No description provided for @privateAccountHint.
   ///
   /// In en, this message translates to:
-  /// **'Only your followers and connections see your posts, portfolio and tours.'**
+  /// **'Only your followers see your posts, portfolio and tours.'**
   String get privateAccountHint;
 
   /// No description provided for @privateProfileLocked.

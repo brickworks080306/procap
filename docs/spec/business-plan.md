@@ -60,7 +60,7 @@ Ten streams, five from associates and five from companies; stars are revenue pot
 | From | Stream | Stars | How it charges | Starts |
 | --- | --- | --- | --- | --- |
 | Associate | Certification and badges | 1 | Fee per certification test | Launch |
-| Associate | Chat with non-connections | 2 | 5 free, then packs or premium | Launch |
+| Associate | Chat with people who are not friends (friends follow each other) | 2 | 5 free, then packs or premium | Launch |
 | Associate | Team building | 2 | Fee or premium to create a team | Launch |
 | Associate | Courses | 2 | Creator sets price; BrickBytes keeps 20 to 30% | Launch |
 | Associate | Premium membership | n/a | About ₹99 a month; bundles the items above | Launch |

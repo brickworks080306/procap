@@ -9,42 +9,35 @@ import '../../l10n/app_localizations.dart';
 import '../companies/companies_providers.dart';
 import '../companies/company_screen.dart';
 import '../profile/profile_photo.dart';
-import 'connect_button.dart';
-import 'connections_repository.dart';
+import 'follow_button.dart';
+import 'network_repository.dart';
 import 'network_providers.dart';
 import '../../core/widgets/load_more_footer.dart';
 
-/// My network, like Facebook's Friends screen: requests to answer, people you may know, companies in the city, then
-/// my connections.
+/// My network, like Facebook's Friends screen: people you may know, companies in the city, then my friends.
 class NetworkScreen extends ConsumerWidget {
   const NetworkScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final requests = ref.watch(connectionRequestsProvider).value ?? const [];
-    final suggestions = ref.watch(connectionSuggestionsProvider);
-    final connections = ref.watch(myConnectionsProvider);
-    final connected = connections.value;
+    final suggestions = ref.watch(peopleYouMayKnowProvider);
+    final friends = ref.watch(myFriendsProvider);
+    final loadedFriends = friends.value;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myNetwork)),
       body: RefreshIndicator(
         onRefresh: () async {
-          ref.invalidate(connectionRequestsProvider);
-          ref.invalidate(connectionSuggestionsProvider);
+          ref.invalidate(peopleYouMayKnowProvider);
           ref.invalidate(cityCompaniesProvider);
-          await ref.refresh(myConnectionsProvider.future).then((_) {}, onError: (_) {});
+          await ref.refresh(myFriendsProvider.future).then((_) {}, onError: (_) {});
         },
         child: ListView(
           children: [
-            if (requests.isNotEmpty) ...[
-              _Heading(l10n.connectionRequests),
-              for (final person in requests) _RequestRow(person: person),
-            ],
             _Heading(l10n.peopleYouMayKnow),
             ...switch (suggestions) {
               AsyncValue(:final value?) when value.isEmpty => [_Note(l10n.noSuggestions)],
-              AsyncValue(:final value?) => [for (final person in value) _SuggestionRow(person: person)],
+              AsyncValue(:final value?) => [for (final person in value) PersonRow(person: person, actions: FollowButton(personId: person.id, following: false))],
               AsyncValue(:final error?) => [_Note(friendlyErrorMessage(error, l10n))],
               _ => [const SkeletonList()],
             },
@@ -77,21 +70,21 @@ class NetworkScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            _Heading(l10n.myConnections),
-            ...switch (connections) {
-              AsyncValue(:final value?) when value.items.isEmpty => [_Note(l10n.noConnections)],
+            _Heading(l10n.myFriends),
+            ...switch (friends) {
+              AsyncValue(:final value?) when value.items.isEmpty => [_Note(l10n.noFriends)],
               AsyncValue(:final value?) => [for (final person in value.items) PersonRow(person: person)],
               AsyncValue(:final error?) => [
                   _Note(friendlyErrorMessage(error, l10n)),
-                  TextButton(onPressed: () => ref.invalidate(myConnectionsProvider), child: Text(l10n.tryAgain)),
+                  TextButton(onPressed: () => ref.invalidate(myFriendsProvider), child: Text(l10n.tryAgain)),
                 ],
               _ => [const SkeletonList()],
             },
-            if (connected != null)
+            if (loadedFriends != null)
               LoadMoreFooter(
-                hasMore: connected.hasMore,
-                error: connected.loadMoreError,
-                onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+                hasMore: loadedFriends.hasMore,
+                error: loadedFriends.loadMoreError,
+                onLoadMore: ref.read(myFriendsProvider.notifier).loadMore,
               ),
             const SizedBox(height: Spacing.x8),
           ],
@@ -148,69 +141,6 @@ class PersonRow extends StatelessWidget {
         if (actions case final actions?)
           Padding(padding: const EdgeInsets.fromLTRB(Spacing.x4 + 48 + Spacing.x4, 0, Spacing.x4, Spacing.x2), child: actions),
       ],
-    );
-  }
-}
-
-/// A request to answer: Accept or Delete, like Facebook's Confirm and Delete.
-class _RequestRow extends ConsumerWidget {
-  const _RequestRow({required this.person});
-
-  final NetworkPerson person;
-
-  Future<void> _answer(BuildContext context, WidgetRef ref, {required bool accept}) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final repository = ref.read(connectionsRepositoryProvider);
-    try {
-      await (accept ? repository.accept(person.id) : repository.remove(person.id));
-      if (context.mounted) refreshNetwork(ref, person.id);
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return PersonRow(
-      person: person,
-      actions: Row(
-        children: [
-          Expanded(child: FilledButton(onPressed: () => _answer(context, ref, accept: true), child: Text(l10n.acceptButton))),
-          const SizedBox(width: Spacing.x2),
-          Expanded(child: OutlinedButton(onPressed: () => _answer(context, ref, accept: false), child: Text(l10n.declineButton))),
-        ],
-      ),
-    );
-  }
-}
-
-/// Suggestions are never linked yet, so their button is always Connect (no status lookup per row).
-/// Once asked, the person leaves the list.
-class _SuggestionRow extends ConsumerWidget {
-  const _SuggestionRow({required this.person});
-
-  final NetworkPerson person;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    return PersonRow(
-      person: person,
-      actions: FilledButton.icon(
-        onPressed: () async {
-          final messenger = ScaffoldMessenger.of(context);
-          try {
-            await ref.read(connectionsRepositoryProvider).request(person.id);
-            if (context.mounted) refreshNetwork(ref, person.id);
-          } catch (error) {
-            messenger.showSnackBar(SnackBar(content: Text(friendlyErrorMessage(error, l10n))));
-          }
-        },
-        icon: const Icon(Icons.person_add_alt_1),
-        label: Text(l10n.connectButton),
-      ),
     );
   }
 }

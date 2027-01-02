@@ -100,7 +100,7 @@ void main() {
     testWidgets('shows the current choices, over the tabs like the rest of Profile', (tester) async {
       await openPrivacyChoices(tester, {ConsentKind.core: true, ConsentKind.location: true});
 
-      expect(switchValue(tester, 'Show my area to my connections'), isTrue);
+      expect(switchValue(tester, 'Show my area to my friends'), isTrue);
       expect(switchValue(tester, 'Show me posts I will like'), isFalse);
       expect(find.byType(ProcapDock).hitTestable(), findsNothing);
     });
@@ -121,11 +121,11 @@ void main() {
     testWidgets('changing a choice saves just that choice at once', (tester) async {
       final consents = await openPrivacyChoices(tester, {ConsentKind.core: true, ConsentKind.location: true});
 
-      await tester.tap(find.text('Show my area to my connections'));
+      await tester.tap(find.text('Show my area to my friends'));
       await tester.pumpAndSettle();
 
       expect(consents.recorded, [{ConsentKind.location: false}]);
-      expect(switchValue(tester, 'Show my area to my connections'), isFalse);
+      expect(switchValue(tester, 'Show my area to my friends'), isFalse);
     });
 
     testWidgets('if a change cannot be saved, the switch goes back and the person is told', (tester) async {

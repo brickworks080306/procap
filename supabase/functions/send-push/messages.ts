@@ -45,8 +45,6 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       post_commented: (name) => `${name} commented on your post`,
       comment_replied: (name) => `${name} replied to your comment`,
       comment_liked: (name) => `${name} liked your comment`,
-      connection_requested: (name) => `${name} wants to connect with you`,
-      connection_accepted: (name) => `${name} accepted your request`,
       new_follower: (name) => `${name} started following you`,
       follow_requested: (name) => `${name} wants to follow you`,
       follow_accepted: (name) => `${name} accepted your follow request`,
@@ -77,8 +75,6 @@ const catalogs: Record<"en" | "hi", Catalog> = {
       post_commented: (name) => `${name} ने आपकी पोस्ट पर कमेंट किया`,
       comment_replied: (name) => `${name} ने आपके कमेंट का जवाब दिया`,
       comment_liked: (name) => `${name} ने आपका कमेंट लाइक किया`,
-      connection_requested: (name) => `${name} आपसे जुड़ना चाहते हैं`,
-      connection_accepted: (name) => `${name} ने आपकी रिक्वेस्ट मंज़ूर की`,
       new_follower: (name) => `${name} ने आपको फ़ॉलो किया`,
       follow_requested: (name) => `${name} आपको फ़ॉलो करना चाहते हैं`,
       follow_accepted: (name) => `${name} ने आपकी फ़ॉलो रिक्वेस्ट मंज़ूर की`,
@@ -108,9 +104,6 @@ function notificationRoute(push: QueuedPush): string {
     case "comment_replied":
     case "comment_liked":
       return push.subject_id ? `/home/posts/${push.subject_id}/comments` : "/home/notifications";
-    case "connection_requested":
-      return "/profile/network";
-    case "connection_accepted":
     case "new_follower":
     case "follow_accepted":
     case "team_joined":

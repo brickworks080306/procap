@@ -28,7 +28,7 @@ class FakeProfileRepository implements ProfileRepository {
   int hasProfileCalls = 0;
 
   /// What [figures] answers for the signed-in person.
-  ProfileFigures figuresToReturn = (posts: 0, answers: 0, connections: 0);
+  ProfileFigures figuresToReturn = (posts: 0, answers: 0);
 
   @override
   Future<ProfileFigures> figures(String userId) async => figuresToReturn;

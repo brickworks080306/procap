@@ -15,8 +15,9 @@ insert into public.profiles (id, full_name, city, confirmed_adult) values
 -- Stories and community groups need level 2 (Bronze); these people have it.
 insert into public.point_events (user_id, source, source_key, points)
   select id, 'streak_week', 'test: reach Bronze', 200 from public.profiles where created_at >= now();
-insert into public.connections (requester_id, addressee_id, status, connected_at)
-  values ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'accepted', now());
+insert into public.follows (follower_id, followee_id) values
+  ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002'),
+  ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
@@ -29,9 +30,9 @@ select public.create_community_group('Asha only', 'My phone is 98xxxxxxxx');
 
 select results_eq(
   $$select jsonb_array_length(d -> 'posts'), d -> 'profile' ->> 'full_name', jsonb_array_length(d -> 'messages_sent'),
-      jsonb_array_length(d -> 'connections') from public.export_my_data() d$$,
+      jsonb_array_length(d -> 'follows') from public.export_my_data() d$$,
   $$values (1, 'Asha', 1, 1)$$,
-  'Download my data holds the person''s profile, posts, messages and connections'
+  'Download my data holds the person''s profile, posts, messages and follows'
 );
 select ok((select (public.export_my_data() -> 'profile') ? 'share_code'), '... with their own profile fields');
 
@@ -49,7 +50,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "b0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
 select is((select count(*) from public.posts), 0::bigint, 'a deleted account''s posts disappear at once');
 select is((select count(*) from public.profiles where full_name = 'Asha'), 0::bigint, '... and so does the profile');
-select is((select count(*) from public.my_connections()), 0::bigint, '... and the connection');
+select is((select count(*) from public.my_friends()), 0::bigint, '... and the friend');
 
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 select public.restore_my_account();

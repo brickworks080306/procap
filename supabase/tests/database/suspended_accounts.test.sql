@@ -18,7 +18,7 @@ update public.profiles set suspended_at = now() where id in ('a0000000-0000-0000
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
-select is((select count(*) from public.connection_suggestions()), 0::bigint, 'suspended people are not suggested');
+select is((select count(*) from public.people_you_may_know()), 0::bigint, 'suspended people are not suggested');
 select throws_ok($$select public.start_direct_conversation('a0000000-0000-0000-0000-000000000003')$$, 'P0001', 'person_not_found',
   'nobody can start a chat with a suspended person');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';
@@ -27,8 +27,8 @@ set local role anon;
 select is((select count(*) from public.public_profile('susp222c')), 0::bigint, 'a suspended person''s public web page is gone');
 
 reset role;
-select private.notify('a0000000-0000-0000-0000-000000000003', 'connection_request', '{}', 'a0000000-0000-0000-0000-000000000001', null);
-select private.notify('a0000000-0000-0000-0000-000000000001', 'connection_request', '{}', 'a0000000-0000-0000-0000-000000000003', null);
+select private.notify('a0000000-0000-0000-0000-000000000003', 'new_follower', '{}', 'a0000000-0000-0000-0000-000000000001', null);
+select private.notify('a0000000-0000-0000-0000-000000000001', 'new_follower', '{}', 'a0000000-0000-0000-0000-000000000003', null);
 select is((select count(*) from public.notifications), 0::bigint, 'no notifications to or from a suspended person');
 
 -- Trending counts only visible posts by live authors.

@@ -18,7 +18,7 @@ Confirmed by Utkarsh on 13 Nov 2026. Where this file and `docs/spec/` disagree, 
 
 | Owner | Areas |
 |---|---|
-| Utkarsh | Foundation (OTP login, onboarding, consent, profile, RERA verification), posts and feed (post, status, like, comment), network (connections, teams, groups, reels, stories), friends map, chat, notifications, sharing loop (share cards, public profiles, invite links, viral dashboard), company dashboard and admin panel (web), security |
+| Utkarsh | Foundation (OTP login, onboarding, consent, profile, RERA verification), posts and feed (post, status, like, comment), network (follows, teams, groups, reels, stories), friends map, chat, notifications, sharing loop (share cards, public profiles, invite links, viral dashboard), company dashboard and admin panel (web), security |
 | Rashika | Games, courses, quiz, ranks, payment integration, iOS and Play Store release |
 | Both | UI/UX |
 

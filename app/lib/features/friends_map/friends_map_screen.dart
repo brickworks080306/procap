@@ -42,7 +42,7 @@ final mapViewProvider = Provider<
 
 final friendsOnMapProvider = FutureProvider.autoDispose<List<MapFriend>>((ref) => ref.watch(friendsMapRepositoryProvider).friendsOnMap());
 
-/// The friends map: connections who share their area, on a map and in a list, like Snapchat's map but by area only.
+/// The friends map: friends (people who follow each other) who share their area, on a map and in a list, like Snapchat's map but by area only.
 class FriendsMapScreen extends ConsumerStatefulWidget {
   const FriendsMapScreen({super.key});
 

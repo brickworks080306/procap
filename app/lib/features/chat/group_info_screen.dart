@@ -117,7 +117,7 @@ class GroupInfoScreen extends ConsumerWidget {
     );
   }
 
-  /// A sheet of people not yet in the group (connections, or anyone found by name); returns the ones ticked.
+  /// A sheet of people not yet in the group (friends, or anyone found by name); returns the ones ticked.
   Future<List<String>> _pickPeople(BuildContext context, Set<String> inGroup) async {
     final l10n = AppLocalizations.of(context);
     final chosen = <String>{};
@@ -134,7 +134,7 @@ class GroupInfoScreen extends ConsumerWidget {
                 Expanded(
                   child: CustomScrollView(
                     slivers: [
-                      ConnectionsPicker(
+                      FriendsPicker(
                         selected: chosen,
                         exclude: inGroup,
                         onChanged: (personId, isChosen) =>

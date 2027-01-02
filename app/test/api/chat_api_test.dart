@@ -10,7 +10,7 @@ import 'package:procap/core/random_uuid.dart';
 import 'package:procap/features/chat/chat_message.dart';
 import 'package:procap/features/chat/chat_repository.dart';
 import 'package:procap/features/feed/feed_repository.dart';
-import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/network/network_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'test_people.dart';
@@ -89,7 +89,7 @@ void main() {
     expect(await outcome.future.timeout(const Duration(seconds: 20)), isNot(RealtimeSubscribeStatus.subscribed));
   });
 
-  test('the sixth new chat with a non-connection is refused with the message the app explains', () async {
+  test('the sixth new chat with someone who is not a friend is refused with the message the app explains', () async {
     final asha = await signUp('AshaLimit');
     final others = [for (var i = 1; i <= 6; i++) await signUp('Stranger$i')];
     final chats = ChatRepository(asha.client);
@@ -102,13 +102,13 @@ void main() {
     );
   });
 
-  test('a group made from connections chats, lists by its name, and records who has read', () async {
+  test('a group made from friends chats, lists by its name, and records who has read', () async {
     final asha = await signUp('AshaGroup');
     final ravi = await signUp('RaviGroup');
     final neha = await signUp('NehaGroup');
     for (final other in [ravi, neha]) {
-      await ConnectionsRepository(asha.client).request(other.id);
-      await ConnectionsRepository(other.client).accept(asha.id);
+      await NetworkRepository(asha.client).follow(other.id);
+      await NetworkRepository(other.client).follow(asha.id);
     }
     final ashaChats = ChatRepository(asha.client);
     final groupId = await ashaChats.createGroup('Jaipur plots team', [ravi.id, neha.id]);

@@ -1,5 +1,5 @@
 -- Friends map rules from the security review: turning the consent off deletes the area itself; areas are kept (the map
--- shows only the last 7 days) but never without consent; suspended, deleted, not-yet-connected and stale people are not shown; a suspended
+-- shows only the last 7 days) but never without consent; suspended, deleted, not-following-back and stale people are not shown; a suspended
 -- caller sees nobody.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -11,15 +11,19 @@ insert into auth.users (id, phone, aud, role)
 insert into public.profiles (id, full_name, city, confirmed_adult)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'Person ' || n, 'jaipur', true
   from generate_series(1, 6) n;
--- Person 1 looks at the map. 2: connected, fine. 3: connected, suspended. 4: request still pending. 5: connected, area
--- 8 days old. 6: connected, deleted. Everyone allows location.
-insert into public.connections (requester_id, addressee_id, status, connected_at) values
-  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002', 'accepted', now()),
-  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003', 'accepted', now()),
-  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005', 'accepted', now()),
-  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006', 'accepted', now());
-insert into public.connections (requester_id, addressee_id, status) values
-  ('a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001', 'pending');
+-- Person 1 looks at the map. 2: friend, fine. 3: friend, suspended. 4: follows 1, not followed back. 5: friend, area
+-- 8 days old. 6: friend, deleted. Everyone allows location.
+insert into public.follows (follower_id, followee_id) values
+  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002'),
+  ('a0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001'),
+  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000003'),
+  ('a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001'),
+  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000005'),
+  ('a0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000001'),
+  ('a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000006'),
+  ('a0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000001');
+insert into public.follows (follower_id, followee_id) values
+  ('a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000001');
 insert into public.consents (user_id, kind, granted, notice_version, created_at)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'location', true, '2026-11-13', now() - interval '1 minute'
   from generate_series(1, 6) n;
@@ -33,7 +37,7 @@ update public.profiles set deleted_at = now() where id = 'a0000000-0000-0000-000
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000001", "role": "authenticated"}';
 select results_eq($$select full_name from public.friends_on_map()$$, $$values ('Person 2')$$,
-  'only live connections with a fresh area: not suspended, deleted, pending or 8 days old');
+  'only live friends with a fresh area: not suspended, deleted, one-way or 8 days old');
 
 -- Person 2 turns location off: the area row itself is gone, not just hidden.
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000002", "role": "authenticated"}';

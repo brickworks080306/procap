@@ -9,7 +9,7 @@ import 'package:procap/features/profile/profile.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_comments_repository.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_live_signals_repository.dart';
 import '../../support/fake_notifications_repository.dart';
@@ -23,7 +23,7 @@ void main() {
     usePhoneScreen(tester);
     final notifications = FakeNotificationsRepository(notifications: [
       sampleNotification(2, 'post_commented', subjectId: 'p1'),
-      sampleNotification(1, 'connection_requested', actorName: 'Neha Jain', minutesAgo: 30),
+      sampleNotification(1, 'new_follower', actorName: 'Neha Jain', minutesAgo: 30),
     ]);
     await pumpProCapApp(tester, notifications: notifications);
 
@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ravi Meena commented on your post'), findsOneWidget);
-    expect(find.text('Neha Jain wants to connect with you'), findsOneWidget);
+    expect(find.text('Neha Jain started following you'), findsOneWidget);
     expect(await notifications.unreadCount(), 0);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -199,10 +199,10 @@ void main() {
   testWidgets('a private account always sees Follow requests at the top, with how many are waiting', (tester) async {
     usePhoneScreen(tester);
     const privateMe = Profile(id: FakeAuthService.userId, fullName: 'Asha Sharma', city: City.jaipur, privateAccount: true);
-    final connections = FakeConnectionsRepository();
+    final network = FakeNetworkRepository();
     await pumpProCapApp(
       tester,
-      connections: connections,
+      network: network,
       profiles: FakeProfileRepository(profileExists: true)..profiles[FakeAuthService.userId] = privateMe,
     );
     await tester.tap(bell());
@@ -212,7 +212,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    connections.followRequestList.addAll([
+    network.followRequestList.addAll([
       samplePerson('b0000000-0000-0000-0000-000000000002', 'Ravi Meena'),
       samplePerson('b0000000-0000-0000-0000-000000000003', 'Neha Jain'),
     ]);

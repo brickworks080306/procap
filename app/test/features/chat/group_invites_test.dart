@@ -5,7 +5,7 @@ import 'package:procap/features/chat/group_invites.dart';
 import 'package:procap/features/search/search_repository.dart';
 
 import '../../support/fake_chat_repository.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_notifications_repository.dart';
 import '../../support/fake_search_repository.dart';
 import '../../support/pump_app.dart';
@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a person found by name is asked to join, while a connection is added at once', (tester) async {
+  testWidgets('a person found by name is asked to join, while a friend is added at once', (tester) async {
     usePhoneScreen(tester);
     final chats = FakeChatRepository()..strangers.add(stranger);
     final search = FakeSearchRepository(hits: const [
@@ -32,7 +32,7 @@ void main() {
       SearchHit(kind: SearchKind.company, id: 'co1', title: 'Karan Builders'),
     ]);
     await pumpProCapApp(tester,
-        chats: chats, search: search, connections: FakeConnectionsRepository(connections: [samplePerson(ravi, 'Ravi Meena')]));
+        chats: chats, search: search, network: FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena')]));
     await openNewGroup(tester);
 
     await tester.enterText(find.widgetWithText(TextField, 'Group name'), 'Jaipur brokers');

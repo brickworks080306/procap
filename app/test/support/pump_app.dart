@@ -34,7 +34,7 @@ import 'package:procap/features/invites/invite_repository.dart';
 import 'package:procap/features/portfolio/portfolio_repository.dart';
 import 'package:procap/features/moderation/report_repository.dart';
 import 'package:procap/features/nearby/nearby_repository.dart';
-import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/network/network_repository.dart';
 import 'package:procap/features/network/team_repository.dart';
 import 'package:procap/features/notifications/notifications_repository.dart';
 import 'package:procap/features/notifications/push_notifications.dart';
@@ -65,7 +65,7 @@ import 'fake_file_sharer.dart';
 import 'fake_chat_repository.dart';
 import 'fake_comments_repository.dart';
 import 'fake_companies_repository.dart';
-import 'fake_connections_repository.dart';
+import 'fake_network_repository.dart';
 import 'fake_team_repository.dart';
 import 'fake_friends_map.dart';
 import 'fake_portfolio_repository.dart';
@@ -151,7 +151,7 @@ const finishedSetupSettings = <String, Object>{'language': 'en'};
 /// language chosen, signed in, core consent given, profile created.
 /// Pass [savedSettings], [auth], [devices], [logins] (username and password), [consents] or [profiles] to start at an earlier step,
 /// [verifications] to preset a RERA verification request, [businesses] to preset a business application, [feeds] to preset the Home feed (empty by default),
-/// [comments] to preset comments, [events] to see logged events, [taps] to see recorded taps (none are recorded without it), [reports] to see reports, [chats] to preset chats, [connections] to preset connections, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
+/// [comments] to preset comments, [events] to see logged events, [taps] to see recorded taps (none are recorded without it), [reports] to see reports, [chats] to preset chats, [network] to preset follows and friends, [notifications] to preset notifications, [voiceRecorder] to play recording voice notes, [groups] to preset groups, [fileSharer] to see shared files, [invites] to see invites recorded, [companies] to preset companies, [portfolio] to preset portfolios, [games] to preset the leaderboard and see reported levels, and [friendsMap] and [deviceArea] for the friends
 /// map (and the Feed's Map pill), [bytes] for the Bytes row, [stories] for the Stories row, [questions] for Q&A, [nearby] for nearby postings, [levels] for points and levels, [courses] for courses, [search] for the top bar's search, [team] for team trees, [boosts] for boosts of the person's own posts, [videos] for recording or choosing a video and [tours] for the
 /// Tours tab (each video shows as a box labelled with its link).
 Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileRepository profiles})> pumpProCapApp(
@@ -174,7 +174,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
   FakeReportRepository? reports,
   FakeGamesRepository? games,
   FakeChatRepository? chats,
-  FakeConnectionsRepository? connections,
+  FakeNetworkRepository? network,
   FakeNotificationsRepository? notifications,
   FakeVoiceRecorder? voiceRecorder,
   FakeGroupsRepository? groups,
@@ -232,7 +232,7 @@ Future<({FakeAuthService auth, FakeConsentRepository consents, FakeProfileReposi
         tapLoggerProvider.overrideWithValue(taps),
         reportRepositoryProvider.overrideWithValue(reports ?? FakeReportRepository()),
         chatRepositoryProvider.overrideWithValue(chats ?? FakeChatRepository()),
-        connectionsRepositoryProvider.overrideWithValue(connections ?? FakeConnectionsRepository()),
+        networkRepositoryProvider.overrideWithValue(network ?? FakeNetworkRepository()),
         notificationsRepositoryProvider.overrideWithValue(notifications ?? FakeNotificationsRepository()),
         liveSignalsRepositoryProvider.overrideWithValue(liveSignals ?? FakeLiveSignalsRepository()),
         livePostCountsRepositoryProvider.overrideWithValue(livePostCounts ?? FakeLivePostCounts()),

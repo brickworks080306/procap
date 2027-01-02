@@ -1,4 +1,4 @@
--- Groups: connections join at once (strangers are invited, see group_invites.test.sql), admins add and remove, anyone leaves, a group always keeps an admin.
+-- Groups: followers join at once (strangers are invited, see group_invites.test.sql), admins add and remove, anyone leaves, a group always keeps an admin.
 -- Ticks: delivered and read times move forward only, never past the newest message, and are pushed to the chat.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -10,9 +10,9 @@ insert into auth.users (id, phone, aud, role)
 insert into public.profiles (id, full_name, city, confirmed_adult)
   select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'Person ' || n, 'jaipur', true
   from generate_series(1, 7) n;
--- Person 1 is connected with 2 to 6; person 7 is a stranger.
-insert into public.connections (requester_id, addressee_id, status, connected_at)
-  select 'a0000000-0000-0000-0000-000000000001', ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'accepted', now()
+-- Persons 2 to 6 follow person 1; person 7 is a stranger.
+insert into public.follows (follower_id, followee_id)
+  select ('a0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'a0000000-0000-0000-0000-000000000001'
   from generate_series(2, 6) n;
 
 set local role authenticated;
@@ -28,7 +28,7 @@ select public.mark_chat_seen((select id from empty_chat), now() + interval '1 ye
 select is((select read_up_to from public.conversation_members where conversation_id = (select id from empty_chat)
   and user_id = 'a0000000-0000-0000-0000-000000000001'), null, 'a chat with no messages cannot be marked read into the future');
 select is((select count(*) from public.conversation_members where conversation_id = (select id from grp)), 5::bigint,
-  'a group of five: the creator and four connections');
+  'a group of five: the creator and four followers');
 select is((select role from public.conversation_members where conversation_id = (select id from grp)
   and user_id = 'a0000000-0000-0000-0000-000000000001'), 'admin', 'the creator is admin');
 select lives_ok($$select public.create_group('Strangers', array['a0000000-0000-0000-0000-000000000007']::uuid[])$$,
@@ -61,7 +61,7 @@ update public.messages set created_at = now() - interval '1 hour' where conversa
 update public.conversations set last_message_at = now() - interval '1 hour' where id = (select id from grp);
 set local role authenticated;
 select lives_ok($$select public.add_group_members((select id from grp), array['a0000000-0000-0000-0000-000000000006']::uuid[])$$,
-  'the admin adds a connection');
+  'the admin adds a follower');
 set local request.jwt.claims = '{"sub": "a0000000-0000-0000-0000-000000000006", "role": "authenticated"}';
 select is((select count(*) from public.messages), 0::bigint, 'someone added later cannot read messages from before they joined, like WhatsApp');
 select is((select last_message_preview from public.my_chats()), '', '... nor see the last one in their chat list');

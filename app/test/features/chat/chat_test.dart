@@ -96,7 +96,7 @@ void main() {
     expect(find.byIcon(Icons.done), findsOneWidget);
   });
 
-  testWidgets('after the 5 free chats with non-connections, Message explains why it cannot open a 6th', (tester) async {
+  testWidgets('after the 5 free chats with people who are not friends, Message explains why it cannot open a 6th', (tester) async {
     usePhoneScreen(tester);
     final profiles = FakeProfileRepository(profileExists: true);
     profiles.profiles[ravi] = const Profile(id: ravi, fullName: 'Ravi Meena', city: City.jaipur);
@@ -110,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ChatScreen), findsNothing);
-    expect(find.text('You can start 5 chats with people you are not connected to. Connect with this person to chat.'), findsOneWidget);
+    expect(find.text('You can start 5 chats with people who are not your friends. When you follow each other, you can chat freely.'), findsOneWidget);
   });
 
   testWidgets('long-pressing someone else\'s message reports it; your own cannot be reported', (tester) async {

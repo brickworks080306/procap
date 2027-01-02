@@ -33,7 +33,7 @@ class NewProfile {
 }
 
 /// The counts on your own credential card.
-typedef ProfileFigures = ({int posts, int answers, int connections});
+typedef ProfileFigures = ({int posts, int answers});
 
 /// Reads and writes the signed-in person's profile. Access rules live in the database (row-level security).
 class ProfileRepository {
@@ -50,22 +50,14 @@ class ProfileRepository {
     return row == null ? null : Profile.fromRow(row);
   }
 
-  /// How many posts and answers [userId] wrote and how many people they are connected with. Each count reads only
-  /// that person's own rows through an index (posts and answers by author, connections by either side).
+  /// How many posts and answers [userId] wrote. Each count reads only that person's own rows through an index.
   Future<ProfileFigures> figures(String userId) async {
     final counts = await Future.wait([
       // Their own posts, not those written for their company (the same as their Posts tab).
       _client.from('posts').select('id').eq('author_id', userId).isFilter('company_id', null).count(CountOption.exact),
       _client.from('answers').select('id').eq('author_id', userId).count(CountOption.exact),
-      _client
-          .from('connections')
-          .select('requester_id')
-          // Only accepted connections have a connected_at; status itself is hidden from the app, on purpose.
-          .not('connected_at', 'is', null)
-          .or('requester_id.eq.$userId,addressee_id.eq.$userId')
-          .count(CountOption.exact),
     ]);
-    return (posts: counts[0].count, answers: counts[1].count, connections: counts[2].count);
+    return (posts: counts[0].count, answers: counts[1].count);
   }
 
   /// Saves the editable fields of the person's own profile.

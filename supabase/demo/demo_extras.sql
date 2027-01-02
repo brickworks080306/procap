@@ -17,7 +17,7 @@ select ('d0000000-0000-4000-8000-0000000000' || lpad(a::text, 2, '0'))::uuid, ('
 from generate_series(2, 12) a, generate_series(2, 12) b where a <> b and (a + b) % 3 = 0
 on conflict do nothing;
 
--- The friends map: the demo person and the people they are connected with allow it, each with an area around
+-- The friends map: the demo person and their friends allow it, each with an area around
 -- Malviya Nagar, Jaipur (areas are kept to two decimals, about a kilometre).
 insert into public.consents (user_id, kind, granted, notice_version)
 select who, kind, true, '2026-11-14'

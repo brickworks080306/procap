@@ -77,7 +77,7 @@ class FakeChatRepository implements ChatRepository {
     invited[conversationId] = {...?invited[conversationId], ...people.where(strangers.contains)};
   }
 
-  /// People who are neither connections nor followers: the server invites them instead of adding them.
+  /// People who do not follow the reader: the server invites them instead of adding them.
   final Set<String> strangers = {};
 
   /// Per group, the people asked to join who have not answered.

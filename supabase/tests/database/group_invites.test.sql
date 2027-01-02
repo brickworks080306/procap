@@ -1,4 +1,4 @@
--- Group invites: connections and followers join a group at once; anyone else found by name is invited and joins only
+-- Group invites: friends and followers join a group at once; anyone else found by name is invited and joins only
 -- by saying yes. Only the invitee answers, invites are private to the two people, and they are in the data export.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -10,9 +10,10 @@ insert into auth.users (id, phone, aud, role)
 insert into public.profiles (id, full_name, city, confirmed_adult)
   select ('d0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, 'Person ' || n, 'jaipur', true
   from generate_series(1, 6) n;
--- Person 1 makes the group. 2 is a connection, 3 follows 1, 4 and 5 are strangers, 6 is a suspended stranger.
-insert into public.connections (requester_id, addressee_id, status, connected_at)
-  values ('d0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002', 'accepted', now());
+-- Person 1 makes the group. 2 is a friend, 3 follows 1, 4 and 5 are strangers, 6 is a suspended stranger.
+insert into public.follows (follower_id, followee_id) values
+  ('d0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000002'),
+  ('d0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000001');
 insert into public.follows (follower_id, followee_id)
   values ('d0000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000001');
 update public.profiles set suspended_at = now() where id = 'd0000000-0000-0000-0000-000000000006';
@@ -27,7 +28,7 @@ insert into public.messages (conversation_id, body) select id, 'Welcome' from gr
 
 select results_eq($$select user_id::text from public.conversation_members where conversation_id = (select id from grp) order by user_id$$,
   $$values ('d0000000-0000-0000-0000-000000000001'), ('d0000000-0000-0000-0000-000000000002'), ('d0000000-0000-0000-0000-000000000003')$$,
-  'the creator, a connection and a follower are in the group at once');
+  'the creator, a friend and a follower are in the group at once');
 select results_eq($$select invitee_id::text from public.group_invites$$, $$values ('d0000000-0000-0000-0000-000000000004')$$,
   'the stranger is invited; a suspended account is skipped');
 select throws_ok($$insert into public.group_invites (conversation_id, invitee_id, inviter_id)

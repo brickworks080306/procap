@@ -1,17 +1,14 @@
-import 'package:procap/features/network/connections_repository.dart';
+import 'package:procap/features/network/network_repository.dart';
 import 'package:procap/features/profile/city.dart';
 
-/// Connections in memory, for tests, following the server's rules (a declined request looks pending to its sender).
-class FakeConnectionsRepository implements ConnectionsRepository {
-  FakeConnectionsRepository({List<NetworkPerson>? requests, List<NetworkPerson>? suggestions, List<NetworkPerson>? connections})
-      : requestList = requests ?? [],
-        suggestionList = suggestions ?? [],
-        connectionList = connections ?? [];
+/// Follows, friends and suggestions in memory, for tests.
+class FakeNetworkRepository implements NetworkRepository {
+  FakeNetworkRepository({List<NetworkPerson>? suggestions, List<NetworkPerson>? friends})
+      : suggestionList = suggestions ?? [],
+        friendList = friends ?? [];
 
-  final Map<String, ConnectionStatus> statuses = {};
-  final List<NetworkPerson> requestList;
   final List<NetworkPerson> suggestionList;
-  final List<NetworkPerson> connectionList;
+  final List<NetworkPerson> friendList;
   final Set<String> following = {};
 
   /// What every profile's Followers and Following counts say.
@@ -22,45 +19,12 @@ class FakeConnectionsRepository implements ConnectionsRepository {
   final List<NetworkPerson> followingList = [];
 
   @override
-  Future<ConnectionStatus> status(String personId) async => statuses[personId] ?? ConnectionStatus.none;
+  Future<List<NetworkPerson>> peopleYouMayKnow() async => [...suggestionList];
 
   @override
-  Future<ConnectionStatus> request(String personId) async {
-    final current = await status(personId);
-    if (current == ConnectionStatus.requestReceived) {
-      await accept(personId);
-    } else if (current == ConnectionStatus.none) {
-      statuses[personId] = ConnectionStatus.requested;
-      suggestionList.removeWhere((person) => person.id == personId);
-    }
-    return status(personId);
-  }
-
-  @override
-  Future<void> accept(String personId) async {
-    statuses[personId] = ConnectionStatus.connected;
-    final person = requestList.where((person) => person.id == personId).firstOrNull;
-    requestList.removeWhere((person) => person.id == personId);
-    if (person != null) connectionList.insert(0, person);
-  }
-
-  @override
-  Future<void> remove(String personId) async {
-    statuses.remove(personId);
-    requestList.removeWhere((person) => person.id == personId);
-    connectionList.removeWhere((person) => person.id == personId);
-  }
-
-  @override
-  Future<List<NetworkPerson>> requests() async => [...requestList];
-
-  @override
-  Future<List<NetworkPerson>> suggestions() async => [...suggestionList];
-
-  @override
-  Future<List<NetworkPerson>> connections({NetworkPerson? after}) async {
-    final start = after == null ? 0 : connectionList.indexOf(after) + 1;
-    return connectionList.skip(start).take(connectionsPageSize).toList();
+  Future<List<NetworkPerson>> friends({NetworkPerson? after}) async {
+    final start = after == null ? 0 : friendList.indexOf(after) + 1;
+    return friendList.skip(start).take(networkPageSize).toList();
   }
 
   @override
@@ -70,7 +34,7 @@ class FakeConnectionsRepository implements ConnectionsRepository {
   Future<List<NetworkPerson>> follows(String personId, {required bool followers, NetworkPerson? after}) async {
     final list = followers ? followerList : followingList;
     final start = after == null ? 0 : list.indexOf(after) + 1;
-    return list.skip(start).take(connectionsPageSize).toList();
+    return list.skip(start).take(networkPageSize).toList();
   }
 
   /// People whose accounts are private: following them sends a request.
@@ -93,10 +57,10 @@ class FakeConnectionsRepository implements ConnectionsRepository {
     return followStatus(personId);
   }
 
-  /// Who the signed-in person may see: anyone not private, or followed or connected.
+  /// Who the signed-in person may see: anyone not private, or followed.
   @override
   Future<bool> canSeeContent(String personId) async =>
-      !privateAccounts.contains(personId) || following.contains(personId) || statuses[personId] == ConnectionStatus.connected;
+      !privateAccounts.contains(personId) || following.contains(personId);
 
   @override
   Future<void> unfollow(String personId) async => following.remove(personId);
@@ -107,7 +71,7 @@ class FakeConnectionsRepository implements ConnectionsRepository {
   @override
   Future<List<NetworkPerson>> followRequests({NetworkPerson? after}) async {
     final start = after == null ? 0 : followRequestList.indexOf(after) + 1;
-    return followRequestList.skip(start).take(connectionsPageSize).toList();
+    return followRequestList.skip(start).take(networkPageSize).toList();
   }
 
   @override

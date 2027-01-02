@@ -86,8 +86,8 @@
   "consentPersonalisedFeedDetail": "Uses what you watch, like and search, and sometimes where you tap, to improve the app. If off, you see the newest posts.",
   "consentAdTargetingTitle": "Show ads that match my interests",
   "consentAdTargetingDetail": "Uses your interests, city and rank. If off, you still see ads, but not chosen for you.",
-  "consentLocationTitle": "Show my area to my connections",
-  "consentLocationDetail": "Only your area, never your exact place, and only when you open the app.",
+  "consentLocationTitle": "Show my area to my friends",
+  "consentLocationDetail": "Friends are people you follow who follow you back. They see only your area, never your exact place, and only when you open the app.",
   "consentChatAnalysisTitle": "Let ProCap understand chat topics",
   "consentChatAnalysisDetail": "A computer looks for topics. No person reads your chats, and companies never see them.",
   "consentRecruiterVisibilityTitle": "Let companies find me for work",
@@ -374,10 +374,8 @@
   "messageSentLabel": "Sent",
   "messageNotSent": "Not sent. Tap to try again.",
   "chatPartnerGone": "This account was deleted.",
-  "connectButton": "Connect",
   "requestedButton": "Requested",
   "acceptButton": "Accept",
-  "connectedButton": "Connected",
   "declineButton": "Delete",
   "followButton": "Follow",
   "followingButton": "Following",
@@ -410,9 +408,9 @@
   "portfolioInvalid": "Add a name, and a year like 2024 if you give one.",
   "showMore": "Show more",
   "friendsMap": "Friends map",
-  "friendsMapHint": "See which area your connections are in, and let them see yours. Only an area about a kilometre wide is shared, never your exact place.",
+  "friendsMapHint": "See which area your friends are in, and let them see yours. Friends are people you follow who follow you back. Only an area about a kilometre wide is shared, never your exact place.",
   "allowLocation": "Allow location",
-  "noFriendsOnMap": "None of your connections share their area yet.",
+  "noFriendsOnMap": "None of your friends share their area yet.",
   "hideMyArea": "Hide my area from…",
   "hiddenOnMap": "Hidden from them",
   "companyOffers": "Offers and targets",
@@ -439,16 +437,14 @@
       }
     }
   },
-  "removeConnection": "Remove connection",
   "requestCancelled": "Request cancelled",
   "undo": "Undo",
   "myNetwork": "My network",
-  "connectionRequests": "Requests",
   "peopleYouMayKnow": "People you may know",
-  "myConnections": "My connections",
-  "noConnections": "No connections yet. Connect with people you may know.",
+  "myFriends": "Friends",
+  "noFriends": "No friends yet. When you and someone follow each other, they show here.",
   "noSuggestions": "No suggestions right now.",
-  "errorStrangerChatLimit": "You can start 5 chats with people you are not connected to. Connect with this person to chat.",
+  "errorStrangerChatLimit": "You can start 5 chats with people who are not your friends. When you follow each other, you can chat freely.",
   "reportMessage": "Report message",
   "messageDelivered": "Delivered",
   "messageRead": "Read",
@@ -462,7 +458,6 @@
   "removeFromGroup": "Remove",
   "leaveGroup": "Leave group",
   "addButton": "Add",
-  "errorNotConnected": "You can only add people you are connected with.",
   "notifications": "Notifications",
   "notificationsEmpty": "No notifications yet.",
   "someone": "Someone",
@@ -492,22 +487,6 @@
       }
     }
   },
-  "notifyConnectionRequested": "{name} wants to connect with you",
-  "@notifyConnectionRequested": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifyConnectionAccepted": "{name} accepted your request",
-  "@notifyConnectionAccepted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notifyGeneral": "You have a new update",
   "notifyContentRemoved": "We removed something you shared because it broke the ProCap rules",
   "notifyModerationWarning": "Warning: something you shared broke the ProCap rules. Three warnings close your account",
@@ -520,8 +499,6 @@
   "notifySettingComments": "Comments on my posts",
   "notifySettingReplies": "Replies to my comments",
   "notifySettingCommentLikes": "Likes on my comments",
-  "notifySettingRequests": "Connection requests",
-  "notifySettingAccepted": "Accepted requests",
   "sendPhoto": "Photo",
   "voiceButton": "Voice",
   "holdToRecord": "Hold the Voice button while you speak, then let go to send.",
@@ -589,7 +566,7 @@
   "showOnWebTitle": "Show my profile on the web",
   "showOnWebDetail": "Anyone with your link sees your name, photo, city, company, skills and verified tick. Never your phone number.",
   "deleteAccount": "Delete my account",
-  "deleteAccountWhat": "Your profile, posts, comments, messages and connections disappear from ProCap at once.",
+  "deleteAccountWhat": "Your profile, posts, comments, messages and followers disappear from ProCap at once.",
   "deleteAccountUndo": "Changed your mind? Sign in again within 30 days and restore everything. After 30 days it is gone for good.",
   "accountDeletedTitle": "You deleted your account",
   "accountDeletedDetail": "It will be removed for good on {day}. Restore it to carry on where you left off.",
@@ -783,7 +760,6 @@
   },
   "experienceFigure": "Experience",
   "answersLabel": "Answers",
-  "connectionsLabel": "Connections",
   "noMatchingPeople": "Nobody matches.",
   "chatSharedPost": "Shared a post",
   "sharedPostUnavailable": "This post isn't available",
@@ -910,7 +886,7 @@
   "leaderboardPlace": "Place {place}",
   "@leaderboardPlace": {"placeholders": {"place": {"type": "int"}}},
   "privateAccount": "Private account",
-  "privateAccountHint": "Only your followers and connections see your posts, portfolio and tours.",
+  "privateAccountHint": "Only your followers see your posts, portfolio and tours.",
   "privateProfileLocked": "This account is private. Follow to see their posts.",
   "followRequests": "Follow requests",
   "followRequestsEmpty": "No follow requests",

@@ -12,7 +12,7 @@ import '../../core/widgets/empty_state.dart';
 
 final _hiddenFromProvider = FutureProvider.autoDispose<Set<String>>((ref) => ref.watch(friendsMapRepositoryProvider).hiddenFrom());
 
-/// My connections, each with a switch: on means they never see my area on the friends map.
+/// My friends, each with a switch: on means they never see my area on the friends map.
 class HideFromScreen extends ConsumerStatefulWidget {
   const HideFromScreen({super.key});
 
@@ -40,12 +40,12 @@ class _HideFromScreenState extends ConsumerState<HideFromScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final hidden = ref.watch(_hiddenFromProvider);
-    final connections = ref.watch(myConnectionsProvider);
+    final friends = ref.watch(myFriendsProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.hideMyArea)),
-      body: switch ((hidden, connections)) {
+      body: switch ((hidden, friends)) {
         (AsyncValue(hasValue: true), AsyncValue(value: final people?)) when people.items.isEmpty =>
-          Center(child: EmptyState(icon: Icons.people_outline_rounded, text: l10n.noConnections)),
+          Center(child: EmptyState(icon: Icons.people_outline_rounded, text: l10n.noFriends)),
         (AsyncValue(value: final hiddenFrom?), AsyncValue(value: final people?)) => ListView.builder(
             itemCount: people.items.length + 1,
             itemBuilder: (context, index) {
@@ -53,7 +53,7 @@ class _HideFromScreenState extends ConsumerState<HideFromScreen> {
                 return LoadMoreFooter(
                   hasMore: people.hasMore,
                   error: people.loadMoreError,
-                  onLoadMore: ref.read(myConnectionsProvider.notifier).loadMore,
+                  onLoadMore: ref.read(myFriendsProvider.notifier).loadMore,
                 );
               }
               final person = people.items[index];
@@ -70,7 +70,7 @@ class _HideFromScreenState extends ConsumerState<HideFromScreen> {
             child: TextButton(
               onPressed: () {
                 ref.invalidate(_hiddenFromProvider);
-                ref.invalidate(myConnectionsProvider);
+                ref.invalidate(myFriendsProvider);
               },
               child: Text('${friendlyErrorMessage(error, l10n)} ${l10n.tryAgain}'),
             ),

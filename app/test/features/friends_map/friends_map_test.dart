@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:procap/features/consent/consent_repository.dart';
 
 import '../../support/fake_auth_service.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_consent_repository.dart';
 import '../../support/fake_friends_map.dart';
 import '../../support/pump_app.dart';
@@ -20,10 +20,10 @@ void main() {
     required FakeConsentRepository consents,
     required FakeFriendsMapRepository friendsMap,
     required FakeDeviceArea deviceArea,
-    FakeConnectionsRepository? connections,
+    FakeNetworkRepository? network,
   }) async {
     usePhoneScreen(tester);
-    await pumpProCapApp(tester, consents: consents, friendsMap: friendsMap, deviceArea: deviceArea, connections: connections);
+    await pumpProCapApp(tester, consents: consents, friendsMap: friendsMap, deviceArea: deviceArea, network: network);
     await tapInSettings(tester, 'My network');
     await tester.scrollUntilVisible(find.text('Friends map'), 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Friends map'));
@@ -36,16 +36,16 @@ void main() {
     final deviceArea = FakeDeviceArea();
     await openFriendsMap(tester, consents: consents, friendsMap: friendsMap, deviceArea: deviceArea);
 
-    await tester.tap(find.text('Show my area to my connections'));
+    await tester.tap(find.text('Show my area to my friends'));
     await tester.pumpAndSettle();
 
     expect(consents.recorded.last, {ConsentKind.location: true});
     expect(deviceArea.asked, 1);
     expect(friendsMap.myArea, isNotNull);
-    expect(find.text('Show my area to my connections'), findsNothing);
+    expect(find.text('Show my area to my friends'), findsNothing);
   });
 
-  testWidgets('connections who share their area are listed', (tester) async {
+  testWidgets('friends who share their area are listed', (tester) async {
     await openFriendsMap(
       tester,
       consents: FakeConsentRepository(current: {ConsentKind.core: true, ConsentKind.location: true}),
@@ -57,14 +57,14 @@ void main() {
     expect(find.text('Ravi Meena'), findsOneWidget);
   });
 
-  testWidgets('Hide my area from… hides it from one connection with a switch', (tester) async {
+  testWidgets('Hide my area from… hides it from one friend with a switch', (tester) async {
     final friendsMap = FakeFriendsMapRepository();
     await openFriendsMap(
       tester,
       consents: FakeConsentRepository(current: {ConsentKind.core: true, ConsentKind.location: true}),
       friendsMap: friendsMap,
       deviceArea: FakeDeviceArea(permitted: true),
-      connections: FakeConnectionsRepository(connections: [samplePerson('v1', 'Vikram Singh')]),
+      network: FakeNetworkRepository(friends: [samplePerson('v1', 'Vikram Singh')]),
     );
 
     await tester.scrollUntilVisible(find.text('Hide my area from…'), 200, scrollable: find.byType(Scrollable).last);
@@ -112,7 +112,7 @@ void main() {
         consents: FakeConsentRepository(current: {ConsentKind.core: true, ConsentKind.location: true}),
         friendsMap: FakeFriendsMapRepository(friends: [ravi]),
         deviceArea: FakeDeviceArea(permitted: true),
-        connections: FakeConnectionsRepository(connections: [samplePerson('v1', 'Vikram Singh')]),
+        network: FakeNetworkRepository(friends: [samplePerson('v1', 'Vikram Singh')]),
       );
 
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

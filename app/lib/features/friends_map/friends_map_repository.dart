@@ -8,7 +8,7 @@ import '../consent/consent_repository.dart';
 
 final friendsMapRepositoryProvider = Provider<FriendsMapRepository>((ref) => FriendsMapRepository(Supabase.instance.client));
 
-/// A connection on the friends map, at their approximate area (about a kilometre wide).
+/// A friend on the map, at their approximate area (about a kilometre wide).
 class MapFriend {
   const MapFriend({required this.id, required this.fullName, this.photoPath, required this.lat, required this.lng, required this.seenAt});
 
@@ -43,7 +43,7 @@ class FriendsMapRepository {
     ];
   }
 
-  /// The connections the reader hides their area from.
+  /// The friends the reader hides their area from.
   Future<Set<String>> hiddenFrom() async => (await _client.rpc<List<dynamic>>('my_map_hidden_from')).cast<String>().toSet();
 
   Future<void> hideFrom(String personId, {required bool hide}) =>

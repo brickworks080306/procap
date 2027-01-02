@@ -2,13 +2,12 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/login_repository.dart';
-import '../network/connections_repository.dart';
+import '../network/network_repository.dart';
 import '../levels/level_path.dart';
 import '../network/follow_list_screen.dart';
 import 'profile.dart';
@@ -26,7 +25,7 @@ class ProfileViewSkeleton extends StatelessWidget {
 /// The public part of a profile as the design's navy credential card, on your own profile and on someone else's:
 /// photo, share handle, name, headline, the RERA verified badge, bio, education and skills over faint contour lines.
 /// [follows] adds the Followers and Following counts, each opening its list; [figures] adds the rest of the counts
-/// (your own profile only), Connections opening My network; [ring] is the big round photo on the right, with its
+/// (your own profile only); [ring] is the big round photo on the right, with its
 /// label, and what tapping it does.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key, required this.profile, this.level, this.follows, this.listsOpen = true, this.figures, this.ring});
@@ -176,8 +175,6 @@ class ProfileView extends StatelessWidget {
                   if (profile.experienceYears case final years?) _Figure(value: l10n.yearsShort(years), label: l10n.experienceFigure),
                   if (figures != null) ...[
                     _Figure(value: compactCount(figures.answers), label: l10n.answersLabel),
-                    // Your connections: opens My network, where they are listed with requests and suggestions.
-                    _Figure(value: compactCount(figures.connections), label: l10n.connectionsLabel, onTap: () => context.push('/profile/network')),
                   ],
                 ]),
               ],

@@ -6,7 +6,7 @@ import 'package:procap/features/profile/city.dart';
 import 'package:procap/features/profile/profile.dart';
 
 import '../../support/fake_auth_service.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_profile_repository.dart';
 import '../../support/pump_app.dart';
 
@@ -54,19 +54,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(await scrollTo(tester, find.text('Privacy choices')), findsOneWidget);
     expect(find.text('Appearance'), findsWidgets, reason: 'above Privacy choices');
-  });
-
-  testWidgets('the card counts your connections, and tapping Connections opens My network', (tester) async {
-    final profiles = FakeProfileRepository(profileExists: true)..figuresToReturn = (posts: 3, answers: 1, connections: 12);
-    await pumpProCapApp(tester, profiles: profiles);
-    await tester.tap(navButton('Profile'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('Network'), findsNothing, reason: 'renamed, so it is not mistaken for followers');
-    await tester.tap(find.text('Connections'));
-    await tester.pumpAndSettle();
-    expect(find.text('My network'), findsOneWidget);
   });
 
   testWidgets('editing saves every field and shows the change at once', (tester) async {
@@ -145,9 +132,9 @@ void main() {
   testWidgets("someone else's profile shows their followers and following, and each opens their list", (tester) async {
     final profiles = FakeProfileRepository(profileExists: true);
     profiles.profiles[bilalId] = bilal;
-    final connections = FakeConnectionsRepository()..counts = (followers: 48, following: 12);
-    connections.followingList.add(samplePerson('r1', 'Ravi Meena'));
-    await pumpProCapApp(tester, profiles: profiles, connections: connections);
+    final network = FakeNetworkRepository()..counts = (followers: 48, following: 12);
+    network.followingList.add(samplePerson('r1', 'Ravi Meena'));
+    await pumpProCapApp(tester, profiles: profiles, network: network);
 
     GoRouter.of(tester.element(find.byType(ProcapDock))).go('/home/people/$bilalId');
     await tester.pumpAndSettle();

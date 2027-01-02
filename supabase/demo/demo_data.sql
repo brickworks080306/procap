@@ -57,9 +57,11 @@ select person.id, kind, kind <> 'public_web_profile' or person.n % 3 <> 0, '2026
 from (select id, row_number() over (order by id) as n from public.profiles where id::text like 'd0000000-%') person
 cross join unnest(array['core', 'personalised_feed', 'recruiter_visibility', 'public_web_profile']) as kind;
 
--- Aarav is connected with five people, two more have asked to connect, and he asked one himself.
-insert into public.connections (requester_id, addressee_id, status, created_at, connected_at) values
-  ('d0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000001', 'accepted', now() - interval '20 days', now() - interval '19 days'),
+-- Aarav and five people follow each other (friends), two more follow him, and he follows one himself.
+-- 'accepted' rows are followed both ways, 'pending' ones one way.
+with linked (requester_id, addressee_id, status, created_at, connected_at) as (
+values
+  ('d0000000-0000-4000-8000-000000000002'::uuid, 'd0000000-0000-4000-8000-000000000001'::uuid, 'accepted', now() - interval '20 days', now() - interval '19 days'),
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000004', 'accepted', now() - interval '15 days', now() - interval '15 days'),
   ('d0000000-0000-4000-8000-000000000005', 'd0000000-0000-4000-8000-000000000001', 'accepted', now() - interval '12 days', now() - interval '11 days'),
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000008', 'accepted', now() - interval '9 days', now() - interval '8 days'),
@@ -68,7 +70,13 @@ insert into public.connections (requester_id, addressee_id, status, created_at, 
   ('d0000000-0000-4000-8000-000000000012', 'd0000000-0000-4000-8000-000000000001', 'pending', now() - interval '40 minutes', null),
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000011', 'pending', now() - interval '2 days', null),
   ('d0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000004', 'accepted', now() - interval '30 days', now() - interval '30 days'),
-  ('d0000000-0000-4000-8000-000000000008', 'd0000000-0000-4000-8000-000000000005', 'accepted', now() - interval '25 days', now() - interval '24 days');
+  ('d0000000-0000-4000-8000-000000000008', 'd0000000-0000-4000-8000-000000000005', 'accepted', now() - interval '25 days', now() - interval '24 days')
+)
+insert into public.follows (follower_id, followee_id, created_at)
+select requester_id, addressee_id, created_at from linked
+union all
+select addressee_id, requester_id, connected_at from linked where status = 'accepted'
+on conflict do nothing;
 
 insert into public.follows (follower_id, followee_id) values
   ('d0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000006'),

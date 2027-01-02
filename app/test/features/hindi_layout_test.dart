@@ -9,7 +9,7 @@ import 'package:procap/features/profile/settings_screen.dart';
 
 import '../support/fake_chat_repository.dart';
 import '../support/fake_companies_repository.dart';
-import '../support/fake_connections_repository.dart';
+import '../support/fake_network_repository.dart';
 import '../support/fake_feed_repository.dart';
 import '../support/fake_groups_repository.dart';
 import '../support/fake_notifications_repository.dart';
@@ -60,7 +60,7 @@ void main() {
       chats: FakeChatRepository(chats: [sampleChat(preview: 'नमस्ते')])
         ..infos['chat-with-$ravi'] = const ChatInfo(members: [me, ChatMember(id: ravi, name: 'Ravi Meena')])
         ..messages['chat-with-$ravi'] = [sampleMessage(id: 'm1', body: 'प्लॉट अभी उपलब्ध है?')],
-      connections: FakeConnectionsRepository(connections: [samplePerson(ravi, 'Ravi Meena')]),
+      network: FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena')]),
     );
     await openTab(tester, 'चैट');
     expect(find.text('नया ग्रुप'), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
     await pumpProCapApp(
       tester,
       savedSettings: hindi,
-      connections: FakeConnectionsRepository(requests: [samplePerson(ravi, 'Ravi Meena')], suggestions: [samplePerson('n1', 'Neha Jain')]),
+      network: FakeNetworkRepository(friends: [samplePerson(ravi, 'Ravi Meena')], suggestions: [samplePerson('n1', 'Neha Jain')]),
       groups: FakeGroupsRepository()
         ..addGroup(const CommunityGroup(id: 'g1', name: 'जयपुर ब्रोकर', memberCount: 12), role: GroupRole.admin)
         ..threadsByGroup['g1'] = [sampleThread('t1', 'g1', 'प्लॉट के लिए सबसे अच्छा इलाका?', upvotes: 2, replies: 3)],
@@ -103,7 +103,7 @@ void main() {
 
     await openFromProfile('मेरा नेटवर्क');
     expect(find.text('जिन्हें आप जानते होंगे'), findsOneWidget);
-    expect(find.text('मंज़ूर करें'), findsOneWidget);
+    expect(find.text('फ़ॉलो करें'), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
@@ -186,6 +186,6 @@ void main() {
     await tester.tap(find.text('दोस्तों का मैप'));
     await tester.pumpAndSettle();
     // Location is off by default: the hint and the one button to turn it on.
-    expect(find.text('मेरे कनेक्शन को मेरा इलाका दिखाएँ'), findsOneWidget);
+    expect(find.text('मेरे दोस्तों को मेरा इलाका दिखाएँ'), findsOneWidget);
   });
 }

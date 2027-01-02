@@ -11,7 +11,7 @@
 (macOS); `tours` redoes just those.
 
 Run from the repo folder after `npx supabase login` and `npx supabase link --project-ref <ref>`. SQL goes through
-`supabase db query --remote`; files go through the Storage API with the project's secret key, which this script reads
+`supabase db query --linked`; files go through the Storage API with the project's secret key, which this script reads
 from the CLI and never prints. Stories and bytes last at most 24 hours from their time, so `stories` dates them from
 the given start time (it may be in the future, e.g. the morning of a meeting) and replaces any earlier demo ones.
 """
@@ -40,7 +40,7 @@ def cli(*args: str) -> str:
 def sql(statements: str) -> list[dict[str, object]]:
     with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False, encoding="utf-8") as file:
         file.write(statements)
-    out = cli("db", "query", "--remote", "--yes", "-f", file.name, "--output-format", "json")
+    out = cli("db", "query", "--linked", "-f", file.name, "--output-format", "json")
     Path(file.name).unlink()
     return json.loads(out[out.index("{"):]).get("rows", [])
 

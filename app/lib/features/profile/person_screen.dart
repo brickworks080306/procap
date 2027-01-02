@@ -10,7 +10,7 @@ import '../auth/auth_service.dart';
 import '../chat/chat_repository.dart';
 import '../insights/insights_repository.dart';
 import '../levels/person_level.dart';
-import '../network/connect_button.dart';
+import '../network/follow_button.dart';
 import '../network/network_providers.dart';
 import '../network/team_section.dart';
 import 'profile_providers.dart';
@@ -18,7 +18,7 @@ import 'profile_tabs.dart';
 import 'profile_view.dart';
 
 /// Someone else's profile: the card, then the same Posts, Thoughts, Achievements and Team tabs as your own, with
-/// what they chose to show and no editing. Connect and Message at the bottom, like Facebook's Add friend and Message.
+/// what they chose to show and no editing. Follow and Message at the bottom.
 class PersonScreen extends ConsumerWidget {
   const PersonScreen({super.key, required this.userId});
 
@@ -40,7 +40,7 @@ class PersonScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(Spacing.x4, Spacing.x2, Spacing.x4, Spacing.x4),
                 child: Row(
                   children: [
-                    Expanded(child: ConnectButton(personId: userId)),
+                    Expanded(child: FollowButton(personId: userId)),
                     const SizedBox(width: Spacing.x2),
                     Expanded(child: _MessageButton(userId: userId)),
                   ],
@@ -61,13 +61,6 @@ class PersonScreen extends ConsumerWidget {
                       follows: ref.watch(followCountsProvider(userId)).value,
                       listsOpen: !locked,
                     ),
-                    if (!isMe) ...[
-                      const SizedBox(height: Spacing.x4),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: FollowButton(personId: userId),
-                      ),
-                    ],
                     if (locked) ...[
                       const SizedBox(height: Spacing.x6),
                       _PrivateNote(),

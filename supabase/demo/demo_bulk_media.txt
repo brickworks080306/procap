@@ -1,0 +1,68 @@
+# Photos and videos for demo_bulk.py: free Pexels pictures (Pexels licence: free use, no attribution needed).
+# Tab-separated: photos or video, city, locality, price in lakh, caption, then the links ('-' means none).
+photos	jaipur	Mansarovar	92	3 BHK flat in Mansarovar, ready to move. Swipe to see every room. #flats	https://images.pexels.com/photos/2834211/pexels-photo-2834211.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/29120627/pexels-photo-29120627.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/6903157/pexels-photo-6903157.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/31925631/pexels-photo-31925631.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Vaishali Nagar	58	2 BHK flat in Vaishali Nagar, ready to move. Swipe to see every room. #flats	https://images.pexels.com/photos/14756146/pexels-photo-14756146.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/35419464/pexels-photo-35419464.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/8082562/pexels-photo-8082562.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/31944364/pexels-photo-31944364.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	Fatehpura	84	3 BHK flat in Fatehpura, ready to move. Swipe to see every room. #flats	https://images.pexels.com/photos/27085225/pexels-photo-27085225.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/35430098/pexels-photo-35430098.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/34574606/pexels-photo-34574606.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/18033166/pexels-photo-18033166.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Jagatpura	145	4 BHK flat in Jagatpura, ready to move. Swipe to see every room. #flats	https://images.pexels.com/photos/32355381/pexels-photo-32355381.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/37192234/pexels-photo-37192234.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/6934170/pexels-photo-6934170.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/13009887/pexels-photo-13009887.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	Shastri Nagar	46	2 BHK flat in Shastri Nagar, ready to move. Swipe to see every room. #flats	https://images.pexels.com/photos/33848325/pexels-photo-33848325.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/7147299/pexels-photo-7147299.jpeg?auto=compress&cs=tinysrgb&w=1080	https://images.pexels.com/photos/7168051/pexels-photo-7168051.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Tonk Road	64	New tower on Tonk Road. 2 and 3 BHK flats, lift and covered parking. #newlaunch	https://images.pexels.com/photos/34968154/pexels-photo-34968154.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Malviya Nagar	78	Resale flat in Malviya Nagar, fourth floor, east facing. #resale	https://images.pexels.com/photos/35229793/pexels-photo-35229793.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	kota	Talwandi	38	Flats near the coaching area in Talwandi. Good for rental income. #rentals	https://images.pexels.com/photos/35823377/pexels-photo-35823377.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Pratap Nagar	42	Budget 2 BHK flats in Pratap Nagar. Home loan help available. #flats	https://images.pexels.com/photos/4890695/pexels-photo-4890695.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	ajmer	Panchsheel Nagar	35	Ready flats in Panchsheel Nagar. Visit any day after 10. #flats	https://images.pexels.com/photos/7672059/pexels-photo-7672059.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	bhiwadi	Alwar Bypass	33	Flats close to the industrial area, Alwar Bypass. #flats	https://images.pexels.com/photos/7672060/pexels-photo-7672060.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Ajmer Road	55	Two flats left in this tower on Ajmer Road. #flats	https://images.pexels.com/photos/7672061/pexels-photo-7672061.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Jagatpura	240	Independent villa in Jagatpura with its own garden. #villas	https://images.pexels.com/photos/28736656/pexels-photo-28736656.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	Badi	310	Weekend villa on the Badi side. Quiet, green and close to the lake. #villas	https://images.pexels.com/photos/30196347/pexels-photo-30196347.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Kalwar Road	28	Open plots on Kalwar Road. Papers ready to check at the site. #plots	https://images.pexels.com/photos/20074182/pexels-photo-20074182.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	Pal Road	34	Corner plot on Pal Road, 40 ft road in front. #plots	https://images.pexels.com/photos/34879483/pexels-photo-34879483.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Sikar Road	45	Farmland off Sikar Road with a boundary on two sides. #farmland	https://images.pexels.com/photos/37214905/pexels-photo-37214905.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	ajmer	Makarwali Road	22	Plots on Makarwali Road for a first home. #plots	https://images.pexels.com/photos/37244493/pexels-photo-37244493.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	Hiran Magri	60	Land near Hiran Magri with an open hill view. #land	https://images.pexels.com/photos/41370186/pexels-photo-41370186.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Jagatpura	-	Work is moving fast at this site in Jagatpura. I will post again next month.	https://images.pexels.com/photos/9370034/pexels-photo-9370034.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	Tonk Road	-	Site update from Tonk Road. Third floor slab is done!	https://images.pexels.com/photos/11959308/pexels-photo-11959308.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	bhiwadi	Tapukara	-	New construction in Tapukara. Ask me for the plan.	https://images.pexels.com/photos/34480694/pexels-photo-34480694.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	kota	Kunhadi	-	Foundation work started in Kunhadi today.	https://images.pexels.com/photos/38815111/pexels-photo-38815111.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	Fatehpura	-	The balcony view that sells the flat by itself.	https://images.pexels.com/photos/30051929/pexels-photo-30051929.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Good morning from Jaipur! Two site visits lined up today.	https://images.pexels.com/photos/37899524/pexels-photo-37899524.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Every buyer from outside asks for a walk around the city first. Happy to show it.	https://images.pexels.com/photos/33290417/pexels-photo-33290417.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Why people love living in Jaipur.	https://images.pexels.com/photos/32261816/pexels-photo-32261816.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Between two site visits today.	https://images.pexels.com/photos/32033554/pexels-photo-32033554.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Jaipur looks best at this hour.	https://images.pexels.com/photos/16738851/pexels-photo-16738851.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Showed a family around the city today. They want to move here now.	https://images.pexels.com/photos/35394354/pexels-photo-35394354.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jaipur	-	-	Proud to work in this city.	https://images.pexels.com/photos/15242546/pexels-photo-15242546.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Good morning from Udaipur! Two site visits lined up today.	https://images.pexels.com/photos/17547457/pexels-photo-17547457.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Every buyer from outside asks for a walk around the city first. Happy to show it.	https://images.pexels.com/photos/18526645/pexels-photo-18526645.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Why people love living in Udaipur.	https://images.pexels.com/photos/33658452/pexels-photo-33658452.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Between two site visits today.	https://images.pexels.com/photos/35266297/pexels-photo-35266297.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Udaipur looks best at this hour.	https://images.pexels.com/photos/36588398/pexels-photo-36588398.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	udaipur	-	-	Showed a family around the city today. They want to move here now.	https://images.pexels.com/photos/37755863/pexels-photo-37755863.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Good morning from Jodhpur! Two site visits lined up today.	https://images.pexels.com/photos/34035715/pexels-photo-34035715.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Every buyer from outside asks for a walk around the city first. Happy to show it.	https://images.pexels.com/photos/35644782/pexels-photo-35644782.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Why people love living in Jodhpur.	https://images.pexels.com/photos/36108370/pexels-photo-36108370.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Between two site visits today.	https://images.pexels.com/photos/36470626/pexels-photo-36470626.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Jodhpur looks best at this hour.	https://images.pexels.com/photos/36470630/pexels-photo-36470630.jpeg?auto=compress&cs=tinysrgb&w=1080
+photos	jodhpur	-	-	Showed a family around the city today. They want to move here now.	https://images.pexels.com/photos/797824/pexels-photo-797824.jpeg?auto=compress&cs=tinysrgb&w=1080
+video	jaipur	Tonk Road	-	A tower with a shape you will not forget. Flats with curved balconies.	https://videos.pexels.com/video-files/18584563/18584563-uhd_2160_3840_30fps.mp4
+video	jaipur	C-Scheme	-	A quick drive through the old city before today's site visit. #jaipur	https://videos.pexels.com/video-files/25865696/11916850_1080_1920_30fps.mp4
+video	jaipur	Raja Park	-	Old building coming down, new homes coming up. #construction	https://videos.pexels.com/video-files/31373454/13387809_2160_3840_60fps.mp4
+video	bhiwadi	Sector 4	-	Drone view of ready flats. Ask me for the floor plan. #flats	https://videos.pexels.com/video-files/32107131/13688486_1440_2560_60fps.mp4
+video	jaipur	Malviya Nagar	-	Black modular kitchen in a 2 BHK, fitted and ready. #kitchen	https://videos.pexels.com/video-files/34208848/14499025_2160_3840_24fps.mp4
+video	jaipur	Vaishali Nagar	-	Every flat here gets its own balcony. #flats	https://videos.pexels.com/video-files/34641787/14682617_1080_1920_60fps.mp4
+video	udaipur	Badi	-	Hill house with a pool, seen from above. #villas	https://videos.pexels.com/video-files/34667984/14696930_2160_3840_60fps.mp4
+video	jodhpur	Shastri Nagar	-	Two towers, one garden between them. #flats	https://videos.pexels.com/video-files/34755302/14733427_2160_3840_25fps.mp4
+video	udaipur	Badi	-	Row villas in the hills. Good for holiday rentals. #villas	https://videos.pexels.com/video-files/34755507/14738487_2160_3840_60fps.mp4
+video	jaipur	Mansarovar	-	Dark theme living room in a 3 BHK. Would you live here? #interiors	https://videos.pexels.com/video-files/36030666/15279536_2160_3840_24fps.mp4
+video	jaipur	Jagatpura	-	Big machines on site today. Work is on time. #construction	https://videos.pexels.com/video-files/36655883/15539756_1080_1920_30fps.mp4
+video	udaipur	Fatehpura	-	Evening light in a wooden living room. #interiors	https://videos.pexels.com/video-files/37479011/15875799_2160_3840_30fps.mp4
+video	jodhpur	Sardarpura	-	Quiet bedroom with a garden view. #flats	https://videos.pexels.com/video-files/38413578/16311709_2160_3840_30fps.mp4
+video	jaipur	C-Scheme	-	White marble kitchen with gold fittings. #luxury	https://videos.pexels.com/video-files/39122178/16647394_1080_1920_60fps.mp4
+video	bhiwadi	Alwar Bypass	-	Society with a clubhouse and pool, from the air. #flats	https://videos.pexels.com/video-files/39204541/16681827_2160_3840_60fps.mp4
+video	jaipur	Raja Park	-	Took my buyers to Hawa Mahal after the site visit. #jaipur	https://videos.pexels.com/video-files/39442187/16797300_1080_1920_25fps.mp4
+video	udaipur	Fatehpura	-	Open the door and see the water. Studio for sale. #udaipur	https://videos.pexels.com/video-files/39576512/16868089_2160_3840_30fps.mp4
+video	ajmer	Makarwali Road	-	A curved farm stay, all from one drone shot. #farmhouse	https://videos.pexels.com/video-files/39945104/17044832_2160_3840_30fps.mp4
+video	kota	Kunhadi	-	Round-edge house with a green terrace. Something different! #villas	https://videos.pexels.com/video-files/39945110/17044772_2160_3840_30fps.mp4
+video	jaipur	C-Scheme	-	Walk-in wardrobe tour in a 4 BHK. #luxury	https://videos.pexels.com/video-files/40187585/17167743_1440_2560_30fps.mp4
+video	jaipur	Jagatpura	-	White villa, blue sky. Book a visit. #villas	https://videos.pexels.com/video-files/40807361/17436023_2160_3840_30fps.mp4
+video	jaipur	Vaishali Nagar	-	Kitchen island and a full-height mirror. #luxury	https://videos.pexels.com/video-files/41352472/17729545_1440_2560_30fps.mp4
+video	jaipur	Malviya Nagar	-	This garden entrance makes every visitor smile. #homes	https://videos.pexels.com/video-files/41428481/17762726_1440_2560_60fps.mp4

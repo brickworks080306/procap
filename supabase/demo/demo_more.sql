@@ -1,5 +1,5 @@
 -- Demo project only, after demo_data.sql and demo_extras.sql: a fuller demo. 28 more associates (40 in all) across
--- Jaipur and five other Rajasthan cities, with headlines, points, connections and follows; about 60 more posts
+-- Jaipur and five other Rajasthan cities, with headlines, points and follows; about 60 more posts
 -- (listings on the Nearby map among them) with likes and comments; eight more communities and six sub-groups with
 -- threads; seven more developer companies with projects, offers and recruiting requests; eight more chats; ten more
 -- Q&A questions. Every person, company and phone number is made up.
@@ -102,9 +102,9 @@ select pg_temp.person(n), 'game_level', 10, 'demo-more-' || i, now() - i * inter
 from new_people, generate_series(1, points / 10) i;
 
 -------------------------------------------------------------------------------
--- Connections, follows, the friends map
+-- Follows ('accepted' rows both ways, which makes friends; 'pending' ones one way), the friends map
 -------------------------------------------------------------------------------
-insert into public.connections (requester_id, addressee_id, status, created_at, connected_at)
+with linked (requester_id, addressee_id, status, created_at, connected_at) as (
 select requester, addressee, status, created_at, case when status = 'accepted' then created_at + interval '3 hours' end
 from (values
   (pg_temp.person(13), 'd0000000-0000-4000-8000-000000000001'::uuid, 'accepted', now() - interval '18 days'),
@@ -120,15 +120,25 @@ from (values
   (pg_temp.person(35), 'd0000000-0000-4000-8000-000000000001', 'pending', now() - interval '2 days'),
   ('d0000000-0000-4000-8000-000000000001', pg_temp.person(29), 'pending', now() - interval '1 day')
 ) as c(requester, addressee, status, created_at)
+)
+insert into public.follows (follower_id, followee_id, created_at)
+select requester_id, addressee_id, created_at from linked
+union all
+select addressee_id, requester_id, connected_at from linked where status = 'accepted'
 on conflict do nothing;
 
 -- The others know each other too: about one pair in six, mostly accepted.
-insert into public.connections (requester_id, addressee_id, status, created_at, connected_at)
+with linked (requester_id, addressee_id, status, created_at, connected_at) as (
 select pg_temp.person(a), pg_temp.person(b), case when pg_temp.pick(a::text, b::text, 5) then 'pending' else 'accepted' end,
   now() - ((a + b) % 30) * interval '1 day',
-  case when pg_temp.pick(a::text, b::text, 5) then null else now() - ((a + b) % 30) * interval '1 day' + interval '1 hour' end
+  case when pg_temp.pick(a::text, b::text, 5) then null::timestamptz else now() - ((a + b) % 30) * interval '1 day' + interval '1 hour' end
 from generate_series(2, 40) a, generate_series(2, 40) b
 where a < b and b >= 13 and pg_temp.pick(b::text, a::text, 6)
+)
+insert into public.follows (follower_id, followee_id, created_at)
+select requester_id, addressee_id, created_at from linked
+union all
+select addressee_id, requester_id, connected_at from linked where status = 'accepted'
 on conflict do nothing;
 
 insert into public.follows (follower_id, followee_id, created_at)

@@ -1,4 +1,4 @@
--- Feed ranking: a fresh post from a connection in my city ranks above an old one from a stranger; follows and
+-- Feed ranking: a fresh post from a friend in my city ranks above an old one from a stranger; follows and
 -- popularity count; turning off personalisation gives plain newest first; pages continue without repeats.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -11,19 +11,20 @@ insert into auth.users (id, phone, aud, role) values
   ('d0000000-0000-0000-0000-000000000004', '910000000004', 'authenticated', 'authenticated');
 insert into public.profiles (id, full_name, city, confirmed_adult) values
   ('a0000000-0000-0000-0000-000000000001', 'Asha', 'jaipur', true),
-  ('b0000000-0000-0000-0000-000000000002', 'Ravi (connection, Jaipur)', 'jaipur', true),
+  ('b0000000-0000-0000-0000-000000000002', 'Ravi (friend, Jaipur)', 'jaipur', true),
   ('c0000000-0000-0000-0000-000000000003', 'Neha (stranger, Kota)', 'kota', true),
   ('d0000000-0000-0000-0000-000000000004', 'Vikram (followed, Kota)', 'kota', true);
 insert into public.consents (user_id, kind, granted, notice_version) values
   ('a0000000-0000-0000-0000-000000000001', 'personalised_feed', true, '2026-11-14');
-insert into public.connections (requester_id, addressee_id, status, connected_at)
-  values ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002', 'accepted', now());
+insert into public.follows (follower_id, followee_id) values
+  ('a0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000002'),
+  ('b0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000001');
 insert into public.follows (follower_id, followee_id)
   values ('a0000000-0000-0000-0000-000000000001', 'd0000000-0000-0000-0000-000000000004');
 
 insert into public.posts (id, author_id, body, created_at) values
   ('10000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000003', 'Old stranger post', now() - interval '2 days'),
-  ('10000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'Fresh connection post', now() - interval '1 hour'),
+  ('10000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000002', 'Fresh friend post', now() - interval '1 hour'),
   ('10000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000003', 'Newest stranger post', now() - interval '10 minutes'),
   ('10000000-0000-0000-0000-000000000004', 'd0000000-0000-0000-0000-000000000004', 'Followed post', now() - interval '2 hours'),
   ('10000000-0000-0000-0000-000000000005', 'c0000000-0000-0000-0000-000000000003', 'Popular stranger post', now() - interval '3 hours');
@@ -43,13 +44,13 @@ grant select on ranked to authenticated;
 
 select results_eq(
   $$select p.body from ranked r join public.posts p on p.id = r.post_id order by r.position$$,
-  $$values ('Fresh connection post'), ('Popular stranger post'), ('Followed post'), ('Newest stranger post'), ('Old stranger post')$$,
-  'connections in my city first, then popular, then followed, newest strangers, and old strangers last'
+  $$values ('Fresh friend post'), ('Popular stranger post'), ('Followed post'), ('Newest stranger post'), ('Old stranger post')$$,
+  'friends in my city first, then popular, then followed, newest strangers, and old strangers last'
 );
 select ok(
   (select position from ranked where post_id = '10000000-0000-0000-0000-000000000002')
     < (select position from ranked where post_id = '10000000-0000-0000-0000-000000000001'),
-  'a fresh post from a connection in my city ranks above an old one from a stranger'
+  'a fresh post from a friend in my city ranks above an old one from a stranger'
 );
 select is((select count(distinct scored_as_of) from public.ranked_feed()), 1::bigint, 'a page says which time it was scored as of');
 select results_eq(
@@ -62,7 +63,7 @@ select results_eq(
 insert into public.consents (kind, granted, notice_version) values ('personalised_feed', false, '2026-11-14');
 select results_eq(
   $$select p.body from public.ranked_feed(now()) with ordinality f(post_id, score, scored_as_of, n) join public.posts p on p.id = f.post_id order by f.n$$,
-  $$values ('Newest stranger post'), ('Fresh connection post'), ('Followed post'), ('Popular stranger post'), ('Old stranger post')$$,
+  $$values ('Newest stranger post'), ('Fresh friend post'), ('Followed post'), ('Popular stranger post'), ('Old stranger post')$$,
   'without the personalised-feed consent the feed is plain newest first'
 );
 select results_eq(

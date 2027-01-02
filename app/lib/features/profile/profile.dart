@@ -59,6 +59,6 @@ class Profile {
   /// A few lines about themselves. At most 300 characters.
   final String? bio;
 
-  /// Only followers and connections see their posts, portfolio, tours and follower lists, like a private Instagram.
+  /// Only followers see their posts, portfolio, tours and follower lists, like a private Instagram.
   final bool privateAccount;
 }

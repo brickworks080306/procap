@@ -11,7 +11,7 @@ import 'package:procap/features/stories/story_editor_screen.dart';
 import 'package:procap/l10n/app_localizations_en.dart';
 
 import '../../support/fake_auth_service.dart';
-import '../../support/fake_connections_repository.dart';
+import '../../support/fake_network_repository.dart';
 import '../../support/fake_feed_repository.dart';
 import '../../support/fake_image_picker.dart';
 import '../../support/fake_profile_repository.dart';
@@ -134,9 +134,9 @@ void main() {
 
   testWidgets('the card counts followers and following, next to experience, and each opens its list, with Follow buttons', (tester) async {
     usePhoneScreen(tester);
-    final connections = FakeConnectionsRepository()..counts = (followers: 1200, following: 2);
-    connections.followerList.add(samplePerson('r1', 'Ravi Meena'));
-    await pumpProCapApp(tester, connections: connections);
+    final network = FakeNetworkRepository()..counts = (followers: 1200, following: 2);
+    network.followerList.add(samplePerson('r1', 'Ravi Meena'));
+    await pumpProCapApp(tester, network: network);
     await tester.tap(navButton('Profile'));
     await tester.pumpAndSettle();
 
@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Ravi Meena'), findsOneWidget);
     await tester.tap(find.text('Follow'));
     await tester.pumpAndSettle();
-    expect(connections.following, {'r1'}, reason: 'each row has its own Follow button');
+    expect(network.following, {'r1'}, reason: 'each row has its own Follow button');
     expect(find.text('Following'), findsOneWidget, reason: 'the button now says Following');
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
